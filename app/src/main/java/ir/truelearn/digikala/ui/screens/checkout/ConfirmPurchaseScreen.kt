@@ -2,7 +2,6 @@ package ir.truelearn.digikala.ui.screens.checkout
 
 import android.app.Activity
 import android.net.Uri
-import android.util.Log
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.Button
@@ -102,7 +101,6 @@ fun ConfirmPurchaseScreen(
                     orderId = orderId
                 )
             )
-            Log.e("3636", "Transaction ID : ${verifyPurchaseResult!!.data.ref_id}")
         }
 
 

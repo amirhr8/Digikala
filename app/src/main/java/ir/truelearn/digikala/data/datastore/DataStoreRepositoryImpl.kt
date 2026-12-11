@@ -1,7 +1,6 @@
 package ir.truelearn.digikala.data.datastore
 
 import android.content.Context
-import android.util.Log
 import androidx.compose.ui.res.integerArrayResource
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -27,7 +26,6 @@ class DataStoreRepositoryImpl @Inject constructor(
 
     override suspend fun putString(key: String, value: String) {
         val encrypted = AES.encryptAES(value , KEY , IV)
-        Log.e("3636" , encrypted)
         val preferencesKey = stringPreferencesKey(key)
         context.datastore.edit { preferences ->
             preferences[preferencesKey] = encrypted

@@ -2,7 +2,6 @@ package ir.truelearn.digikala
 
 import android.annotation.SuppressLint
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.material.Scaffold
@@ -40,7 +39,6 @@ class MainActivity : ComponentActivity() {
 
                 AppConfig()
 
-                Log.e("3636", USER_LANGUAGE)
 
                 LocaleUtils.setLocale(LocalContext.current, USER_LANGUAGE)
 
@@ -80,7 +78,6 @@ class MainActivity : ComponentActivity() {
             intent.data?.host == "digikala"
         ) {
             val url = intent.data.toString()
-            Log.e("3636", "URL: $url")
             isFromPurchase = true
             afterPurchaseUrl = url
         }

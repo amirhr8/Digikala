@@ -1,0 +1,14 @@
+# Copy to key.properties in the project root and fill in values privately.
+# Client values are embedded in the APK. Supply the existing authorized values
+# to exercise the backend and to read data written by earlier app versions.
+X_API_KEY=
+KEY=
+IV=
+ZARINPAL_MERCHANT_ID=
+
+# Optional. Supply all four for release signing. Relative paths start at the
+# project root. Use forward slashes for Windows paths.
+RELEASE_STORE_FILE=
+RELEASE_STORE_PASSWORD=
+RELEASE_KEY_ALIAS=
+RELEASE_KEY_PASSWORD=

@@ -5,20 +5,55 @@ plugins {
     id 'com.google.dagger.hilt.android'
 }
 
-def apikeyPropertiesFile = rootProject.file("key.properties")
-def apikeyProperties = new Properties()
-apikeyProperties.load(new FileInputStream(apikeyPropertiesFile))
+def localConfigFile = rootProject.file("key.properties")
+def localConfig = new Properties()
+if (localConfigFile.isFile()) {
+    localConfigFile.withInputStream { localConfig.load(it) }
+}
+
+def clientValue = { String name ->
+    def environmentValue = providers.environmentVariable("DIGIKALA_${name}").orNull
+    if (environmentValue != null) {
+        return environmentValue
+    }
+
+    def value = localConfig.getProperty(name, "")
+    // The original properties file stored client values as quoted Java literals.
+    if (value.startsWith('"') && value.endsWith('"') && value.length() >= 2) {
+        try {
+            def decoded = new groovy.json.JsonSlurper().parseText("[${value}]")
+            if (decoded.size() == 1) {
+                return decoded[0]
+            }
+        } catch (Exception ignored) {
+            // Parser failures can contain the supplied value.
+        }
+        throw new GradleException("Invalid quoted value for ${name} in key.properties.")
+    }
+    value
+}
+
+def signingKeys = ["RELEASE_STORE_FILE", "RELEASE_STORE_PASSWORD", "RELEASE_KEY_ALIAS", "RELEASE_KEY_PASSWORD"]
+def releaseSigning = signingKeys.collectEntries { name ->
+    [(name): providers.environmentVariable("DIGIKALA_${name}").orElse(localConfig.getProperty(name, "")).get()]
+}
+def hasReleaseSigning = releaseSigning.values().any { !it.isEmpty() }
+if (hasReleaseSigning && releaseSigning.values().any { it.isEmpty() }) {
+    throw new GradleException("Complete all four RELEASE_* settings before configuring release signing.")
+}
 
 android {
     compileSdk 34
 
 
-    signingConfigs{
-        release{
-            storeFile file('C:\\Users\\Lenovo\\AndroidStudioProjects\\Digikala\\key.jks')
-            keyAlias 'key0'
-            storePassword 'truelearn.ir'
-            keyPassword 'truelearn.ir'
+    if (hasReleaseSigning) {
+        signingConfigs {
+            release {
+                storeFile rootProject.file(releaseSigning.RELEASE_STORE_FILE)
+                storePassword releaseSigning.RELEASE_STORE_PASSWORD
+                keyAlias releaseSigning.RELEASE_KEY_ALIAS
+                keyPassword releaseSigning.RELEASE_KEY_PASSWORD
+            }
         }
     }
 
@@ -29,9 +64,9 @@ android {
         versionCode 2
         versionName "1.0.2"
 
-        buildConfigField("String" , "X_API_KEY" , apikeyProperties['X_API_KEY'])
-        buildConfigField("String" , "KEY" , apikeyProperties['KEY'])
-        buildConfigField("String" , "IV" , apikeyProperties['IV'])
+        ["X_API_KEY", "KEY", "IV", "ZARINPAL_MERCHANT_ID"].each { name ->
+            buildConfigField "String", name, groovy.json.JsonOutput.toJson(clientValue(name))
+        }
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -44,7 +79,9 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.release
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
         }
     }
     compileOptions {
@@ -55,6 +92,7 @@ android {
         jvmTarget = '1.8'
     }
     buildFeatures {
+        buildConfig true
         compose true
     }
     composeOptions {
@@ -90,7 +128,7 @@ dependencies {
     //retrofit
     implementation "com.squareup.retrofit2:retrofit:$retrofit_version"
     implementation "com.squareup.retrofit2:converter-gson:$retrofit_version"
-    implementation("com.squareup.okhttp3:logging-interceptor:4.10.0")
+    implementation("com.squareup.okhttp3:okhttp:4.10.0")
 
     //room
     implementation "androidx.room:room-runtime:$room_version"

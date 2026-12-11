@@ -22,7 +22,7 @@ object Constants {
     var USER_NAME = "USER_NAME"
     var USER_PHONE = "USER_PHONE"
     var USER_PASSWORD = "USER_PASSWORD"
-    const val ZARINPAL_MERCHANT_ID = "ce7101df-cb08-41f8-a20b-b21995173d8f"
+    const val ZARINPAL_MERCHANT_ID = BuildConfig.ZARINPAL_MERCHANT_ID
 
     const val PRODUCT_COMMENTS = "PRODUCT_COMMENTS"
     const val USER_COMMENTS = "USER_COMMENTS"

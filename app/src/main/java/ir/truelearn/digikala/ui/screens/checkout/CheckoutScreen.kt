@@ -84,7 +84,6 @@ fun CheckoutScreen(
                 is NetworkResult.Success -> {
                     orderId = orderResult.data ?: ""
                     navController.navigate(Screen.ConfirmPurchase.withArgs(orderId , cartDetail.payablePrice + shippingCost))
-                    Log.e("3636", orderId)
                     //loading = false
                 }
                 is NetworkResult.Error -> {

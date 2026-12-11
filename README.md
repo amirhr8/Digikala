@@ -20,8 +20,8 @@ The goal of this project is to explore the development of a modern Android shopp
 ### Prerequisites
 
 - Android Studio
-- Android SDK
-- JDK compatible with the project's Gradle configuration
+- Android SDK Platform 34
+- JDK 17 for the Gradle wrapper
 
 ### Installation
 
@@ -33,9 +33,11 @@ The goal of this project is to explore the development of a modern Android shopp
 
 2. Open the project in Android Studio.
 
-3. Allow Gradle to sync and download the required dependencies.
+3. Copy `key.properties.example` to `key.properties` in the project root. Supply the existing authorized client configuration privately. See [local setup](AGENTS.md#local-setup-and-verification) for environment variables and release signing.
 
-4. Run the application on an Android emulator or a connected device.
+4. Sync Gradle, then run the application on an Android emulator or a connected device.
+
+See the [project audit](docs/PROJECT_AUDIT.md), [backend contract](docs/BACKEND_CONTRACT.md) and [refactoring roadmap](docs/REFACTORING_ROADMAP.md) for the modernization baseline.
 
 ## Project Goals
 
