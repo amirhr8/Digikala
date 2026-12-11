@@ -20,7 +20,7 @@ The goal of this project is to explore the development of a modern Android shopp
 ### Prerequisites
 
 - Android Studio
-- Android SDK Platform 34
+- Android SDK Platform 34 and Build Tools 34.0.0
 - JDK 17 for the Gradle wrapper
 
 ### Installation
@@ -37,7 +37,7 @@ The goal of this project is to explore the development of a modern Android shopp
 
 4. Sync Gradle, then run the application on an Android emulator or a connected device.
 
-See the [project audit](docs/PROJECT_AUDIT.md), [backend contract](docs/BACKEND_CONTRACT.md) and [refactoring roadmap](docs/REFACTORING_ROADMAP.md) for the modernization baseline.
+See the [build baseline](docs/BUILD_BASELINE.md) for Windows commands, Google Maven recovery and verification results. The [project audit](docs/PROJECT_AUDIT.md), [backend contract](docs/BACKEND_CONTRACT.md) and [refactoring roadmap](docs/REFACTORING_ROADMAP.md) document modernization scope.
 
 ## Project Goals
 

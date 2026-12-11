@@ -48,7 +48,11 @@ class ProfileViewModel @Inject constructor(private val repository: ProfileReposi
         viewModelScope.launch {
             loadingState = true
             val loginRequest = LoginRequest(inputPhoneState, inputPasswordState)
-            loginResponse.emit(repository.login(loginRequest))
+            try {
+                loginResponse.emit(repository.login(loginRequest))
+            } finally {
+                loadingState = false
+            }
         }
     }
 

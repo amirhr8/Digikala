@@ -66,3 +66,7 @@ This dependency inventory is based on declared versions. Transitive resolution a
 The test tree contains a JUnit arithmetic sample, two profile test classes and one instrumentation package-name check. The profile tests import Mockito and Mockito Kotlin without matching declared test dependencies, and `ProfileViewModelTest` references an undefined `coroutineRule`. These are source-level issues pending a successful Gradle setup. The current suites lack checkout, callback, paging, migration and Compose behavior coverage.
 
 After restoring dependency access, use JDK 17 and the original wrapper to run `gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:lintDebug`, then run connected tests on an emulator. See [the roadmap](REFACTORING_ROADMAP.md) for phase gates and [the contract](BACKEND_CONTRACT.md) for requirements that span features.
+
+## Phase 2A follow-up
+
+Build recovery is verified on JDK 17 with the original wrapper, AGP and production dependencies. An opt-in Google download CDN resolved the repository failure, and selecting installed Build Tools 34.0.0 resolved the missing SDK tool revision. The debug APK assembled, all five local tests passed and Android lint completed with zero errors, 130 warnings and six informational findings. The API 33 emulator displayed the missing-configuration message after a cold launch with blank credentials. Live backend and configured navigation checks require authorized values. See the [build baseline](BUILD_BASELINE.md) for commands, evidence and known limitations.

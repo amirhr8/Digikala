@@ -1,0 +1,95 @@
+# Android build baseline
+
+Phase 2A uses branch `refactor/modernization` and Phase 1 checkpoint `40dcff9`, based on upstream `f2bf493`.
+
+## Local requirements
+
+| Component | Baseline |
+|---|---|
+| Gradle JVM | JDK 17. Verified on Windows with JetBrains Runtime 17.0.14. |
+| Wrapper and Android plugin | Gradle 8.0 and Android Gradle Plugin 8.1.4. Use the checked-in wrapper. |
+| Android SDK | Platform 34 and Build Tools 34.0.0. Install Platform Tools for `adb` and an Android 21 or newer emulator image for device checks. |
+| Compiler | Kotlin 1.9.20, KSP 1.9.20-1.0.14 and Compose compiler 1.5.4. The app produces JVM 1.8 bytecode. |
+| Repositories | Google Maven, Gradle Plugin Portal and Maven Central. Use the Google download CDN option below if direct Google Maven access fails. |
+
+AGP 8.1 requires JDK 17 and Gradle 8.0 or later. Select JDK 17 as the Gradle JDK in Android Studio even when the IDE itself runs on a newer Java version. [AGP 8.1 compatibility](https://developer.android.com/build/releases/agp-8-1-0-release-notes) · [Gradle Java compatibility](https://docs.gradle.org/current/userguide/compatibility.html)
+
+Set `JAVA_HOME` and `ANDROID_HOME` in the PowerShell session that runs the wrapper. Android Studio can also create the ignored `local.properties` with `sdk.dir`. `GRADLE_USER_HOME` is optional and should be a writable per-user or per-build directory. Avoid placing these paths into committed Gradle properties.
+
+```powershell
+$env:JAVA_HOME = 'C:/path/to/jdk-17'
+$env:ANDROID_HOME = Join-Path $env:LOCALAPPDATA 'Android/Sdk'
+.\gradlew.bat --version
+.\gradlew.bat --console=plain help
+.\gradlew.bat --console=plain :app:assembleDebug
+.\gradlew.bat --console=plain :app:testDebugUnitTest
+.\gradlew.bat --console=plain :app:lintDebug
+```
+
+The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Unit-test XML and HTML reports are under `app/build/test-results/testDebugUnitTest/` and `app/build/reports/tests/testDebugUnitTest/`. Android lint reports are under `app/build/reports/`. The existing lint policy allows the task to finish with findings, so inspect its report.
+
+## Google Maven recovery
+
+On this machine, the default Java 25 caused Gradle 8.0 to fail with unsupported class-file major version 69. Using JDK 17 fixed the JVM error. Gradle then received HTTP 404 from the configured Google Maven endpoint for the AGP 8.1.4 plugin marker. Direct requests with Windows TLS verification enabled returned the same status on IPv4 and IPv6 for the AGP POM and Google's Maven index. The official Maven alias redirected to the same endpoint. DNS resolved, Maven Central and the Gradle Plugin Portal were reachable, and no configured WinHTTP/WinINET proxy, Gradle init script or user Gradle properties override was found. A Gradle retry with `--refresh-dependencies --info` reproduced the repository error.
+
+The Google download CDN served the same AGP coordinate. The opt-in Gradle property uses `https://redirector.gvt1.com/edgedl/android/maven2/` for the required Google-hosted groups in plugin and library resolution. The default continues to use `google()`. TLS and certificate validation stay enabled. [Android repository configuration](https://developer.android.com/build/remote-repositories) · [Google download host documentation](https://support.google.com/chrome/a/answer/6334001)
+
+```powershell
+.\gradlew.bat --console=plain -PuseGoogleDownloadCdn=true help
+.\gradlew.bat --console=plain -PuseGoogleDownloadCdn=true :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
+```
+
+With plugin resolution working, the first build reached task dependency setup and failed with `Failed to find Build Tools revision 33.0.1`. AGP 8.1.4 defaults to that revision and the SDK's own Google download manifests returned HTTP 404. The app now selects the installed Build Tools 34.0.0 alongside SDK Platform 34. Install both before building on a clean machine. The Maven CDN property applies to Gradle dependencies, while the Android SDK is provisioned separately.
+
+## Build and runtime configuration
+
+The debug build and JVM tests can use an empty client configuration. To exercise storefront navigation and the real backend, obtain authorized values privately and copy [the example](../key.properties.example) to ignored root `key.properties`. Environment variables take precedence.
+
+| Property | Environment variable | Purpose |
+|---|---|---|
+| `X_API_KEY` | `DIGIKALA_X_API_KEY` | Existing storefront API key. |
+| `KEY` | `DIGIKALA_KEY` | Existing AES key required to read persisted preferences. |
+| `IV` | `DIGIKALA_IV` | Existing AES initialization vector required to read persisted preferences. |
+| `ZARINPAL_MERCHANT_ID` | `DIGIKALA_ZARINPAL_MERCHANT_ID` | Existing payment merchant identifier. |
+
+Missing storefront settings show a localized configuration message before preferences, session refresh or navigation initialize. Debug builds use standard Android debug signing. Release signing can be configured independently with the four `RELEASE_*` entries, as documented in [AGENTS.md](../AGENTS.md#local-setup-and-verification).
+
+## Unit test recovery
+
+JUnit remains at 4.13.2. Test-only Mockito Kotlin 5.1.0 supports the existing mocks, including suspended calls. Test-only coroutines-test 1.7.3 lets `ProfileViewModelTest` substitute the main dispatcher and advance queued work. The test suspends the repository call to observe loading before completing it and asserting the emitted result and cleared indicator. The ViewModel now clears its login loading flag when that call finishes. The repository tests supply the full login DTO, check the actual synthetic HTTP error from Retrofit 2.9.0 and cover a simulated connection failure. Production dependency versions and the Retrofit request remain unchanged. [Coroutine test utilities](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-test/) · [Retrofit response implementation](https://github.com/square/retrofit/blob/2.9.0/retrofit/src/main/java/retrofit2/Response.java)
+
+The first unit-test compile after dependency recovery rejected inlining Mockito Kotlin's JVM 11 helpers into JVM 1.8 test classes. The tests now call the regular Mockito mock and stubbing APIs, with Mockito Kotlin's non-inline suspend answer where needed. The test runner executes on JDK 17 and app and test compilation keep their existing JVM 1.8 target.
+
+## Device smoke procedure
+
+Select an authorized emulator from `adb devices`, replace the emulator serial below if needed and use a debug APK built with blank configuration for the missing-configuration check.
+
+```powershell
+$adb = Join-Path $env:ANDROID_HOME 'platform-tools/adb.exe'
+& $adb devices
+& $adb -s emulator-5554 install -r app/build/outputs/apk/debug/app-debug.apk
+& $adb -s emulator-5554 shell am start -W -n ir.truelearn.digikala/.MainActivity
+& $adb -s emulator-5554 shell pidof ir.truelearn.digikala
+```
+
+Verify the localized configuration message and check app-scoped Logcat for a launch failure or sensitive logging. Run storefront navigation and live read-only checks only with authorized configuration and an authorized backend environment. Purchase and payment calls are outside this smoke check.
+
+## Verification results
+
+Verified on Windows on 2026-12-11 using JDK 17.0.14, Gradle 8.0, AGP 8.1.4 and the Google CDN property.
+
+| Check | Result |
+|---|---|
+| `gradlew.bat --version` | Gradle 8.0 launched on JDK 17.0.14. |
+| `help` | Passed after the Google Maven endpoint change. |
+| `:app:assembleDebug` | Passed. Generated `app/build/outputs/apk/debug/app-debug.apk` (20,093,747 bytes). |
+| `:app:testDebugUnitTest` | Passed. Five tests across three suites, with zero failures, errors or skips. This includes successful login, HTTP error and simulated connection failure at the repository, plus ViewModel loading and result assertions. |
+| `:app:lintDebug` | Passed. The XML report records zero errors, 130 warnings and six informational findings. Most warnings are drawable placement and unused attributes or resources. |
+| Device smoke | Installed and cold-launched the blank-configuration APK on the Pixel 6a Android 13 AVD. Verified the localized message in the UI hierarchy and the running process. Sampled app Logcat and the crash buffer contained no detected crash, credential or payment patterns. |
+| Backend and persistence | Compared 86 integration, payment, storage and manifest files against Phase 1. All 27 storefront and two payment routes, DTOs, headers, encryption and Room definitions match. The activity's payment callback handler also matches. |
+
+The AVD needed software graphics with Vulkan disabled after its default graphics startup failed. The smoke check used `-gpu swiftshader_indirect -feature -Vulkan`. In a restricted Windows shell, setting `ANDROID_USER_HOME` to the actual user `.android` directory avoids ADB trying to write at the drive root.
+
+## Remaining verification
+
+Local compile, APK assembly, JVM tests and lint are ready for Phase 2B. Configured storefront navigation and live read-only API testing require authorized storefront values and an authorized backend environment. Payment and instrumentation suites remain outside the observed results.
