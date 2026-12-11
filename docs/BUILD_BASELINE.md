@@ -93,3 +93,7 @@ The AVD needed software graphics with Vulkan disabled after its default graphics
 ## Remaining verification
 
 Local compile, APK assembly, JVM tests and lint are ready for Phase 2B. Configured storefront navigation and live read-only API testing require authorized storefront values and an authorized backend environment. Payment and instrumentation suites remain outside the observed results.
+
+## Phase 2B verification
+
+Phase 2A is checkpointed locally as `b077124`. Phase 2B verified debug assembly, 17 JVM tests and six Android 13 instrumented tests with the original toolchain. Lint reported zero errors, 130 warnings and six informational findings. The [testing strategy](TESTING_STRATEGY.md) records the commands, coverage and report locations. The Phase 2A table above is the historical build baseline.

@@ -70,3 +70,7 @@ After restoring dependency access, use JDK 17 and the original wrapper to run `g
 ## Phase 2A follow-up
 
 Build recovery is verified on JDK 17 with the original wrapper, AGP and production dependencies. An opt-in Google download CDN resolved the repository failure, and selecting installed Build Tools 34.0.0 resolved the missing SDK tool revision. The debug APK assembled, all five local tests passed and Android lint completed with zero errors, 130 warnings and six informational findings. The API 33 emulator displayed the missing-configuration message after a cold launch with blank credentials. Live backend and configured navigation checks require authorized values. See the [build baseline](BUILD_BASELINE.md) for commands, evidence and known limitations.
+
+## Phase 2B follow-up
+
+The [testing strategy](TESTING_STRATEGY.md) records independent evidence for the Retrofit contracts, basket persistence and pricing, AES compatibility and startup. Source review also identified an unchecked first-image access in product-to-basket mapping, a 32-bit display conversion for long totals, and callback handling that can proceed without validating payment status or a pending authority. These behaviors are documented for follow-up and are excluded from required regression expectations.

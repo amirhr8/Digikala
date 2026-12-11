@@ -39,6 +39,8 @@ The goal of this project is to explore the development of a modern Android shopp
 
 See the [build baseline](docs/BUILD_BASELINE.md) for Windows commands, Google Maven recovery and verification results. The [project audit](docs/PROJECT_AUDIT.md), [backend contract](docs/BACKEND_CONTRACT.md) and [refactoring roadmap](docs/REFACTORING_ROADMAP.md) document modernization scope.
 
+The [testing strategy](docs/TESTING_STRATEGY.md) explains how to run the credential-free JVM and Android regression suites. See the [test matrix](docs/REGRESSION_TEST_MATRIX.md) for protected behavior and open coverage.
+
 ## Project Goals
 
 - Practice modern Android application development.

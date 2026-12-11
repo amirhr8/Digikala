@@ -1,5 +1,6 @@
 package ir.truelearn.digikala
 
+import androidx.lifecycle.viewModelScope
 import ir.truelearn.digikala.data.model.prfile.LoginRequest
 import ir.truelearn.digikala.data.model.prfile.LoginResponse
 import ir.truelearn.digikala.data.remote.NetworkResult
@@ -8,6 +9,7 @@ import ir.truelearn.digikala.viewmodel.ProfileViewModel
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -57,5 +59,45 @@ class ProfileViewModelTest {
         runCurrent()
         assertFalse(viewModel.loadingState)
         assertEquals(successResult, viewModel.loginResponse.value)
+    }
+
+    @Test
+    fun rejectedLoginClearsLoadingAndAllowsRetry() = runTest {
+        val repository = mock(ProfileRepository::class.java)
+        val request = LoginRequest("fixture-phone", "fixture-password")
+        val rejected = NetworkResult.Error<LoginResponse>("rejected")
+        val accepted = NetworkResult.Success("ok", LoginResponse("fixture-phone", "u1", "Fixture", "buyer", "session-fixture"))
+        `when`(repository.login(request)).thenReturn(rejected, accepted)
+        val viewModel = ProfileViewModel(repository)
+        viewModel.inputPhoneState = request.phone
+        viewModel.inputPasswordState = request.password
+
+        viewModel.login()
+        runCurrent()
+        assertEquals(rejected, viewModel.loginResponse.value)
+        assertFalse(viewModel.loadingState)
+        viewModel.login()
+        runCurrent()
+        assertEquals(accepted, viewModel.loginResponse.value)
+        assertFalse(viewModel.loadingState)
+    }
+
+    @Test
+    fun cancellationClearsLoadingWithoutPublishingAResponse() = runTest {
+        val repository = mock(ProfileRepository::class.java)
+        val request = LoginRequest("fixture-phone", "fixture-password")
+        val result = CompletableDeferred<NetworkResult<LoginResponse>>()
+        `when`(repository.login(request)).doSuspendableAnswer { result.await() }
+        val viewModel = ProfileViewModel(repository)
+        viewModel.inputPhoneState = request.phone
+        viewModel.inputPasswordState = request.password
+        viewModel.login()
+        runCurrent()
+        assertTrue(viewModel.loadingState)
+
+        viewModel.viewModelScope.cancel()
+        runCurrent()
+        assertFalse(viewModel.loadingState)
+        assertTrue(viewModel.loginResponse.value is NetworkResult.Loading)
     }
 }
