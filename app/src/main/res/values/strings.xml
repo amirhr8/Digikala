@@ -228,4 +228,14 @@
     <string name="payment_review_required">پرداخت نیاز به بررسی دارد. پیش از تلاش دوباره سفارش خود را بررسی کنید.</string>
     <string name="page_unavailable">صفحه در دسترس نیست.</string>
     <string name="retry_request">تلاش دوباره</string>
+    <string name="ds_loading">در حال بارگذاری</string>
+    <string name="ds_decrease">کم کردن تعداد</string>
+    <string name="ds_increase">افزودن تعداد</string>
+    <string name="ds_back">بازگشت</string>
+    <string name="ds_toman">تومان</string>
+    <string name="ds_rating">امتیاز %1$s</string>
+    <string name="ds_favorite">افزودن به علاقه‌مندی</string>
+    <string name="ds_unfavorite">حذف از علاقه‌مندی</string>
+    <string name="ds_price_with_unit">%1$s %2$s</string>
+    <string name="ds_percent">%1$s%%</string>
 </resources>

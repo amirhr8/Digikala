@@ -220,4 +220,14 @@ After confirming the comment, go to the club missions page and get your points</
     <string name="payment_review_required">Payment needs review. Check your order before trying again.</string>
     <string name="page_unavailable">This page is unavailable.</string>
     <string name="retry_request">Try again</string>
+    <string name="ds_loading">Loading</string>
+    <string name="ds_decrease">Decrease quantity</string>
+    <string name="ds_increase">Increase quantity</string>
+    <string name="ds_back">Back</string>
+    <string name="ds_toman">Toman</string>
+    <string name="ds_rating">Rating %1$s</string>
+    <string name="ds_favorite">Add to favorites</string>
+    <string name="ds_unfavorite">Remove from favorites</string>
+    <string name="ds_price_with_unit">%1$s %2$s</string>
+    <string name="ds_percent">%1$s%%</string>
 </resources>
