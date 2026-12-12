@@ -29,3 +29,7 @@ Keep the existing single app module, backend and payment integration. Land chang
 ## Phase 2D checkpoint
 
 The [security remediation report](SECURITY_REMEDIATION.md) records the focused payment, image, amount, session and Android hardening. Phase 3 may proceed incrementally with the regression suite. Production payment readiness requires the server-side verification listed in the report.
+
+## Phase 3 checkpoint
+
+Use the [architecture](ARCHITECTURE.md) and [migration verification](ARCHITECTURE_MIGRATION.md) for feature ownership. Phase 4 can begin with shared components and existing Material 2 behavior as its baseline. Configured visual parity and payment validation remain authorized integration checks.

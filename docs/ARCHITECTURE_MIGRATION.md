@@ -22,3 +22,27 @@ The app is a single Hilt application with one exported Compose Activity and a Na
 5. **E** — Central routes, top-level navigation, cleanup and final verification.
 
 Verification uses the Phase 2D libraries, blank client configuration, synthetic wire fixtures, isolated persistence and the Pixel 6a AVD. The existing Retrofit snapshot and Room schema identity are compatibility gates.
+
+## Implemented checkpoints
+
+| Stage | Local commit | Verified |
+|---|---|---|
+| A, infrastructure | `f2ecc8a` | Debug assembly, JVM and lint |
+| B, catalog | `cc8889d` | Debug assembly, JVM and lint |
+| C, accounts | `dc2f871` | Debug assembly, JVM, lint and nine device tests |
+| D, shopping | `6c78d72` | Debug assembly, JVM, lint and nine device tests |
+| E, navigation | `b0da7e2` | Debug assembly, 36 JVM tests, lint and ten device tests |
+
+| Before | After |
+|---|---|
+| `ui/screens` and `viewmodel` split feature ownership | `feature/` colocates catalog, favorites, authentication, account, addresses, settings, orders and checkout |
+| Mutable global auth, language and chosen color | Scoped SessionStore and locally saved product-color ID |
+| Session restored by a composable, including blocking preference getters in screens | Activity-owned startup ViewModel, asynchronous preferences and atomic refresh/logout writes |
+| Multiple cart observers and order construction in Compose | A coherent Room snapshot and a checkout-owned submission receipt |
+| Monolithic graph and full order/product data in arguments | Feature graph registration, validated and encoded arguments, authenticated order reads and product IDs |
+| Each DAO had its own Hilt module | One Room binding and both DAOs provided together |
+| Raw request errors and cancellation absorbed by paging | Safe error categories, lifecycle collection and cancellation propagated |
+
+The final run retained all 37 baseline tests and added nine targeted tests. New files are `ApiCallTest.kt`, `CatalogStateTest.kt`, `CheckoutStateTest.kt`, `RouteArgumentsTest.kt` and `NavigationRegressionTest.kt`. Existing repository, login, session, wire and Room test fixtures were adapted to the public state and dependencies while preserving their behavioral assertions. All 29 Retrofit routes, DTOs, headers and wire fixtures retained their contract. Room v2 and the 1→2 migration passed. See the [build baseline](BUILD_BASELINE.md#phase-3-verification) for the final reports, environment and screenshot scope.
+
+Configured storefront navigation, RTL/LTR screenshot parity, production verification and backend payment idempotency remain unverified. Larger presentation components can be split when Phase 4 applies the design system. The app still has a shared settings/address ViewModel bridge under `viewmodel/`, a UI-only search affordance and the legacy encrypted password dependency documented in the [security report](SECURITY_REMEDIATION.md).

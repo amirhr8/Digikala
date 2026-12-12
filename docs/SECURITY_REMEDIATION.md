@@ -37,3 +37,7 @@ Original Long JSON and Room types remain. Money uses checked integer addition an
 - Exercise configured login and refresh, logout across app restarts, existing sessions after an app update, language handling, and legitimate storefront WebView destinations. Android tests cover encrypted storage shutdown/reopen in one test process with synthetic keys, reopening claimed payment state, and a transactional check that a changed or saved cart survives confirmation. A separate OS-process restart and device backup/restore remain manual checks.
 
 See the [regression matrix](REGRESSION_TEST_MATRIX.md) and [build baseline](BUILD_BASELINE.md) for executable checks.
+
+## Phase 3 architecture follow-up
+
+SessionStore owns the compare-and-replace refresh and atomic logout contract. Checkout carries the original account in the local receipt, and the payment path validates it before initiating payment for a new receipt. Pending callback claims and authoritative positive confirmation remain the existing verification boundary. The server-side checks and authorized integration steps above still apply.

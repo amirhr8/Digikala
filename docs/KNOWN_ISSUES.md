@@ -11,3 +11,7 @@
 | Low | Deferred | Remaining visual lint warnings and related layout debt are tracked in the roadmap. |
 
 See the [security remediation report](SECURITY_REMEDIATION.md) for root causes, implementation and manual checks.
+
+## Phase 3 follow-up
+
+Backend ownership, credential rotation and configured service validation stay as classified above. Design-system work can further split legacy presentation components and refine localized error and empty states. Search currently has a UI affordance and no independent API or route.

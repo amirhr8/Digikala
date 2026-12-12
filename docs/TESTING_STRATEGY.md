@@ -40,3 +40,7 @@ See the [test matrix](REGRESSION_TEST_MATRIX.md) for priorities, coverage and ga
 ## Phase 2D additions
 
 The existing fixture suite remains the baseline. Critical correctness tests cover callback parsing and pending-state matching, authoritative response handling, network failure, large integer amounts, overflow, Toman-to-Rial conversion, image-free cart insertion and WebView input validation. The storage test reopens an isolated encrypted Preferences DataStore across independent store scopes and tests removal. The callback Activity test asserts intent sanitization and blank-config startup. See [security remediation](SECURITY_REMEDIATION.md).
+
+## Phase 3 additions
+
+Repository fixtures assert classified errors and propagated cancellation. Catalog state tests cover replacing keyed requests. The session suite uses the production SessionStore with in-memory preferences. Checkout tests assert the selected address, a stable submitted monetary snapshot and one submission. Route fixtures cover argument encoding and validation, and an isolated Compose graph verifies restoring top-level tab state without using network services.

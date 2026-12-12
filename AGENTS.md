@@ -16,7 +16,7 @@
 
 ## Architecture and UI
 
-- Keep navigation and UI in `navigation/` and `ui/`, screen state and events in `viewmodel/`, integration and data access in `repository/` and `data/`, and bindings in `di/`. Reuse the existing Hilt, Room, Retrofit and DataStore stack.
+- Keep feature routes, UI, state and actions in `feature/`. Use `navigation/` for the shared graph, `core/session/` for session state, and `ui/` for shared components and theme. Integration remains in `repository/` and `data/`, with Hilt bindings in `di/`. Follow the [architecture guide](docs/ARCHITECTURE.md) and reuse the existing Hilt, Room, Retrofit and DataStore stack.
 - Prefer immutable screen state, read-only flows, structured coroutines and lifecycle-aware collection. Keep network calls, writes and navigation events out of composable bodies. Pass small stable identifiers through navigation and load screen data through the relevant ViewModel.
 - Put shared storefront components and theme tokens in the existing UI packages. Support Persian RTL and English LTR, meaningful semantics, readable font scaling, touch targets and loading, empty, error and retry states. Verify list state and back navigation while migrating screens.
 

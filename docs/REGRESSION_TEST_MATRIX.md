@@ -23,3 +23,13 @@
 | Money | Large Long formatting, checked aggregation, invalid amounts, discount truncation and Toman-to-Rial conversion. | Configured backend totals and shipment pricing. |
 | Session | Atomic removal in app code, logout test, isolated encrypted file reopen, wrong-key failure and blank startup. | Configured login and refresh, forced process restart and backup/device transfer. |
 | WebView | HTTPS host, port and user-info validation. | Live redirects and rendering for the explicitly supported services. |
+
+## Phase 3
+
+| Area | Automated behavior |
+|---|---|
+| Transport | Safe HTTP, authorization and serialization categories, strict business success, connectivity error and cancellation. |
+| Catalog | Product replacement and request deduplication using a suspended old response. |
+| Account | Observable sign-in loading, retry, cancellation, restored session, stale refresh rejection and logout. |
+| Checkout | Address and shipping alignment, immutable submission receipt, duplicate action and process interruption checks. |
+| Navigation | Path/query encoding, malformed arguments and saved-state restoration in an isolated top-level NavHost. |

@@ -82,3 +82,7 @@ See the [dependency compatibility matrix](DEPENDENCY_COMPATIBILITY_MATRIX.md) fo
 ## Phase 2D follow-up
 
 See [security remediation](SECURITY_REMEDIATION.md) for the current Android controls and owner-dependent work. Earlier phase findings describe the historical source.
+
+## Phase 3 follow-up
+
+Feature presentation and ViewModels now live under `feature/`. Immutable UI state, lifecycle collection, scoped authentication and checkout snapshots replace the earlier global and composition-owned state. The [architecture inventory](ARCHITECTURE_MIGRATION.md) describes the historical risks and the current boundaries.

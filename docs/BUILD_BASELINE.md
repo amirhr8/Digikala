@@ -122,3 +122,19 @@ The final run used the existing opt-in Google CDN flag with `--offline --no-daem
 | Logcat | A bounded sample after the final run returned zero matches for the tested synthetic credential or crash markers. The application displayed its missing-configuration startup screen. |
 
 The initial device test launch/cleanup failed because ActivityScenario used the mutated callback Intent as a lifecycle identity filter. The final fixture launches the plain activity, dispatches the new Intent explicitly and restores the harness launch Intent. The final verification exercised the fixed fixture. Live storefront and gateway transactions remain outside this run.
+
+## Phase 3 verification
+
+Phase 3 used JDK 17.0.14, Gradle 8.9, AGP 8.7.2, compile SDK 35, target SDK 34 and the existing min SDK 21. The effective Lifecycle version remained 2.9.0. Its Compose runtime was declared directly to use lifecycle-aware collection. The checkout and build outputs used C: with the existing Gradle cache and verified temporary Google artifact init script. At the final check C: had about 8.5 GiB and D: had 25.5 GiB free. The run used `--offline --no-daemon --console=plain --max-workers=4 --continue`, with the existing Google Maven CDN option and blank client settings.
+
+| Check | Result |
+|---|---|
+| Gradle wrapper version, `help`, `:app:assembleDebug` | Passed |
+| `:app:testDebugUnitTest --rerun` | 36 passed |
+| `:app:connectedDebugAndroidTest` | Ten passed on Pixel 6a Android 13 |
+| `:app:lintDebug` | Zero errors, 140 warnings and four informational findings |
+| Compatibility | The Retrofit snapshot, interfaces, DTOs, AES, DataStore, manifest and backup rules match Phase 2D. Runtime request serialization, AES vectors and Room migration 1→2 passed. Room version 2 kept identity `32b8ebf70965e6a728c82d488805a965`. |
+
+No final test failed or was skipped. The sign-in flow now changes screen from session state, and lint reports the former sign-in success toast string as unused. Two autoboxing informational findings disappeared. The other warning categories remain as before.
+
+The verified blank-configuration APK was installed on the isolated emulator and the accessible startup view was captured under `app/build/outputs/visual-baseline/phase3-startup.png`. A separately constructed Compose test graph verifies top-level tab restoration. Configured storefront screenshots, live API calls, order creation and gateway behavior were outside the verified scope.
