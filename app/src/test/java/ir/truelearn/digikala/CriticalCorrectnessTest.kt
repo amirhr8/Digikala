@@ -5,7 +5,7 @@ import ir.truelearn.digikala.data.model.product_detail.SliderImage
 import ir.truelearn.digikala.data.model.product_detail.primaryImage
 import ir.truelearn.digikala.data.model.product_detail.toBasketItem
 import ir.truelearn.digikala.data.model.purchase.*
-import ir.truelearn.digikala.ui.screens.home.isTrustedStorefrontUrl
+import ir.truelearn.digikala.feature.home.isTrustedStorefrontUrl
 import ir.truelearn.digikala.util.DigitHelper
 import ir.truelearn.digikala.util.Money
 import java.io.IOException

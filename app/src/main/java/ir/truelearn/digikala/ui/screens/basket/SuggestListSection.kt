@@ -16,7 +16,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import ir.truelearn.digikala.data.model.home.StoreProduct
 import ir.truelearn.digikala.data.remote.NetworkResult
-import ir.truelearn.digikala.ui.screens.home.MostDiscountedCard
+import ir.truelearn.digikala.feature.home.MostDiscountedCard
 import ir.truelearn.digikala.ui.theme.darkText
 import ir.truelearn.digikala.ui.theme.searchBarBg
 import ir.truelearn.digikala.ui.theme.spacing
