@@ -212,5 +212,11 @@ After confirming the comment, go to the club missions page and get your points</
     <string name="canceled_orders">Canceled orders</string>
     <string name="returned_orders">Returned orders</string>
 
+    <string name="login_completed">Signed in.</string>
+    <string name="login_failed">Sign-in failed.</string>
     <string name="amount_unavailable">This amount is unavailable.</string>
+    <string name="payment_cancelled">Payment was cancelled.</string>
+    <string name="payment_unavailable">Payment could not be started.</string>
+    <string name="payment_review_required">Payment needs review. Check your order before trying again.</string>
+    <string name="page_unavailable">This page is unavailable.</string>
 </resources>

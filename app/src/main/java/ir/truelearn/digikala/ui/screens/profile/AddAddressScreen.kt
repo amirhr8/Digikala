@@ -1,6 +1,5 @@
 package ir.truelearn.digikala.ui.screens.profile
 
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -83,10 +82,7 @@ fun AddAddressScreen(
 
                 is NetworkResult.Error -> {
                     loading = false
-                    Log.e(
-                        "3636",
-                        "addressListSection error : ${addNewAddressResponseResult.message}"
-                    )
+
                 }
 
                 is NetworkResult.Loading -> {

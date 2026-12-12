@@ -1,6 +1,5 @@
 package ir.truelearn.digikala.ui.screens.profile
 
-import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.Icon
@@ -49,29 +48,22 @@ fun RegisterScreen(
                     loginResponse.data?.let { user ->
                         if (user.token.isNotEmpty()) {
 
-                            dataStore.saveUserToken(user.token)
-                            dataStore.saveUserId(user.id)
-                            dataStore.saveUserPhoneNumber(user.phone)
-                            Constants.USER_PHONE = user.phone
-                            Constants.USER_TOKEN = user.token
-                            dataStore.saveUserPassword(profileViewModel.inputPasswordState)
-
-                            dataStore.saveUserName(user.name ?: "null")
-                            Constants.USER_NAME = user.name ?: "null"
+                            dataStore.saveSession(user, profileViewModel.inputPasswordState)
+                            profileViewModel.inputPasswordState = ""
 
                             profileViewModel.screenState = ProfileScreenState.PROFILE_STATE
                         }
                     }
                     Toast.makeText(
                         context,
-                        loginResponse.message,
+                        context.getString(R.string.login_completed),
                         Toast.LENGTH_LONG
                     ).show()
                     profileViewModel.loadingState = false
                 }
                 is NetworkResult.Error -> {
                     profileViewModel.loadingState = false
-                    Log.e("3636", "loginResponse error : ${loginResponse.message}")
+                    Toast.makeText(context, R.string.login_failed, Toast.LENGTH_LONG).show()
                 }
                 is NetworkResult.Loading -> {}
             }

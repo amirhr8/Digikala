@@ -1,7 +1,6 @@
 package ir.truelearn.digikala.data.datastore
 
 import android.content.Context
-import androidx.compose.ui.res.integerArrayResource
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
@@ -10,55 +9,66 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import ir.truelearn.digikala.util.AES
 import ir.truelearn.digikala.util.Constants
-import ir.truelearn.digikala.util.Constants.DATASTORE_NAME
-import ir.truelearn.digikala.util.Constants.IV
-import ir.truelearn.digikala.util.Constants.KEY
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
-import javax.inject.Inject
 
+private val Context.sessionDataStore: DataStore<Preferences> by
+    preferencesDataStore(name = Constants.DATASTORE_NAME)
 
-private val Context.datastore: DataStore<Preferences> by preferencesDataStore(name = DATASTORE_NAME)
-
-class DataStoreRepositoryImpl @Inject constructor(
-    private val context: Context
+class DataStoreRepositoryImpl internal constructor(
+    private val store: DataStore<Preferences>,
+    private val key: String,
+    private val iv: String,
 ) : DataStoreRepository {
+    constructor(context: Context) : this(context.sessionDataStore, Constants.KEY, Constants.IV)
 
+    override suspend fun putString(key: String, value: String) = putStrings(mapOf(key to value))
 
-    override suspend fun putString(key: String, value: String) {
-        val encrypted = AES.encryptAES(value , KEY , IV)
-        val preferencesKey = stringPreferencesKey(key)
-        context.datastore.edit { preferences ->
-            preferences[preferencesKey] = encrypted
-        }
+    override suspend fun putStrings(values: Map<String, String?>) {
+        replaceStrings(emptyMap(), values)
     }
+
+    override suspend fun replaceStrings(
+        expected: Map<String, String?>,
+        values: Map<String, String?>,
+    ): Boolean {
+        var changed = false
+        store.edit { preferences ->
+            val matches = expected.all { (name, value) ->
+                preferences[stringPreferencesKey(name)]?.let { AES.decryptAES(it, key, iv) } == value
+            }
+            if (!matches) return@edit
+            for ((name, value) in values) {
+                val preference = stringPreferencesKey(name)
+                if (value == null) preferences.remove(preference)
+                else preferences[preference] = AES.encryptAES(value, key, iv)
+            }
+            changed = true
+        }
+        return changed
+    }
+
+    override suspend fun getString(key: String): String? = getStrings(setOf(key))[key]
+
+    override suspend fun getStrings(keys: Set<String>): Map<String, String?> = readSafely {
+        val preferences = store.data.first()
+        keys.associateWith { name ->
+            preferences[stringPreferencesKey(name)]?.let { AES.decryptAES(it, key, iv) }
+        }
+    }.orEmpty()
 
     override suspend fun putInt(key: String, value: Int) {
-        val preferencesKey = intPreferencesKey(key)
-        context.datastore.edit { preferences ->
-            preferences[preferencesKey] = value
-        }
+        store.edit { it[intPreferencesKey(key)] = value }
     }
 
-    override suspend fun getString(key: String): String? {
-        return try {
-            val preferencesKey = stringPreferencesKey(key)
-            val preferences = context.datastore.data.first()
-            preferences[preferencesKey]?.let { AES.decryptAES(it, KEY , IV) }
-        } catch (e: Exception) {
-            e.printStackTrace()
-            null
-        }
-    }
+    override suspend fun getInt(key: String): Int? =
+        readSafely { store.data.first()[intPreferencesKey(key)] }
 
-    override suspend fun getInt(key: String): Int? {
-        return try {
-            val preferencesKey = intPreferencesKey(key)
-            val preferences = context.datastore.data.first()
-            preferences[preferencesKey]
-        } catch (e: Exception) {
-            e.printStackTrace()
-            null
-        }
+    private suspend fun <T> readSafely(read: suspend () -> T): T? = try {
+        read()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
     }
-
 }

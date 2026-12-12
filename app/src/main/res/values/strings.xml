@@ -220,5 +220,11 @@
     <string name="returned_orders">مرجوع شده</string>
 
 
+    <string name="login_completed">ورود انجام شد.</string>
+    <string name="login_failed">ورود انجام نشد.</string>
     <string name="amount_unavailable">مبلغ قابل محاسبه نیست.</string>
+    <string name="payment_cancelled">پرداخت لغو شد.</string>
+    <string name="payment_unavailable">شروع پرداخت ممکن نبود.</string>
+    <string name="payment_review_required">پرداخت نیاز به بررسی دارد. پیش از تلاش دوباره سفارش خود را بررسی کنید.</string>
+    <string name="page_unavailable">صفحه در دسترس نیست.</string>
 </resources>

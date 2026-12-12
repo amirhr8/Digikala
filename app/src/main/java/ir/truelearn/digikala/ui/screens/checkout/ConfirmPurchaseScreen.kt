@@ -1,6 +1,7 @@
 package ir.truelearn.digikala.ui.screens.checkout
 
-import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
@@ -16,97 +17,51 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import ir.truelearn.digikala.R
-import ir.truelearn.digikala.data.model.checkout.ConfirmPurchase
-import ir.truelearn.digikala.data.model.purchase.PaymentRequest
-import ir.truelearn.digikala.data.model.purchase.PaymentVerificationRequest
+import ir.truelearn.digikala.data.model.purchase.PaymentStage
 import ir.truelearn.digikala.navigation.Screen
 import ir.truelearn.digikala.ui.theme.digikalaRed
 import ir.truelearn.digikala.ui.theme.roundedShape
 import ir.truelearn.digikala.ui.theme.spacing
-import ir.truelearn.digikala.util.Constants
-import ir.truelearn.digikala.util.Constants.ZARINPAL_MERCHANT_ID
 import ir.truelearn.digikala.util.Constants.ZARINPAL_PAYMENT_URL
-import ir.truelearn.digikala.util.Constants.isFromPurchase
-import ir.truelearn.digikala.util.Constants.purchaseOrderId
-import ir.truelearn.digikala.util.Constants.purchasePrice
 import ir.truelearn.digikala.util.DigitHelper
-import ir.truelearn.digikala.viewmodel.BasketViewModel
-import ir.truelearn.digikala.viewmodel.CheckoutViewModel
 import ir.truelearn.digikala.viewmodel.PurchaseViewModel
-import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun ConfirmPurchaseScreen(
     navController: NavController,
     orderId: String,
     orderPrice: String,
-    purchaseViewModel: PurchaseViewModel = hiltViewModel(),
-    basketViewModel: BasketViewModel = hiltViewModel(),
-    checkoutViewModel: CheckoutViewModel = hiltViewModel()
+    purchaseViewModel: PurchaseViewModel,
+    cartFingerprint: String,
 ) {
-
-    purchaseOrderId = orderId
-    purchasePrice = orderPrice
-
     val context = LocalContext.current
+    val payment by purchaseViewModel.payment.collectAsState()
+    val browserAuthority by purchaseViewModel.browserAuthority.collectAsState()
+    val stage = payment?.takeIf { it.orderId == orderId }?.stage
+    val orderState = stringResource(when (stage) {
+        PaymentStage.CONFIRMED -> R.string.purchase_is_ok
+        PaymentStage.CANCELLED -> R.string.payment_cancelled
+        PaymentStage.FAILED -> R.string.payment_unavailable
+        PaymentStage.REVIEW_REQUIRED -> R.string.payment_review_required
+        else -> R.string.waiting_for_purchase
+    })
 
-    var orderState by remember { mutableStateOf(context.getString(R.string.waiting_for_purchase)) }
-
-    val purchaseResult by purchaseViewModel.purchaseResult.collectAsState(null)
-    val verifyPurchaseResult by purchaseViewModel.verifyPurchaseResult.collectAsState(null)
-
-
-    LaunchedEffect(true) {
-        if (isFromPurchase) {
-            purchaseViewModel.verifyPurchase(
-                PaymentVerificationRequest(
-                    merchant_id = ZARINPAL_MERCHANT_ID,
-                    authority = Uri.parse(Constants.afterPurchaseUrl).getQueryParameter("Authority")
-                        .toString(),
-                    amount = orderPrice + "0",
-                )
-            )
-        } else {
-            purchaseViewModel.startPurchase(
-                PaymentRequest(
-                    merchant_id = ZARINPAL_MERCHANT_ID,
-                    amount = orderPrice + "0",
-                    callback_url = "truelearn://digikala",
-                    description = "خرید تستی از دیجی کالا",
-                )
-            )
+    LaunchedEffect(orderId, orderPrice) {
+        purchaseViewModel.startPurchase(orderId, orderPrice.toLongOrNull() ?: -1, cartFingerprint)
+    }
+    LaunchedEffect(browserAuthority, orderId) {
+        val authority = browserAuthority ?: return@LaunchedEffect
+        if (purchaseViewModel.payment.value?.orderId != orderId) return@LaunchedEffect
+        purchaseViewModel.browserOpened()
+        try {
+            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(ZARINPAL_PAYMENT_URL + authority))
+                .addCategory(Intent.CATEGORY_BROWSABLE))
+        } catch (_: ActivityNotFoundException) {
+            purchaseViewModel.abandon(orderId)
         }
-
     }
-
-
-    if (purchaseResult != null) {
-        purchaseViewModel.openBrowser(
-            context = context,
-            url = ZARINPAL_PAYMENT_URL + purchaseResult!!.data.authority
-        )
-    }
-
-    if (verifyPurchaseResult != null) {
-        if (verifyPurchaseResult!!.data.message == "Paid") {
-            orderState = context.getString(R.string.purchase_is_ok)
-            basketViewModel.deleteAllItems()
-            checkoutViewModel.confirmPurchase(
-                ConfirmPurchase(
-                    token = Constants.USER_TOKEN,
-                    transactionId = verifyPurchaseResult!!.data.ref_id.toString(),
-                    orderId = orderId
-                )
-            )
-        }
-
-
-    }
-
-
 
     Column(
         modifier = Modifier
@@ -175,7 +130,7 @@ fun ConfirmPurchaseScreen(
 
         Button(
             onClick = {
-                isFromPurchase = false
+                purchaseViewModel.abandon(orderId)
                 navController.navigate(Screen.Home.route) {
                     popUpTo(Screen.Home.route) {
                         inclusive = true

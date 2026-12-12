@@ -1,7 +1,6 @@
 package ir.truelearn.digikala.ui.screens.profile
 
 import android.app.Activity
-import android.util.Log
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import ir.truelearn.digikala.R
@@ -80,7 +79,7 @@ fun ProfileScreen(
 
         is NetworkResult.Error -> {
             loading = false
-            Log.e("3636", "OrderItemsResultSection error : ${orderItemsResult.message}")
+
         }
 
         is NetworkResult.Loading -> {

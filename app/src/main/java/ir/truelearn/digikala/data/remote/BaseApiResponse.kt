@@ -1,25 +1,32 @@
 package ir.truelearn.digikala.data.remote
 
 import ir.truelearn.digikala.data.model.ResponseResult
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import retrofit2.Response
 
 abstract class BaseApiResponse {
 
-    suspend fun <T> safeApiCall(apiCall: suspend () -> Response<ResponseResult<T>>): NetworkResult<T> =
+    suspend fun <T> safeApiCall(
+        requireSuccess: Boolean = false,
+        apiCall: suspend () -> Response<ResponseResult<T>>,
+    ): NetworkResult<T> =
         withContext(Dispatchers.IO) {
             try {
                 val response = apiCall()
                 if (response.isSuccessful) {
                     val body = response.body()
                     body?.let {
-                        return@withContext NetworkResult.Success(body.message, body.data)
+                        if (requireSuccess && !it.success) return@withContext error("Request rejected")
+                        return@withContext NetworkResult.Success(it.message, it.data)
                     }
                 }
                 return@withContext error("code : ${response.code()} , message : ${response.message()}")
-            } catch (e: Exception) {
-                return@withContext error(e.message ?: e.toString())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                return@withContext error("Request failed")
             }
         }
 

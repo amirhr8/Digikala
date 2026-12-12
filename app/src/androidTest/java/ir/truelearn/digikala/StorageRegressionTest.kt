@@ -1,5 +1,15 @@
 package ir.truelearn.digikala
 
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.stringPreferencesKey
+import ir.truelearn.digikala.data.datastore.DataStoreRepositoryImpl
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.first
+
+import android.content.ContextWrapper
 import android.database.sqlite.SQLiteDatabase
 import androidx.lifecycle.viewModelScope
 import androidx.room.Room
@@ -9,15 +19,18 @@ import ir.truelearn.digikala.data.db.DigikalaDatabase
 import ir.truelearn.digikala.data.model.basket.CartDetails
 import ir.truelearn.digikala.data.model.basket.CartItem
 import ir.truelearn.digikala.data.model.basket.CartStatus
+import ir.truelearn.digikala.data.model.basket.checkoutFingerprint
 import ir.truelearn.digikala.data.model.prfile.FavItem
+import ir.truelearn.digikala.data.model.purchase.PaymentCallback
+import ir.truelearn.digikala.data.model.purchase.PaymentStage
+import ir.truelearn.digikala.data.model.purchase.PendingPayment
+import ir.truelearn.digikala.data.model.purchase.PendingPaymentStore
 import ir.truelearn.digikala.data.remote.BasketApiInterface
 import ir.truelearn.digikala.repository.BasketRepository
 import ir.truelearn.digikala.util.AES
 import ir.truelearn.digikala.viewmodel.BasketViewModel
 import java.util.UUID
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.*
@@ -133,4 +146,79 @@ class StorageRegressionTest {
             close()
         }
     }
+    @Test
+    fun encryptedPreferencesReopenAfterTheFirstStoreShutsDown() = kotlinx.coroutines.runBlocking {
+        val context = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
+        val directory = java.io.File(context.cacheDir, java.util.UUID.randomUUID().toString()).apply { mkdir() }
+        val file = java.io.File(directory, "fixture.preferences_pb")
+        val scopes = mutableListOf<kotlinx.coroutines.Job>()
+        fun store(): androidx.datastore.core.DataStore<androidx.datastore.preferences.core.Preferences> {
+            val job = SupervisorJob().also(scopes::add)
+            return PreferenceDataStoreFactory.create(scope = CoroutineScope(Dispatchers.IO + job)) { file }
+        }
+        try {
+            val first = store()
+            val key = "1234567890abcdef"
+            val iv = "abcdef1234567890"
+            val secret = "synthetic-session-fixture"
+            DataStoreRepositoryImpl(first, key, iv).putString("TOKEN", secret)
+            assertNotEquals(secret, first.data.first()[stringPreferencesKey("TOKEN")])
+            scopes.first().cancelAndJoin()
+
+            val reopened = store()
+            assertEquals(secret, DataStoreRepositoryImpl(reopened, key, iv).getString("TOKEN"))
+            assertNull(DataStoreRepositoryImpl(reopened, "0000000000000000", iv).getString("TOKEN"))
+            DataStoreRepositoryImpl(reopened, key, iv).putStrings(mapOf("TOKEN" to null))
+            assertNull(reopened.data.first()[stringPreferencesKey("TOKEN")])
+        } finally {
+            scopes.forEach { it.cancelAndJoin() }
+            file.delete()
+            directory.delete()
+        }
+    }
+
+    @Test
+    fun confirmationClearsOnlyAnUnchangedCurrentCart() = runBlocking {
+        val database = Room.inMemoryDatabaseBuilder(context, DigikalaDatabase::class.java).build()
+        try {
+            val dao = database.cartDao()
+            val saved = item.copy(itemId = "saved", cartStatus = CartStatus.NEXT_CART)
+            dao.insertCartItem(item)
+            dao.insertCartItem(saved)
+            val snapshot = listOf(item).checkoutFingerprint()
+            dao.changeCountCartItem(item.itemId, 3)
+            dao.clearPurchasedCart(snapshot)
+            assertEquals(3, dao.getCartSnapshot(CartStatus.CURRENT_CART).single().count)
+            dao.changeCountCartItem(item.itemId, item.count)
+            dao.clearPurchasedCart(snapshot)
+            assertTrue(dao.getCartSnapshot(CartStatus.CURRENT_CART).isEmpty())
+            assertEquals(listOf(saved), dao.getCartSnapshot(CartStatus.NEXT_CART))
+        } finally {
+            database.close()
+        }
+    }
+
+    @Test
+    fun verificationClaimSurvivesReopeningLocalPaymentState() = runBlocking {
+        val name = "payment-test-${UUID.randomUUID()}"
+        val testContext = object : ContextWrapper(context) {
+            override fun getSharedPreferences(nameIgnored: String, mode: Int) =
+                context.getSharedPreferences(name, mode)
+        }
+        try {
+            val store = PendingPaymentStore(testContext)
+            assertNull(store.read())
+            val authority = "A".repeat(36)
+            val pending = PendingPayment("order-fixture", 5, "50", "account-fixture", "merchant-fixture",
+                authority, PaymentStage.AWAITING_CALLBACK)
+            val callback = PaymentCallback(authority, true)
+            assertTrue(store.save(pending))
+            assertTrue(PendingPaymentStore(testContext).read()!!.accepts(callback, pending.account, pending.merchant))
+            assertTrue(store.save(pending.copy(stage = PaymentStage.VERIFYING)))
+            assertFalse(PendingPaymentStore(testContext).read()!!.accepts(callback, pending.account, pending.merchant))
+        } finally {
+            context.getSharedPreferences(name, android.content.Context.MODE_PRIVATE).edit().clear().commit()
+        }
+    }
+
 }

@@ -2,6 +2,8 @@ package ir.truelearn.digikala
 
 import android.annotation.SuppressLint
 import android.os.Bundle
+import android.content.Intent
+import androidx.activity.viewModels
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
@@ -19,26 +21,27 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
+import ir.truelearn.digikala.data.model.purchase.PaymentCallback
+import ir.truelearn.digikala.viewmodel.PurchaseViewModel
 import ir.truelearn.digikala.navigation.BottomNavigationBar
 import ir.truelearn.digikala.navigation.SetupNavGraph
-import ir.truelearn.digikala.ui.components.AppConfig
+import ir.truelearn.digikala.ui.components.rememberAppLanguage
 import ir.truelearn.digikala.ui.components.ChangeStatusBarColor
 import ir.truelearn.digikala.ui.theme.DigikalaTheme
 import ir.truelearn.digikala.util.Constants
 import ir.truelearn.digikala.util.Constants.ENGLISH_LANG
-import ir.truelearn.digikala.util.Constants.USER_LANGUAGE
-import ir.truelearn.digikala.util.Constants.afterPurchaseUrl
-import ir.truelearn.digikala.util.Constants.isFromPurchase
 import ir.truelearn.digikala.util.LocaleUtils
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
+    private val purchaseViewModel: PurchaseViewModel by viewModels()
     private lateinit var navController: NavHostController
 
     @SuppressLint("UnusedMaterialScaffoldPaddingParameter")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        routePaymentCallback(intent)
         setContent {
             DigikalaTheme {
                 if (Constants.API_KEY.isEmpty() || Constants.KEY.isEmpty() || Constants.IV.isEmpty()) {
@@ -55,12 +58,12 @@ class MainActivity : ComponentActivity() {
                 ChangeStatusBarColor(navController = navController)
 
 
-                AppConfig()
+                val language = rememberAppLanguage()
 
 
-                LocaleUtils.setLocale(LocalContext.current, USER_LANGUAGE)
+                LocaleUtils.setLocale(LocalContext.current, language)
 
-                val direction = if (USER_LANGUAGE == ENGLISH_LANG) {
+                val direction = if (language == ENGLISH_LANG) {
                     androidx.compose.ui.unit.LayoutDirection.Ltr
                 } else {
                     androidx.compose.ui.unit.LayoutDirection.Rtl
@@ -76,7 +79,7 @@ class MainActivity : ComponentActivity() {
                                 })
                         }
                     ) {
-                        SetupNavGraph(navController = navController)
+                        SetupNavGraph(navController = navController, purchaseViewModel = purchaseViewModel)
                     }
 
                 }
@@ -87,19 +90,18 @@ class MainActivity : ComponentActivity() {
     }
 
 
-    override fun onResume() {
-        super.onResume()
-        if (
-            intent != null &&
-            intent.data != null &&
-            intent.data?.scheme == "truelearn" &&
-            intent.data?.host == "digikala"
-        ) {
-            val url = intent.data.toString()
-            isFromPurchase = true
-            afterPurchaseUrl = url
-        }
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        routePaymentCallback(intent)
     }
 
-
+    private fun routePaymentCallback(intent: Intent?) {
+        if (intent?.action != Intent.ACTION_VIEW) return
+        val callback = intent.dataString?.let(PaymentCallback::parse)
+        intent.data = null
+        if (Constants.API_KEY.isNotEmpty() && Constants.KEY.isNotEmpty() && Constants.IV.isNotEmpty()) {
+            callback?.let(purchaseViewModel::receiveCallback)
+        }
+    }
 }

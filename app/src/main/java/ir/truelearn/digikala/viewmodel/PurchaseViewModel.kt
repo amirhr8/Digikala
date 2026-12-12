@@ -1,62 +1,152 @@
 package ir.truelearn.digikala.viewmodel
 
-import android.content.Context
-import android.content.Intent
-import android.net.Uri
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.truelearn.digikala.data.model.purchase.PaymentRequest
-import ir.truelearn.digikala.data.model.purchase.PaymentResponse
-import ir.truelearn.digikala.data.model.purchase.PaymentVerificationRequest
-import ir.truelearn.digikala.data.model.purchase.PaymentVerificationResponse
+import ir.truelearn.digikala.data.datastore.DataStoreRepository
+import ir.truelearn.digikala.data.model.checkout.ConfirmPurchase
+import ir.truelearn.digikala.data.model.purchase.*
+import ir.truelearn.digikala.repository.BasketRepository
+import ir.truelearn.digikala.repository.CheckoutRepository
 import ir.truelearn.digikala.repository.PurchaseRepository
+import ir.truelearn.digikala.util.Constants
+import ir.truelearn.digikala.util.Money
+import java.security.MessageDigest
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 
 @HiltViewModel
 class PurchaseViewModel @Inject constructor(
-    private val repository: PurchaseRepository
+    private val repository: PurchaseRepository,
+    private val checkout: CheckoutRepository,
+    private val basket: BasketRepository,
+    private val preferences: DataStoreRepository,
+    private val store: PendingPaymentStore,
 ) : ViewModel() {
+    private val _payment = MutableStateFlow<PendingPayment?>(null)
+    internal val payment = _payment.asStateFlow()
+    private val _browserAuthority = MutableStateFlow<String?>(null)
+    internal val browserAuthority = _browserAuthority.asStateFlow()
+    private val _returnedOrder = MutableStateFlow<PendingPayment?>(null)
+    internal val returnedOrder = _returnedOrder.asStateFlow()
 
-    private val _purchaseResult = MutableStateFlow<PaymentResponse?>(null)
-    val purchaseResult: StateFlow<PaymentResponse?> = _purchaseResult
+    internal fun startPurchase(orderId: String, toman: Long, cartFingerprint: String) = viewModelScope.launch {
+        store.operationLock.withLock {
+            val current = store.read()
+            if (current?.orderId == orderId) {
+                _payment.value = when (current.stage) {
+                    PaymentStage.STARTING, PaymentStage.VERIFYING ->
+                        current.copy(stage = PaymentStage.REVIEW_REQUIRED)
+                    else -> current
+                }
+                return@withLock
+            }
 
-    private val _verifyPurchaseResult = MutableStateFlow<PaymentVerificationResponse?>(null)
-    val verifyPurchaseResult: StateFlow<PaymentVerificationResponse?> = _verifyPurchaseResult
-
-
-    fun startPurchase(paymentRequest: PaymentRequest) {
-        viewModelScope.launch {
+            val merchant = Constants.ZARINPAL_MERCHANT_ID
+            val orderAmount = Money.toRial(toman)
+            val account = account()
+            val pending = PendingPayment(orderId, toman, orderAmount?.toString().orEmpty(),
+                account.orEmpty(), merchantFingerprint(merchant), cartFingerprint = cartFingerprint)
+            if (merchant.isBlank() || account == null || token() == null || orderId.isBlank() ||
+                orderAmount == null || orderAmount <= 0 ||
+                current?.stage in setOf(PaymentStage.AWAITING_CALLBACK, PaymentStage.STARTING, PaymentStage.VERIFYING)
+            ) {
+                _payment.value = pending.copy(stage = PaymentStage.FAILED)
+                return@withLock
+            }
+            if (!record(pending)) return@withLock
             try {
-                _purchaseResult.emit(repository.startPurchase(paymentRequest))
-            } catch (e: Exception) {
-                Log.e("PurchaseViewModel", "Exception occurred", e)
-                _purchaseResult.emit(null)
+                val response = repository.startPurchase(PaymentRequest(
+                    merchant_id = merchant, amount = pending.rial, callback_url = PAYMENT_CALLBACK_URL,
+                    description = "خرید تستی از دیجی کالا",
+                ))
+                val authority: String? = response?.data?.takeIf { it.code == 100 }?.authority
+                if (authority == null || !isPaymentAuthority(authority) || account() != account) {
+                    record(pending.copy(stage = PaymentStage.FAILED))
+                } else if (record(pending.copy(authority = authority, stage = PaymentStage.AWAITING_CALLBACK))) {
+                    _browserAuthority.value = authority
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                record(pending.copy(stage = PaymentStage.REVIEW_REQUIRED))
             }
         }
     }
 
-
-    fun verifyPurchase(paymentVerificationRequest: PaymentVerificationRequest) {
-        viewModelScope.launch {
+    internal fun receiveCallback(callback: PaymentCallback) = viewModelScope.launch {
+        store.operationLock.withLock {
+            val pending = store.read() ?: return@withLock
+            val merchant = Constants.ZARINPAL_MERCHANT_ID
+            val session = preferences.getStrings(setOf(DataStoreViewModel.USER_ID_KEY, DataStoreViewModel.USER_TOKEN_KEY))
+            val account = session[DataStoreViewModel.USER_ID_KEY].sessionValue() ?: return@withLock
+            val token = session[DataStoreViewModel.USER_TOKEN_KEY].sessionValue() ?: return@withLock
+            if (merchant.isBlank() || !pending.accepts(callback, account, merchantFingerprint(merchant))) return@withLock
+            _browserAuthority.value = null
+            val next = pending.copy(stage = if (callback.paid) PaymentStage.VERIFYING else PaymentStage.CANCELLED)
+            if (!record(next)) return@withLock
+            _returnedOrder.value = next
+            if (!callback.paid) return@withLock
             try {
-                _verifyPurchaseResult.emit(repository.verifyPurchase(paymentVerificationRequest))
-            } catch (e: Exception) {
-                Log.e("PurchaseViewModel", "Exception occurred", e)
-                _verifyPurchaseResult.emit(null)
+                val confirmed = confirmReturnedPayment(
+                    verify = {
+                        repository.verifyPurchase(PaymentVerificationRequest(
+                            merchant_id = merchant, authority = pending.authority, amount = pending.rial,
+                        ))
+                    },
+                    confirm = { reference ->
+                        account() == account && checkout.confirmVerifiedPurchase(
+                            ConfirmPurchase(token = token, transactionId = reference.toString(), orderId = pending.orderId)
+                        )
+                    },
+                )
+                if (confirmed) {
+                    if (record(pending.copy(stage = PaymentStage.CONFIRMED)) && account() == account) {
+                        basket.clearPurchasedCart(pending.cartFingerprint)
+                    }
+                } else {
+                    record(pending.copy(stage = PaymentStage.REVIEW_REQUIRED))
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                if (_payment.value?.stage != PaymentStage.CONFIRMED) {
+                    record(pending.copy(stage = PaymentStage.REVIEW_REQUIRED))
+                }
             }
         }
     }
 
-    fun openBrowser(context: Context, url: String) {
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-        context.startActivity(intent)
+    internal fun consumeReturn() { _returnedOrder.value = null }
+
+    internal fun browserOpened() { _browserAuthority.value = null }
+
+    internal fun abandon(orderId: String) = viewModelScope.launch {
+        store.operationLock.withLock {
+            val pending = store.read()
+            if (pending?.orderId == orderId && pending.stage == PaymentStage.AWAITING_CALLBACK) {
+                _browserAuthority.value = null
+                record(pending.copy(stage = PaymentStage.REVIEW_REQUIRED))
+            }
+        }
     }
 
+    private suspend fun record(payment: PendingPayment): Boolean {
+        val saved = store.save(payment)
+        _payment.value = if (saved) payment else payment.copy(stage = PaymentStage.REVIEW_REQUIRED)
+        return saved
+    }
 
+    private suspend fun account() = preferences.getString(DataStoreViewModel.USER_ID_KEY).sessionValue()
+
+    private suspend fun token() = preferences.getString(DataStoreViewModel.USER_TOKEN_KEY).sessionValue()
 }
+
+private fun String?.sessionValue() = this?.takeIf { it.isNotBlank() && it != "null" }
+
+private fun merchantFingerprint(merchant: String): String =
+    MessageDigest.getInstance("SHA-256").digest(merchant.toByteArray()).joinToString("") { "%02x".format(it) }

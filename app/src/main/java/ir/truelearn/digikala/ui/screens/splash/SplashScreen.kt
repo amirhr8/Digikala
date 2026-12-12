@@ -27,8 +27,6 @@ import ir.truelearn.digikala.data.remote.CheckConnection.isNetworkAvailable
 import ir.truelearn.digikala.navigation.Screen
 import ir.truelearn.digikala.ui.components.Loading3Dots
 import ir.truelearn.digikala.ui.theme.splashBg
-import ir.truelearn.digikala.util.Constants
-import ir.truelearn.digikala.util.Constants.isFromPurchase
 import kotlinx.coroutines.delay
 
 @Composable
@@ -59,21 +57,8 @@ fun SplashScreen(navController: NavHostController) {
         delay(2500)
         if (isNetworkAvailable) {
 
-            if (isFromPurchase) {
-                navController.navigate(
-                    Screen.ConfirmPurchase.withArgs(
-                        Constants.purchaseOrderId, Constants.purchasePrice
-                    )
-                ) {
-                    popUpTo(Screen.Splash.route) { inclusive = true }
-                }
-
-            } else {
-                navController.navigate(Screen.Home.route) {
-                    popUpTo(Screen.Splash.route) {
-                        inclusive = true
-                    }
-                }
+            navController.navigate(Screen.Home.route) {
+                popUpTo(Screen.Splash.route) { inclusive = true }
             }
 
 

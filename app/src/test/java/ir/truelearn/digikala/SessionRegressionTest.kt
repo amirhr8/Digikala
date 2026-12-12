@@ -57,7 +57,7 @@ class SessionRegressionTest {
             logOut(navigation, reopenedSession, profile, basket)
             runCurrent()
             assertEquals("null", Constants.USER_TOKEN)
-            assertEquals(listOf("null", "null", "null", "null", "null", "0"), listOf(
+            assertEquals(listOf(null, null, null, null, null, null), listOf(
                 session.getUserToken(), session.getUserId(), session.getUserName(),
                 session.getUserPhoneNumber(), session.getUserPassword(), session.getUserAddressIndex()
             ))
@@ -69,10 +69,31 @@ class SessionRegressionTest {
         }
     }
 
+    @Test
+    fun aStaleRefreshCannotWriteAfterLogout() = runTest {
+        val repository = MemoryPreferences()
+        val session = DataStoreViewModel(repository)
+        session.saveUserToken("fixture-before-logout")
+        runCurrent()
+        val expected = mapOf(DataStoreViewModel.USER_TOKEN_KEY to "fixture-before-logout")
+        session.clearSession()
+        assertFalse(repository.replaceStrings(expected, mapOf(DataStoreViewModel.USER_TOKEN_KEY to "fixture-new")))
+        assertNull(session.getUserToken())
+    }
+
     private class MemoryPreferences : DataStoreRepository {
         private val strings = mutableMapOf<String, String>()
         override suspend fun putString(key: String, value: String) { strings[key] = value }
         override suspend fun getString(key: String): String? = strings[key]
+        override suspend fun putStrings(values: Map<String, String?>) {
+            for ((key, value) in values) if (value == null) strings.remove(key) else strings[key] = value
+        }
+        override suspend fun replaceStrings(expected: Map<String, String?>, values: Map<String, String?>): Boolean {
+            if (!expected.all { (key, value) -> strings[key] == value }) return false
+            putStrings(values)
+            return true
+        }
+        override suspend fun getStrings(keys: Set<String>) = keys.associateWith { strings[it] }
         override suspend fun putInt(key: String, value: Int) = error("Unexpected integer write")
         override suspend fun getInt(key: String): Int? = error("Unexpected integer read")
     }

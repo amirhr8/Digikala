@@ -1,7 +1,6 @@
 package ir.truelearn.digikala.ui.screens.profile
 
 import android.annotation.SuppressLint
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -88,7 +87,7 @@ fun ShowAddressScreen(
 
         is NetworkResult.Error -> {
             loading = false
-            Log.e("3636", "addressListSection error : ${addressListResult.message}")
+
         }
 
         is NetworkResult.Loading -> {

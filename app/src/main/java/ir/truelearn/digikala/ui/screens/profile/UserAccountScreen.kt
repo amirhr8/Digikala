@@ -1,6 +1,5 @@
 package ir.truelearn.digikala.ui.screens.profile
 
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -86,7 +85,7 @@ fun UserAccountScreen(
 
                 is NetworkResult.Error -> {
                     profileViewModel.loadingState = false
-                    Log.e("3636", "setUserNameResponse error : ${setUserNameResponse.message}")
+
                 }
 
                 is NetworkResult.Loading -> {}

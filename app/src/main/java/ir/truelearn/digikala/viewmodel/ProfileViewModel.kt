@@ -21,6 +21,7 @@ import ir.truelearn.digikala.ui.screens.profile.ProfileScreenState
 import ir.truelearn.digikala.util.Constants
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -44,8 +45,11 @@ class ProfileViewModel @Inject constructor(private val repository: ProfileReposi
         MutableStateFlow<NetworkResult<List<OrderFullDetail>>>(NetworkResult.Loading())
 
 
+    private var loginJob: Job? = null
+
     fun login() {
-        viewModelScope.launch {
+        if (loginJob?.isActive == true) return
+        loginJob = viewModelScope.launch {
             loadingState = true
             val loginRequest = LoginRequest(inputPhoneState, inputPasswordState)
             try {
@@ -57,10 +61,16 @@ class ProfileViewModel @Inject constructor(private val repository: ProfileReposi
     }
 
 
-    fun refreshToken(phone: String, password: String){
+    suspend fun refreshToken(phone: String, password: String): NetworkResult<LoginResponse> =
+        repository.login(LoginRequest(phone, password))
+
+    fun finishLogout(clear: suspend () -> Unit) {
+        loginJob?.cancel()
         viewModelScope.launch {
-            val loginRequest = LoginRequest(phone , password)
-            loginResponse.emit(repository.login(loginRequest))
+            inputPasswordState = ""
+            inputPhoneState = ""
+            loginResponse.value = NetworkResult.Loading()
+            clear()
         }
     }
 

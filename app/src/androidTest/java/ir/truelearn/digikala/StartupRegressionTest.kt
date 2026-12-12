@@ -8,7 +8,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import ir.truelearn.digikala.util.Constants
+import ir.truelearn.digikala.data.model.purchase.PaymentCallback
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Rule
@@ -39,33 +39,28 @@ class StartupRegressionTest {
 
     @Test
     fun callbackEntryPointAcceptsItsSchemeAndHostAndIgnoresOthers() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val initialFlag = Constants.isFromPurchase
-        val initialUrl = Constants.afterPurchaseUrl
-        try {
-            Constants.isFromPurchase = false
-            Constants.afterPurchaseUrl = ""
-            for (url in listOf<String?>(null, "https://digikala", "truelearn://other.invalid")) {
-                val intent = Intent(context, MainActivity::class.java).setData(url?.let(Uri::parse))
-                ActivityScenario.launch<MainActivity>(intent).use { scenario ->
-                    scenario.onActivity {
-                        assertFalse(Constants.isFromPurchase)
-                        assertEquals("", Constants.afterPurchaseUrl)
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val context = instrumentation.targetContext
+        val fixture = "A".repeat(36)
+        val valid = "truelearn://digikala?Authority=$fixture&Status=OK"
+        assertEquals(PaymentCallback(fixture, true), PaymentCallback.parse(valid))
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            lateinit var message: String
+            scenario.onActivity { activity ->
+                message = activity.getString(R.string.storefront_configuration_missing)
+                val launchIntent = activity.intent
+                try {
+                    for (url in listOf("https://digikala", "truelearn://other.invalid", valid)) {
+                        if (url != valid) assertNull(PaymentCallback.parse(url))
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url), context, MainActivity::class.java)
+                        instrumentation.callActivityOnNewIntent(activity, intent)
+                        assertNull(activity.intent.data)
                     }
+                } finally {
+                    activity.intent = launchIntent
                 }
             }
-
-            val callback = "truelearn://digikala?Authority=fixture&Status=OK"
-            val intent = Intent(context, MainActivity::class.java).setData(Uri.parse(callback))
-            ActivityScenario.launch<MainActivity>(intent).use { scenario ->
-                scenario.onActivity {
-                    assertTrue(Constants.isFromPurchase)
-                    assertEquals(callback, Constants.afterPurchaseUrl)
-                }
-            }
-        } finally {
-            Constants.isFromPurchase = initialFlag
-            Constants.afterPurchaseUrl = initialUrl
+            compose.onNodeWithText(message).assertIsDisplayed()
         }
     }
 }

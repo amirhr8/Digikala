@@ -287,18 +287,13 @@ fun logOut(
     profileViewModel: ProfileViewModel,
     basketViewModel: BasketViewModel
 ) {
-    basketViewModel.deleteAllItems()
-    dataStore.apply {
-        saveUserToken("null")
-        saveUserId("null")
-        saveUserPhoneNumber("null")
-        saveUserPassword("null")
-        saveUserName("null")
-        saveUserAddressIndex("0")
+    profileViewModel.finishLogout {
+        dataStore.clearSession()
+        basketViewModel.deleteAllItems()
+        profileViewModel.screenState = ProfileScreenState.LOGIN_STATE
+        navController.navigate(Screen.Profile.route)
     }
-    Constants.USER_TOKEN = "null"
-    profileViewModel.screenState = ProfileScreenState.LOGIN_STATE
-    navController.navigate(Screen.Profile.route)
+
 }
 
 @Composable

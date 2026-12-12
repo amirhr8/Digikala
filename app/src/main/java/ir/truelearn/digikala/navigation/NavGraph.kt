@@ -1,6 +1,9 @@
 package ir.truelearn.digikala.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import android.net.Uri
+import ir.truelearn.digikala.viewmodel.PurchaseViewModel
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -27,7 +30,7 @@ import ir.truelearn.digikala.ui.screens.profile.orders.TabLayoutScreen
 import ir.truelearn.digikala.ui.screens.splash.SplashScreen
 
 @Composable
-fun SetupNavGraph(navController: NavHostController) {
+fun SetupNavGraph(navController: NavHostController, purchaseViewModel: PurchaseViewModel) {
     NavHost(
         navController = navController,
         startDestination = Screen.Splash.route
@@ -57,13 +60,14 @@ fun SetupNavGraph(navController: NavHostController) {
             CheckoutScreen(navController = navController)
         }
 
-        composable(route = Screen.ConfirmPurchase.route + "/{orderId}/{orderPrice}",
+        composable(route = Screen.ConfirmPurchase.route + "/{orderId}/{orderPrice}?cart={cart}",
             arguments = listOf(
                 navArgument("orderId") {
                     type = NavType.StringType
                     defaultValue = " "
                     nullable = true
                 },
+                navArgument("cart") { defaultValue = "" },
                 navArgument("orderPrice") {
                     type = NavType.StringType
                     defaultValue = " "
@@ -76,7 +80,9 @@ fun SetupNavGraph(navController: NavHostController) {
                     ConfirmPurchaseScreen(
                         navController = navController,
                         orderId = orderId,
-                        orderPrice = orderPrice
+                        orderPrice = orderPrice,
+                        purchaseViewModel = purchaseViewModel,
+                        cartFingerprint = it.arguments?.getString("cart").orEmpty()
                     )
                 }
             }
@@ -320,4 +326,20 @@ fun SetupNavGraph(navController: NavHostController) {
 
 
     }
+    LaunchedEffect(navController, purchaseViewModel) {
+        purchaseViewModel.returnedOrder.collect { payment ->
+            if (payment == null) return@collect
+            val entry = navController.currentBackStackEntry
+            if (entry?.arguments?.getString("orderId") != payment.orderId) {
+                navController.navigate(Screen.ConfirmPurchase.withArgs(Uri.encode(payment.orderId), payment.toman)) {
+                    launchSingleTop = true
+                    if (entry?.destination?.route == Screen.Splash.route) {
+                        popUpTo(Screen.Splash.route) { inclusive = true }
+                    }
+                }
+            }
+            purchaseViewModel.consumeReturn()
+        }
+    }
+
 }

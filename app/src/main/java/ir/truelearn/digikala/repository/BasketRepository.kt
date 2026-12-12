@@ -38,6 +38,9 @@ class BasketRepository @Inject constructor(
     }
 
 
+    suspend fun clearPurchasedCart(expectedFingerprint: String) =
+        dao.clearPurchasedCart(expectedFingerprint)
+
     suspend fun deleteAllItems() {
         dao.deleteAllItems(CartStatus.CURRENT_CART)
     }

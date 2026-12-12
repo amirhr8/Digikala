@@ -16,12 +16,11 @@ object Constants {
     const val SHOPPING_CART_TABLE = "shopping_cart"
     const val FAVORITE_LIST_TABLE = "favorite_list_table"
     const val DATABASE_NAME = "digikala_db"
-    var USER_LANGUAGE = "USER_LANGUAGE"
-    var USER_TOKEN = "USER_TOKEN"
-    var USER_ID = "USER_ID"
-    var USER_NAME = "USER_NAME"
-    var USER_PHONE = "USER_PHONE"
-    var USER_PASSWORD = "USER_PASSWORD"
+    var USER_LANGUAGE = PERSIAN_LANG
+    var USER_TOKEN = "null"
+    var USER_ID = "null"
+    var USER_NAME = "null"
+    var USER_PHONE = "null"
     const val ZARINPAL_MERCHANT_ID = BuildConfig.ZARINPAL_MERCHANT_ID
 
     const val PRODUCT_COMMENTS = "PRODUCT_COMMENTS"
@@ -48,9 +47,5 @@ object Constants {
     const val DIGI_CLUB = "https://www.digikala.com/digiclub/"
     const val TURLEARN_CONTACT_US = "https://truelearn.ir/contact/"
 
-    var isFromPurchase = false
-    var afterPurchaseUrl = ""
-    var purchaseOrderId = ""
-    var purchasePrice = ""
 
 }

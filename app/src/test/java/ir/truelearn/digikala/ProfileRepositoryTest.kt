@@ -72,6 +72,6 @@ class ProfileRepositoryTest {
         val result = repository.login(loginRequest)
 
         assertTrue(result is NetworkResult.Error)
-        assertEquals("Api call failed : Network unavailable", result.message)
+        assertEquals("Api call failed : Request failed", result.message)
     }
 }
