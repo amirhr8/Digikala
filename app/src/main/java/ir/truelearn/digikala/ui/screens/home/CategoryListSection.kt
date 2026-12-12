@@ -1,5 +1,6 @@
 package ir.truelearn.digikala.ui.screens.home
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
@@ -35,7 +36,7 @@ fun CategoryListSection(
         mutableStateOf(false)
     }
 
-    val categoryResult by viewModel.categories.collectAsState()
+    val categoryResult by viewModel.categories.collectAsStateWithLifecycle()
     when (categoryResult) {
         is NetworkResult.Success -> {
             categoryList = categoryResult.data ?: emptyList()

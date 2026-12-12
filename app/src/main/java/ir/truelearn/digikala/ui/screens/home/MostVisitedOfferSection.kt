@@ -1,5 +1,6 @@
 package ir.truelearn.digikala.ui.screens.home
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.util.Log
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -34,7 +35,7 @@ fun MostVisitedOfferSection(
         mutableStateOf(false)
     }
 
-    val mostVisitedResult by viewModel.mostVisitedItems.collectAsState()
+    val mostVisitedResult by viewModel.mostVisitedItems.collectAsStateWithLifecycle()
     when (mostVisitedResult) {
         is NetworkResult.Success -> {
             mostVisitedList = mostVisitedResult.data ?: emptyList()

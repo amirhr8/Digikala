@@ -1,5 +1,6 @@
 package ir.truelearn.digikala.ui.screens.home
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.util.Log
 import androidx.compose.runtime.*
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -21,7 +22,7 @@ fun CenterBannerSection(
         mutableStateOf(false)
     }
 
-    val centerBannerResult by viewModel.centerBannerItems.collectAsState()
+    val centerBannerResult by viewModel.centerBannerItems.collectAsStateWithLifecycle()
     when (centerBannerResult) {
         is NetworkResult.Success -> {
             centerBannerList = centerBannerResult.data ?: emptyList()

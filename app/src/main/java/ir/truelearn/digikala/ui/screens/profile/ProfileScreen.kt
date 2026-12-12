@@ -1,5 +1,6 @@
 package ir.truelearn.digikala.ui.screens.profile
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.app.Activity
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -14,7 +15,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -70,7 +70,7 @@ fun ProfileScreen(
         mutableStateOf(false)
     }
 
-    val orderItemsResult by profileViewModel.orderItems.collectAsState()
+    val orderItemsResult by profileViewModel.orderItems.collectAsStateWithLifecycle()
     when (orderItemsResult) {
         is NetworkResult.Success -> {
             orderItemsList = orderItemsResult.data ?: emptyList()

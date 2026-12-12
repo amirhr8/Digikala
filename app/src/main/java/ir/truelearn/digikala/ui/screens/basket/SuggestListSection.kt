@@ -1,5 +1,6 @@
 package ir.truelearn.digikala.ui.screens.basket
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -41,7 +42,7 @@ fun SuggestListSection(
         mutableStateOf(false)
     }
 
-    val suggestedItemResult by viewModel.suggestedList.collectAsState()
+    val suggestedItemResult by viewModel.suggestedList.collectAsStateWithLifecycle()
     when (suggestedItemResult) {
         is NetworkResult.Success -> {
             suggestedList = suggestedItemResult.data ?: emptyList()

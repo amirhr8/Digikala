@@ -1,5 +1,6 @@
 package ir.truelearn.digikala.ui.screens.checkout
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -42,8 +43,8 @@ fun CheckoutScreen(
     basketViewModel: BasketViewModel = hiltViewModel(),
     checkoutViewModel: CheckoutViewModel = hiltViewModel()
 ) {
-    val cartDetail = basketViewModel.cartDetail.collectAsState().value
-    val currentCartItems by basketViewModel.ourCartItems.collectAsState()
+    val cartDetail = basketViewModel.cartDetail.collectAsStateWithLifecycle().value
+    val currentCartItems by basketViewModel.ourCartItems.collectAsStateWithLifecycle()
 
 
     var shippingCost by remember { mutableStateOf(0) }
@@ -63,7 +64,7 @@ fun CheckoutScreen(
     }
 
 
-    val shippingCostResult by checkoutViewModel.shippingCost.collectAsState()
+    val shippingCostResult by checkoutViewModel.shippingCost.collectAsStateWithLifecycle()
     when (shippingCostResult) {
         is NetworkResult.Success -> {
             shippingCost = shippingCostResult.data ?: -1

@@ -1,5 +1,6 @@
 package ir.truelearn.digikala.ui.screens.home
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.util.Log
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.MaterialTheme
@@ -31,7 +32,7 @@ fun MostDiscountedSection(
         mutableStateOf(false)
     }
 
-    val mostDiscountedListResult by viewModel.mostDiscountedItems.collectAsState()
+    val mostDiscountedListResult by viewModel.mostDiscountedItems.collectAsStateWithLifecycle()
     when (mostDiscountedListResult) {
         is NetworkResult.Success -> {
             mostDiscountedList = mostDiscountedListResult.data ?: emptyList()

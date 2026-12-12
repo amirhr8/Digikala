@@ -8,6 +8,8 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import ir.truelearn.digikala.data.db.DigikalaDatabase
+import ir.truelearn.digikala.data.db.CartDao
+import ir.truelearn.digikala.data.db.FavoriteListDao
 import ir.truelearn.digikala.data.db.DigikalaDatabase.Companion.MIGRATION_1_2
 import ir.truelearn.digikala.util.Constants.DATABASE_NAME
 import javax.inject.Singleton
@@ -26,5 +28,13 @@ object DatabaseModule {
         DATABASE_NAME
     ).addMigrations(MIGRATION_1_2)
      .build()
+
+    @Provides
+    @Singleton
+    fun provideCartDao(database: DigikalaDatabase): CartDao = database.cartDao()
+
+    @Provides
+    @Singleton
+    fun provideFavoriteListDao(database: DigikalaDatabase): FavoriteListDao = database.FavoriteListDao()
 
 }

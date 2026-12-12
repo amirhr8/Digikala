@@ -1,5 +1,6 @@
 package ir.truelearn.digikala.ui.screens.home
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
@@ -31,7 +32,7 @@ fun ProposalCardSection(
         mutableStateOf(false)
     }
 
-    val bannersResult by viewModel.banners.collectAsState()
+    val bannersResult by viewModel.banners.collectAsStateWithLifecycle()
     when (bannersResult) {
         is NetworkResult.Success -> {
             bannersList = bannersResult.data ?: emptyList()

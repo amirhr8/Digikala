@@ -4,15 +4,14 @@ import ir.truelearn.digikala.data.model.home.StoreProduct
 import ir.truelearn.digikala.data.model.product_detail.Comment
 import ir.truelearn.digikala.data.model.product_detail.NewComment
 import ir.truelearn.digikala.data.model.product_detail.ProductDetail
-import ir.truelearn.digikala.data.remote.BaseApiResponse
+import ir.truelearn.digikala.data.remote.safeApiCall
 import ir.truelearn.digikala.data.remote.CommentApiInterface
 import ir.truelearn.digikala.data.remote.NetworkResult
 import ir.truelearn.digikala.data.remote.ProductDetailApiInterface
 import retrofit2.http.Query
 import javax.inject.Inject
 
-class CommentRepository @Inject constructor(private val api: CommentApiInterface) :
-    BaseApiResponse() {
+class CommentRepository @Inject constructor(private val api: CommentApiInterface) {
 
     suspend fun setNewComment(newComment: NewComment): NetworkResult<String> =
         safeApiCall {

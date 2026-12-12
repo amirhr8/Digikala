@@ -1,6 +1,6 @@
 package ir.truelearn.digikala.data.source
 
-import android.util.Log
+import kotlinx.coroutines.CancellationException
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import ir.truelearn.digikala.data.model.home.StoreProduct
@@ -43,14 +43,15 @@ class ProductByCategoryDataSource(
 
 
             PagingSource.LoadResult.Page(
-                data = response!!,
-                prevKey = null,
-                nextKey = nextPageNumber + 1
+                data = response ?: return LoadResult.Error(IllegalStateException("Invalid page response")),
+                prevKey = if (nextPageNumber > 1) nextPageNumber - 1 else null,
+                nextKey = if (response.isEmpty()) null else nextPageNumber + 1
             )
 
-        } catch (e: Exception) {
-            Log.d("3636", "error:$e ")
-            PagingSource.LoadResult.Error(e)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            PagingSource.LoadResult.Error(IllegalStateException("Unable to load page"))
         }
     }
 

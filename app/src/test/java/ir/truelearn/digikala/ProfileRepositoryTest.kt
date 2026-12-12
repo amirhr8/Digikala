@@ -3,6 +3,7 @@ package ir.truelearn.digikala
 import ir.truelearn.digikala.data.model.ResponseResult
 import ir.truelearn.digikala.data.model.prfile.LoginRequest
 import ir.truelearn.digikala.data.model.prfile.LoginResponse
+import ir.truelearn.digikala.data.remote.FailureKind
 import ir.truelearn.digikala.data.remote.NetworkResult
 import ir.truelearn.digikala.data.remote.ProfileApiInterface
 import ir.truelearn.digikala.repository.ProfileRepository
@@ -59,7 +60,8 @@ class ProfileRepositoryTest {
 
         // Verify the result
         assertTrue(result is NetworkResult.Error)
-        assertEquals("Api call failed : code : 400 , message : Response.error()", result.message)
+        assertEquals(FailureKind.Http, (result as NetworkResult.Error).kind)
+        assertEquals("Request failed (HTTP 400)", result.message)
     }
 
     @Test
@@ -72,6 +74,7 @@ class ProfileRepositoryTest {
         val result = repository.login(loginRequest)
 
         assertTrue(result is NetworkResult.Error)
-        assertEquals("Api call failed : Request failed", result.message)
+        assertEquals(FailureKind.Network, (result as NetworkResult.Error).kind)
+        assertEquals("Request failed", result.message)
     }
 }

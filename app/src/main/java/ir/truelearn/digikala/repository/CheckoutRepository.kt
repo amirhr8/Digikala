@@ -5,7 +5,7 @@ import ir.truelearn.digikala.data.model.checkout.OrderDetail
 import ir.truelearn.digikala.data.remote.*
 import javax.inject.Inject
 
-class CheckoutRepository @Inject constructor(private val api: CheckoutApiInterface) : BaseApiResponse() {
+class CheckoutRepository @Inject constructor(private val api: CheckoutApiInterface) {
 
     suspend fun getShippingCost(address: String): NetworkResult<Int> =
         safeApiCall {

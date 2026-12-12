@@ -4,7 +4,7 @@ import ir.truelearn.digikala.data.db.CartDao
 import ir.truelearn.digikala.data.model.basket.CartItem
 import ir.truelearn.digikala.data.model.basket.CartStatus
 import ir.truelearn.digikala.data.model.home.StoreProduct
-import ir.truelearn.digikala.data.remote.BaseApiResponse
+import ir.truelearn.digikala.data.remote.safeApiCall
 import ir.truelearn.digikala.data.remote.BasketApiInterface
 import ir.truelearn.digikala.data.remote.NetworkResult
 import kotlinx.coroutines.flow.Flow
@@ -14,7 +14,7 @@ import javax.inject.Inject
 class BasketRepository @Inject constructor(
     private val api: BasketApiInterface,
     private val dao: CartDao
-) : BaseApiResponse() {
+) {
 
     val currentCartItems = dao.getAllItems(CartStatus.CURRENT_CART)
     val nextCartItems = dao.getAllItems(CartStatus.NEXT_CART)

@@ -1,5 +1,6 @@
 package ir.truelearn.digikala.ui.screens.category
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.util.Log
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -61,7 +62,7 @@ fun SubCategorySection(
         mutableStateOf(false)
     }
 
-    val subCategoryResult by viewModel.subCategory.collectAsState()
+    val subCategoryResult by viewModel.subCategory.collectAsStateWithLifecycle()
     when (subCategoryResult) {
         is NetworkResult.Success -> {
 

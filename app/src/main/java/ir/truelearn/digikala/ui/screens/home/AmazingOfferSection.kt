@@ -1,5 +1,6 @@
 package ir.truelearn.digikala.ui.screens.home
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -31,7 +32,7 @@ fun AmazingOfferSection(
         mutableStateOf(false)
     }
 
-    val amazingItemResult by viewModel.amazingItems.collectAsState()
+    val amazingItemResult by viewModel.amazingItems.collectAsStateWithLifecycle()
     when (amazingItemResult) {
         is NetworkResult.Success -> {
             amazingItemList = amazingItemResult.data ?: emptyList()

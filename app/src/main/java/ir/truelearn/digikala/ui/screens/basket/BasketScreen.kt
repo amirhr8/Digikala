@@ -1,5 +1,6 @@
 package ir.truelearn.digikala.ui.screens.basket
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.MaterialTheme
@@ -35,8 +36,8 @@ fun Basket(
     viewModel: BasketViewModel = hiltViewModel()
 ) {
 
-    val currentCartItemsCount by viewModel.currentCartItemsCount.collectAsState(0)
-    val nextCartItemsCount by viewModel.nextCartItemsCount.collectAsState(0)
+    val currentCartItemsCount by viewModel.currentCartItemsCount.collectAsStateWithLifecycle(0)
+    val nextCartItemsCount by viewModel.nextCartItemsCount.collectAsStateWithLifecycle(0)
 
 
     var selectedTabIndex by remember {

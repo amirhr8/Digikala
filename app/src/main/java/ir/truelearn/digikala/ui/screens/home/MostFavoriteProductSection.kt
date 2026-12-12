@@ -1,5 +1,6 @@
 package ir.truelearn.digikala.ui.screens.home
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.util.Log
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
@@ -36,7 +37,7 @@ fun MostFavoriteProductSection(
         mutableStateOf(false)
     }
 
-    val mostFavoriteResult by viewModel.mostFavoriteItems.collectAsState()
+    val mostFavoriteResult by viewModel.mostFavoriteItems.collectAsStateWithLifecycle()
     when (mostFavoriteResult) {
         is NetworkResult.Success -> {
             mostFavoriteList = mostFavoriteResult.data ?: emptyList()

@@ -11,7 +11,7 @@ import ir.truelearn.digikala.data.model.prfile.LoginResponse
 import ir.truelearn.digikala.data.remote.*
 import javax.inject.Inject
 
-class AddressRepository @Inject constructor(private val api: AddressApiInterface) : BaseApiResponse() {
+class AddressRepository @Inject constructor(private val api: AddressApiInterface) {
 
     suspend fun getUserAddressList(token: String): NetworkResult<List<UserAddress>> =
         safeApiCall {

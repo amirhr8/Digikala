@@ -1,11 +1,11 @@
 package ir.truelearn.digikala.navigation
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -75,7 +75,7 @@ fun BottomNavigationBar(
             backgroundColor = MaterialTheme.colors.bottomBar,
             elevation = 5.dp
         ) {
-            val cartCounter by viewModel.currentCartItemsCount.collectAsState(0)
+            val cartCounter by viewModel.currentCartItemsCount.collectAsStateWithLifecycle(0)
             items.forEachIndexed { index, item ->
                 val selected = item.route == backStackEntry.value?.destination?.route
                 BottomNavigationItem(

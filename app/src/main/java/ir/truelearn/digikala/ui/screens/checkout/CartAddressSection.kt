@@ -1,5 +1,6 @@
 package ir.truelearn.digikala.ui.screens.checkout
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -71,7 +72,7 @@ fun CartAddressSection(
 
 
 
-    val addressListResult by viewModel.userAddressList.collectAsState()
+    val addressListResult by viewModel.userAddressList.collectAsStateWithLifecycle()
     when (addressListResult) {
         is NetworkResult.Success -> {
             addressList = addressListResult.data ?: emptyList()

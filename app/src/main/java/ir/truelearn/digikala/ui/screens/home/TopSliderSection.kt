@@ -1,5 +1,6 @@
 package ir.truelearn.digikala.ui.screens.home
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -44,7 +45,7 @@ fun TopSliderSection(viewModel: HomeViewModel = hiltViewModel()) {
         mutableStateOf(false)
     }
 
-    val sliderResult by viewModel.slider.collectAsState()
+    val sliderResult by viewModel.slider.collectAsStateWithLifecycle()
     when (sliderResult) {
         is NetworkResult.Success -> {
             sliderList = sliderResult.data ?: emptyList()

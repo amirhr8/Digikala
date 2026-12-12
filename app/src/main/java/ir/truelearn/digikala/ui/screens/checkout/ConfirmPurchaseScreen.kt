@@ -1,5 +1,6 @@
 package ir.truelearn.digikala.ui.screens.checkout
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -37,8 +38,8 @@ fun ConfirmPurchaseScreen(
     cartFingerprint: String,
 ) {
     val context = LocalContext.current
-    val payment by purchaseViewModel.payment.collectAsState()
-    val browserAuthority by purchaseViewModel.browserAuthority.collectAsState()
+    val payment by purchaseViewModel.payment.collectAsStateWithLifecycle()
+    val browserAuthority by purchaseViewModel.browserAuthority.collectAsStateWithLifecycle()
     val stage = payment?.takeIf { it.orderId == orderId }?.stage
     val orderState = stringResource(when (stage) {
         PaymentStage.CONFIRMED -> R.string.purchase_is_ok

@@ -1,5 +1,6 @@
 package ir.truelearn.digikala.ui.screens.profile
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -29,7 +30,6 @@ import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -83,7 +83,7 @@ fun FavoriteListSection(
     viewModel: FavoriteListViewModel = hiltViewModel()
 ) {
 
-    val allFavoriteItems by viewModel.allFavoriteItems.collectAsState(emptyList<FavItem>())
+    val allFavoriteItems by viewModel.allFavoriteItems.collectAsStateWithLifecycle(emptyList<FavItem>())
 
 
     val coroutineScope = rememberCoroutineScope()

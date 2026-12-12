@@ -1,5 +1,6 @@
 package ir.truelearn.digikala.ui.screens.home
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -31,7 +32,7 @@ fun SuperMarketOfferSection(
         mutableStateOf(false)
     }
 
-    val superMarketItemResult by viewModel.superMarketItems.collectAsState()
+    val superMarketItemResult by viewModel.superMarketItems.collectAsStateWithLifecycle()
     when (superMarketItemResult) {
         is NetworkResult.Success -> {
             superMarketItemList = superMarketItemResult.data ?: emptyList()

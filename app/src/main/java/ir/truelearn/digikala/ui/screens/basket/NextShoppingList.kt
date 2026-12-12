@@ -1,5 +1,6 @@
 package ir.truelearn.digikala.ui.screens.basket
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.util.Log
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -32,7 +33,7 @@ fun NextShoppingList(
 ) {
 
     val nextCartItemsState: BasketScreenState<List<CartItem>> by viewModel.nextCartItems
-        .collectAsState(BasketScreenState.Loading)
+        .collectAsStateWithLifecycle(BasketScreenState.Loading)
 
 
 

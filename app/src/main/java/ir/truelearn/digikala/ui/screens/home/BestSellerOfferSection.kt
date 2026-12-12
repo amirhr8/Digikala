@@ -1,5 +1,6 @@
 package ir.truelearn.digikala.ui.screens.home
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.util.Log
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -34,7 +35,7 @@ fun BestSellerOfferSection(
         mutableStateOf(false)
     }
 
-    val bestSellerOfferResult by viewModel.bestSellerItems.collectAsState()
+    val bestSellerOfferResult by viewModel.bestSellerItems.collectAsStateWithLifecycle()
     when (bestSellerOfferResult) {
         is NetworkResult.Success -> {
             bestSellerOfferList = bestSellerOfferResult.data ?: emptyList()

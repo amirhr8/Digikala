@@ -1,5 +1,6 @@
 package ir.truelearn.digikala.ui.screens.profile
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -24,7 +25,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -77,7 +77,7 @@ fun ShowAddressScreen(
     }
 
 
-    val addressListResult by viewModel.userAddressList.collectAsState()
+    val addressListResult by viewModel.userAddressList.collectAsStateWithLifecycle()
 
     when (addressListResult) {
         is NetworkResult.Success -> {
