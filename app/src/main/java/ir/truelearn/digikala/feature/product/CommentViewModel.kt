@@ -12,7 +12,7 @@ import ir.truelearn.digikala.data.remote.NetworkResult
 import ir.truelearn.digikala.data.source.ProductCommentsDataSource
 import ir.truelearn.digikala.data.source.UserCommentsDataSource
 import ir.truelearn.digikala.repository.CommentRepository
-import ir.truelearn.digikala.util.Constants
+import ir.truelearn.digikala.core.session.SessionStore
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,7 +24,7 @@ import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
-class CommentViewModel @Inject constructor(private val repository: CommentRepository) : ViewModel() {
+class CommentViewModel @Inject constructor(private val repository: CommentRepository, private val session: SessionStore) : ViewModel() {
     private data class Query(val product: Boolean, val key: String)
 
     private val query = MutableStateFlow<Query?>(null)
@@ -48,6 +48,6 @@ class CommentViewModel @Inject constructor(private val repository: CommentReposi
     }
 
     fun selectComments(product: Boolean, productId: String) {
-        query.value = Query(product, if (product) productId else Constants.USER_TOKEN)
+        query.value = Query(product, if (product) productId else session.state.value.token.orEmpty())
     }
 }

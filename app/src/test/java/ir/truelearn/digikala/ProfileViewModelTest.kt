@@ -1,11 +1,12 @@
 package ir.truelearn.digikala
 
 import androidx.lifecycle.viewModelScope
+import ir.truelearn.digikala.core.session.SessionStore
 import ir.truelearn.digikala.data.model.prfile.LoginRequest
 import ir.truelearn.digikala.data.model.prfile.LoginResponse
 import ir.truelearn.digikala.data.remote.NetworkResult
 import ir.truelearn.digikala.repository.ProfileRepository
-import ir.truelearn.digikala.viewmodel.ProfileViewModel
+import ir.truelearn.digikala.feature.profile.ProfileViewModel
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -40,25 +41,25 @@ class ProfileViewModelTest {
     @Test
     fun `login() should update loginResponse on successful login`() = runTest {
         val repository = mock(ProfileRepository::class.java)
-        val viewModel = ProfileViewModel(repository)
+        val viewModel = ProfileViewModel(repository, SessionStore(SessionRegressionTest.MemoryPreferences()))
         val loginRequest = LoginRequest("test_phone", "test_password")
         val loginResponse = LoginResponse("test_phone", "test_id", "test_name", "test_role", "test_token")
         val successResult = NetworkResult.Success("success_message", loginResponse)
         val pendingResponse = CompletableDeferred<NetworkResult<LoginResponse>>()
         `when`(repository.login(loginRequest)).doSuspendableAnswer { pendingResponse.await() }
 
-        viewModel.inputPhoneState = loginRequest.phone
-        viewModel.inputPasswordState = loginRequest.password
+        viewModel.onPhoneChange(loginRequest.phone)
+        viewModel.onPasswordChange(loginRequest.password)
         viewModel.login()
         runCurrent()
 
-        assertTrue(viewModel.loadingState)
-        assertTrue(viewModel.loginResponse.value is NetworkResult.Loading)
+        assertTrue(viewModel.signIn.value.submitting)
+        assertTrue(viewModel.signIn.value.result is NetworkResult.Loading)
 
         pendingResponse.complete(successResult)
         runCurrent()
-        assertFalse(viewModel.loadingState)
-        assertEquals(successResult, viewModel.loginResponse.value)
+        assertFalse(viewModel.signIn.value.submitting)
+        assertEquals(successResult, viewModel.signIn.value.result)
     }
 
     @Test
@@ -68,18 +69,18 @@ class ProfileViewModelTest {
         val rejected = NetworkResult.Error<LoginResponse>("rejected")
         val accepted = NetworkResult.Success("ok", LoginResponse("fixture-phone", "u1", "Fixture", "buyer", "session-fixture"))
         `when`(repository.login(request)).thenReturn(rejected, accepted)
-        val viewModel = ProfileViewModel(repository)
-        viewModel.inputPhoneState = request.phone
-        viewModel.inputPasswordState = request.password
+        val viewModel = ProfileViewModel(repository, SessionStore(SessionRegressionTest.MemoryPreferences()))
+        viewModel.onPhoneChange(request.phone)
+        viewModel.onPasswordChange(request.password)
 
         viewModel.login()
         runCurrent()
-        assertEquals(rejected, viewModel.loginResponse.value)
-        assertFalse(viewModel.loadingState)
+        assertEquals(rejected, viewModel.signIn.value.result)
+        assertFalse(viewModel.signIn.value.submitting)
         viewModel.login()
         runCurrent()
-        assertEquals(accepted, viewModel.loginResponse.value)
-        assertFalse(viewModel.loadingState)
+        assertEquals(accepted, viewModel.signIn.value.result)
+        assertFalse(viewModel.signIn.value.submitting)
     }
 
     @Test
@@ -88,16 +89,16 @@ class ProfileViewModelTest {
         val request = LoginRequest("fixture-phone", "fixture-password")
         val result = CompletableDeferred<NetworkResult<LoginResponse>>()
         `when`(repository.login(request)).doSuspendableAnswer { result.await() }
-        val viewModel = ProfileViewModel(repository)
-        viewModel.inputPhoneState = request.phone
-        viewModel.inputPasswordState = request.password
+        val viewModel = ProfileViewModel(repository, SessionStore(SessionRegressionTest.MemoryPreferences()))
+        viewModel.onPhoneChange(request.phone)
+        viewModel.onPasswordChange(request.password)
         viewModel.login()
         runCurrent()
-        assertTrue(viewModel.loadingState)
+        assertTrue(viewModel.signIn.value.submitting)
 
         viewModel.viewModelScope.cancel()
         runCurrent()
-        assertFalse(viewModel.loadingState)
-        assertTrue(viewModel.loginResponse.value is NetworkResult.Loading)
+        assertFalse(viewModel.signIn.value.submitting)
+        assertTrue(viewModel.signIn.value.result is NetworkResult.Loading)
     }
 }

@@ -3,7 +3,8 @@ package ir.truelearn.digikala.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.truelearn.digikala.data.datastore.DataStoreRepository
+import ir.truelearn.digikala.core.session.SessionStore
+import ir.truelearn.digikala.core.session.sessionValue
 import ir.truelearn.digikala.data.model.checkout.ConfirmPurchase
 import ir.truelearn.digikala.data.model.purchase.*
 import ir.truelearn.digikala.repository.BasketRepository
@@ -24,7 +25,7 @@ class PurchaseViewModel @Inject constructor(
     private val repository: PurchaseRepository,
     private val checkout: CheckoutRepository,
     private val basket: BasketRepository,
-    private val preferences: DataStoreRepository,
+    private val sessionStore: SessionStore,
     private val store: PendingPaymentStore,
 ) : ViewModel() {
     private val _payment = MutableStateFlow<PendingPayment?>(null)
@@ -82,9 +83,9 @@ class PurchaseViewModel @Inject constructor(
         store.operationLock.withLock {
             val pending = store.read() ?: return@withLock
             val merchant = Constants.ZARINPAL_MERCHANT_ID
-            val session = preferences.getStrings(setOf(DataStoreViewModel.USER_ID_KEY, DataStoreViewModel.USER_TOKEN_KEY))
-            val account = session[DataStoreViewModel.USER_ID_KEY].sessionValue() ?: return@withLock
-            val token = session[DataStoreViewModel.USER_TOKEN_KEY].sessionValue() ?: return@withLock
+            val session = sessionStore.persistedIdentity()
+            val account = session[SessionStore.USER_ID_KEY].sessionValue() ?: return@withLock
+            val token = session[SessionStore.USER_TOKEN_KEY].sessionValue() ?: return@withLock
             if (merchant.isBlank() || !pending.accepts(callback, account, merchantFingerprint(merchant))) return@withLock
             _browserAuthority.value = null
             val next = pending.copy(stage = if (callback.paid) PaymentStage.VERIFYING else PaymentStage.CANCELLED)
@@ -141,12 +142,10 @@ class PurchaseViewModel @Inject constructor(
         return saved
     }
 
-    private suspend fun account() = preferences.getString(DataStoreViewModel.USER_ID_KEY).sessionValue()
+    private suspend fun account() = sessionStore.persistedIdentity()[SessionStore.USER_ID_KEY].sessionValue()
 
-    private suspend fun token() = preferences.getString(DataStoreViewModel.USER_TOKEN_KEY).sessionValue()
+    private suspend fun token() = sessionStore.persistedIdentity()[SessionStore.USER_TOKEN_KEY].sessionValue()
 }
-
-private fun String?.sessionValue() = this?.takeIf { it.isNotBlank() && it != "null" }
 
 private fun merchantFingerprint(merchant: String): String =
     MessageDigest.getInstance("SHA-256").digest(merchant.toByteArray()).joinToString("") { "%02x".format(it) }

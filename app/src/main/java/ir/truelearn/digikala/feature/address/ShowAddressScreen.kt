@@ -1,5 +1,7 @@
-package ir.truelearn.digikala.ui.screens.profile
+package ir.truelearn.digikala.feature.address
 
+import ir.truelearn.digikala.feature.profile.MyButton
+import ir.truelearn.digikala.core.session.LocalSession
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.annotation.SuppressLint
 import androidx.compose.foundation.background
@@ -54,7 +56,7 @@ import ir.truelearn.digikala.ui.theme.searchBarBg
 import ir.truelearn.digikala.ui.theme.selectedBottomBar
 import ir.truelearn.digikala.ui.theme.spacing
 import ir.truelearn.digikala.util.Constants
-import ir.truelearn.digikala.viewmodel.AddressViewModel
+import ir.truelearn.digikala.feature.address.AddressViewModel
 import ir.truelearn.digikala.viewmodel.DataStoreViewModel
 
 @SuppressLint("UnusedMaterialScaffoldPaddingParameter")
@@ -72,8 +74,9 @@ fun ShowAddressScreen(
     var loading by remember {
         mutableStateOf(false)
     }
-    LaunchedEffect(true) {
-        viewModel.getUserAddressList(Constants.USER_TOKEN)
+    val token = LocalSession.current.token
+    LaunchedEffect(token) {
+        token?.let(viewModel::getUserAddressList)
     }
 
 
@@ -154,7 +157,7 @@ private fun AddressCard(
                     RadioButton(
                         selected = isFromBasket == itemIndex,
                         onClick = {
-                            dataStore.saveUserAddressIndex(itemIndex.toString())
+                            dataStore.saveUserAddressIndex(itemIndex)
                             navController.popBackStack()
                         }
                     )

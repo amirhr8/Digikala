@@ -1,5 +1,7 @@
-package ir.truelearn.digikala.ui.screens.profile
+package ir.truelearn.digikala.feature.profile
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ir.truelearn.digikala.core.session.LocalSession
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -48,51 +50,23 @@ import ir.truelearn.digikala.ui.theme.selectedBottomBar
 import ir.truelearn.digikala.ui.theme.spacing
 import ir.truelearn.digikala.util.Constants
 import ir.truelearn.digikala.viewmodel.DataStoreViewModel
-import ir.truelearn.digikala.viewmodel.ProfileViewModel
+import ir.truelearn.digikala.feature.profile.ProfileViewModel
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun UserAccountScreen(
     navController: NavHostController,
     profileViewModel: ProfileViewModel = hiltViewModel(),
-    dataStoreViewModel: DataStoreViewModel = hiltViewModel()
+
 ) {
-    var name = ""
-    var family = ""
+    val nameParts = LocalSession.current.name.orEmpty().split(" - ", limit = 2)
+    var firstName by remember { mutableStateOf(nameParts.firstOrNull().orEmpty()) }
+    var lastName by remember { mutableStateOf(nameParts.getOrNull(1).orEmpty()) }
+    val response by profileViewModel.setUserNameResponse.collectAsStateWithLifecycle()
 
-    if (Constants.USER_NAME != "null") {
-        val nameParts = Constants.USER_NAME.split(" - ")
-        name = nameParts[0]
-        family = nameParts[1]
+    LaunchedEffect(response) {
+        if (response is NetworkResult.Success) navController.popBackStack()
     }
-
-
-    var firstName by remember {
-        mutableStateOf(name)
-    }
-    var lastName by remember {
-        mutableStateOf(family)
-    }
-
-    LaunchedEffect(true) {
-        profileViewModel.setUserNameResponse.collectLatest { setUserNameResponse ->
-            when (setUserNameResponse) {
-                is NetworkResult.Success -> {
-                    dataStoreViewModel.saveUserName("$firstName - $lastName")
-                    Constants.USER_NAME = "$firstName - $lastName"
-                    navController.popBackStack()//close page after set new page
-                }
-
-                is NetworkResult.Error -> {
-                    profileViewModel.loadingState = false
-
-                }
-
-                is NetworkResult.Loading -> {}
-            }
-        }
-    }
-
 
     Column {
 
@@ -170,12 +144,7 @@ fun UserAccountScreen(
             ) {
                 Button(
                     onClick = {
-                        profileViewModel.setUserName(
-                            SetUserNameRequest(
-                                token = Constants.USER_TOKEN,
-                                name = "$firstName - $lastName"
-                            )
-                        )
+                        profileViewModel.setUserName(firstName, lastName)
                     },
                     modifier = Modifier
                         .fillMaxWidth()

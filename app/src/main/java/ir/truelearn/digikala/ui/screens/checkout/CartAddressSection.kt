@@ -1,5 +1,6 @@
 package ir.truelearn.digikala.ui.screens.checkout
 
+import ir.truelearn.digikala.core.session.LocalSession
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.util.Log
 import androidx.compose.foundation.Image
@@ -24,7 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
-import ir.truelearn.digikala.viewmodel.AddressViewModel
+import ir.truelearn.digikala.feature.address.AddressViewModel
 import ir.truelearn.digikala.R
 import ir.truelearn.digikala.data.model.address.UserAddress
 import ir.truelearn.digikala.data.model.home.AmazingItem
@@ -46,11 +47,8 @@ fun CartAddressSection(
 ) {
 
     var addressIndex = 0
-    addressIndex = if (dataStore.getUserAddressIndex().toString() == "null"){
-        0
-    }else{
-        dataStore.getUserAddressIndex().toString().toInt()
-    }
+    val token = LocalSession.current.token
+    addressIndex = LocalSession.current.addressIndex ?: 0
 
 
 
@@ -67,7 +65,7 @@ fun CartAddressSection(
     var addressBtnText = stringResource(id = R.string.add_address)
 
     LaunchedEffect(true ){
-        viewModel.getUserAddressList(Constants.USER_TOKEN)
+        viewModel.getUserAddressList(token.orEmpty())
     }
 
 

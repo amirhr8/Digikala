@@ -1,5 +1,6 @@
 package ir.truelearn.digikala.feature.product
 
+import ir.truelearn.digikala.core.session.LocalSession
 import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.Image
@@ -121,6 +122,8 @@ fun CommentForm(
 ) {
 
 
+    val sessionToken = LocalSession.current.token
+    val sessionName = LocalSession.current.name
     var sliderValue by remember {
         mutableStateOf(0f)
     }
@@ -324,10 +327,10 @@ fun CommentForm(
                 onClick = {
                     loading = true
 
-                    val userName = if (Constants.USER_NAME == "null") "کاربر بدون نام" else Constants.USER_NAME.replace("-","")
+                    val userName = if (sessionName == null) "کاربر بدون نام" else (sessionName ?: "null").replace("-","")
 
                     val newComment = NewComment(
-                        token = Constants.USER_TOKEN,
+                        token = (sessionToken ?: "null"),
                         productId = productId,
                         star = (sliderValue - 1).toInt(),
                         title = commentTitle,

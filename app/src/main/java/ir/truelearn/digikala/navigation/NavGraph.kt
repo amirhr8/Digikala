@@ -20,13 +20,13 @@ import ir.truelearn.digikala.ui.screens.checkout.ConfirmPurchaseScreen
 import ir.truelearn.digikala.feature.home.HomeScreen
 import ir.truelearn.digikala.feature.home.WebPageScreen
 import ir.truelearn.digikala.feature.product.*
-import ir.truelearn.digikala.ui.screens.profile.AddAddressScreen
+import ir.truelearn.digikala.feature.address.AddAddressScreen
 import ir.truelearn.digikala.feature.favorites.FavoriteListScreen
-import ir.truelearn.digikala.ui.screens.profile.ProfileScreen
-import ir.truelearn.digikala.ui.screens.profile.SettingScreen
-import ir.truelearn.digikala.ui.screens.profile.ShowAddressScreen
-import ir.truelearn.digikala.ui.screens.profile.UserAccountScreen
-import ir.truelearn.digikala.ui.screens.profile.orders.TabLayoutScreen
+import ir.truelearn.digikala.feature.profile.ProfileScreen
+import ir.truelearn.digikala.feature.settings.SettingScreen
+import ir.truelearn.digikala.feature.address.ShowAddressScreen
+import ir.truelearn.digikala.feature.profile.UserAccountScreen
+import ir.truelearn.digikala.feature.orders.TabLayoutScreen
 import ir.truelearn.digikala.ui.screens.splash.SplashScreen
 
 @Composable

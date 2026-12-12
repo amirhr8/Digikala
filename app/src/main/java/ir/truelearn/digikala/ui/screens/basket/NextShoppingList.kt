@@ -1,5 +1,6 @@
 package ir.truelearn.digikala.ui.screens.basket
 
+import ir.truelearn.digikala.core.session.LocalSession
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.util.Log
 import androidx.compose.foundation.layout.*
@@ -46,7 +47,7 @@ fun NextShoppingList(
     ) {
 
         item {
-            if (Constants.USER_TOKEN == "null") {
+            if (LocalSession.current.token == null) {
                 LoginOrRegisterSection(navController)
             }
         }

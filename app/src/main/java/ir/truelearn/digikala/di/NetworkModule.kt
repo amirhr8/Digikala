@@ -8,7 +8,7 @@ import ir.truelearn.digikala.util.Constants.API_KEY
 import ir.truelearn.digikala.util.Constants.BASE_URL
 import ir.truelearn.digikala.util.Constants.PURCHASE_URL
 import ir.truelearn.digikala.util.Constants.TIMEOUT_IN_SECOND
-import ir.truelearn.digikala.util.Constants.USER_LANGUAGE
+import ir.truelearn.digikala.core.session.SessionStore
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -23,7 +23,9 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideOkHttp(): OkHttpClient = OkHttpClient.Builder()
+    fun provideOkHttp(session: SessionStore): OkHttpClient = createOkHttp { session.state.value.language }
+
+    internal fun createOkHttp(language: () -> String): OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(TIMEOUT_IN_SECOND, TimeUnit.SECONDS)
         .readTimeout(TIMEOUT_IN_SECOND, TimeUnit.SECONDS)
         .writeTimeout(TIMEOUT_IN_SECOND, TimeUnit.SECONDS)
@@ -33,7 +35,7 @@ object NetworkModule {
             if (chain.request().url.toString().startsWith(BASE_URL)) {
                 request
                     .addHeader("x-api-key", API_KEY)
-                    .addHeader("lang", USER_LANGUAGE)
+                    .addHeader("lang", language())
             }
             chain.proceed(request.build())
         }

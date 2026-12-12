@@ -1,5 +1,7 @@
-package ir.truelearn.digikala.ui.screens.profile
+package ir.truelearn.digikala.feature.settings
 
+import ir.truelearn.digikala.feature.profile.MenuRowItem
+import ir.truelearn.digikala.core.session.LocalSession
 import android.content.Intent
 import android.util.Log
 import androidx.activity.compose.LocalActivity
@@ -60,7 +62,7 @@ import ir.truelearn.digikala.util.Constants.DIGI_TERMS
 import ir.truelearn.digikala.util.Constants.DIGI_TURLEARN
 import ir.truelearn.digikala.viewmodel.BasketViewModel
 import ir.truelearn.digikala.viewmodel.DataStoreViewModel
-import ir.truelearn.digikala.viewmodel.ProfileViewModel
+import ir.truelearn.digikala.feature.profile.ProfileViewModel
 
 @Composable
 fun SettingScreen(
@@ -276,45 +278,31 @@ fun SettingMenuSection(
         addCompose = {},
         isHaveDivider = false
     ) {
-        logOut(navController, dataStore, profileViewModel, basketViewModel)
+        logOut(navController, profileViewModel, basketViewModel)
     }
 
 }
 
 fun logOut(
     navController: NavHostController,
-    dataStore: DataStoreViewModel,
     profileViewModel: ProfileViewModel,
-    basketViewModel: BasketViewModel
+    basketViewModel: BasketViewModel,
 ) {
-    profileViewModel.finishLogout {
-        dataStore.clearSession()
+    profileViewModel.logout {
         basketViewModel.deleteAllItems()
-        profileViewModel.screenState = ProfileScreenState.LOGIN_STATE
         navController.navigate(Screen.Profile.route)
     }
-
 }
 
 @Composable
 fun ChangeLanguage(dataStore: DataStoreViewModel = hiltViewModel()) {
-    val activity = checkNotNull(LocalActivity.current)
+    val language = LocalSession.current.language
     Row(verticalAlignment = Alignment.CenterVertically) {
-        val lang = dataStore.getUserLanguage()
-        val checkedState by remember { mutableStateOf(lang) }
-
-        Text(text = stringResource(id = R.string.english))
+        Text(text = stringResource(R.string.english))
         Switch(
-            checked = (checkedState == "fa"),
-            onCheckedChange = {
-                dataStore.saveUserLanguage(if (lang == "en") "fa" else "en")
-                activity.apply {
-                    finish()
-                    startActivity(Intent(activity, MainActivity::class.java))
-                }
-
-            }
+            checked = language == "fa",
+            onCheckedChange = { usePersian -> dataStore.saveUserLanguage(if (usePersian) "fa" else "en") },
         )
-        Text(text = stringResource(id = R.string.farsi))
+        Text(text = stringResource(R.string.farsi))
     }
 }

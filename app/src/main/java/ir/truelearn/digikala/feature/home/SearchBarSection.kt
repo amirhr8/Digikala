@@ -1,5 +1,6 @@
 package ir.truelearn.digikala.feature.home
 
+import ir.truelearn.digikala.core.session.LocalSession
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -21,7 +22,6 @@ import androidx.compose.ui.unit.dp
 import ir.truelearn.digikala.R
 import ir.truelearn.digikala.ui.theme.*
 import ir.truelearn.digikala.util.Constants.ENGLISH_LANG
-import ir.truelearn.digikala.util.Constants.USER_LANGUAGE
 
 @Composable
 fun SearchBarSection() {
@@ -89,7 +89,7 @@ private fun SearchContent() {
 
 @Composable
 private fun digikalaLogoChangeByLanguage(): Painter {
-    return if (USER_LANGUAGE == ENGLISH_LANG) {
+    return if (LocalSession.current.language == ENGLISH_LANG) {
         painterResource(id = R.drawable.digi_red_english)
     } else {
         painterResource(id = R.drawable.digi_red_persian)

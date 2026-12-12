@@ -3,6 +3,16 @@ package ir.truelearn.digikala
 import android.annotation.SuppressLint
 import android.os.Bundle
 import android.content.Intent
+import android.content.res.Configuration
+import android.view.ContextThemeWrapper
+import java.util.Locale
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
+import ir.truelearn.digikala.core.session.LocalSession
+import ir.truelearn.digikala.feature.authentication.SessionViewModel
 import androidx.activity.viewModels
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -25,16 +35,15 @@ import ir.truelearn.digikala.data.model.purchase.PaymentCallback
 import ir.truelearn.digikala.viewmodel.PurchaseViewModel
 import ir.truelearn.digikala.navigation.BottomNavigationBar
 import ir.truelearn.digikala.navigation.SetupNavGraph
-import ir.truelearn.digikala.ui.components.rememberAppLanguage
 import ir.truelearn.digikala.ui.components.ChangeStatusBarColor
 import ir.truelearn.digikala.ui.theme.DigikalaTheme
 import ir.truelearn.digikala.util.Constants
 import ir.truelearn.digikala.util.Constants.ENGLISH_LANG
-import ir.truelearn.digikala.util.LocaleUtils
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
+    private val sessionViewModel: SessionViewModel by viewModels()
     private val purchaseViewModel: PurchaseViewModel by viewModels()
     private lateinit var navController: NavHostController
 
@@ -54,21 +63,36 @@ class MainActivity : ComponentActivity() {
                     return@DigikalaTheme
                 }
 
+                val session by sessionViewModel.state.collectAsStateWithLifecycle()
+                LaunchedEffect(sessionViewModel) { sessionViewModel.initialize() }
+                if (!session.initialized) return@DigikalaTheme
+
                 navController = rememberNavController()
                 ChangeStatusBarColor(navController = navController)
 
 
-                val language = rememberAppLanguage()
-
-
-                LocaleUtils.setLocale(LocalContext.current, language)
-
+                val language = session.language
+                val baseContext = LocalContext.current
+                val configuration = LocalConfiguration.current
+                val localized = remember(configuration, language) {
+                    Configuration(configuration).apply { setLocale(Locale(language)) }
+                }
+                val localizedContext = remember(baseContext, localized) {
+                    ContextThemeWrapper(baseContext, R.style.Theme_Digikala).apply {
+                        applyOverrideConfiguration(localized)
+                    }
+                }
                 val direction = if (language == ENGLISH_LANG) {
                     androidx.compose.ui.unit.LayoutDirection.Ltr
                 } else {
                     androidx.compose.ui.unit.LayoutDirection.Rtl
                 }
-                CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                CompositionLocalProvider(
+                    LocalLayoutDirection provides direction,
+                    LocalSession provides session,
+                    LocalContext provides localizedContext,
+                    LocalConfiguration provides localized,
+                ) {
 
                     Scaffold(
                         bottomBar = {

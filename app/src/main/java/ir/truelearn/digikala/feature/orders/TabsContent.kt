@@ -1,4 +1,4 @@
-package ir.truelearn.digikala.ui.screens.profile.orders
+package ir.truelearn.digikala.feature.orders
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background

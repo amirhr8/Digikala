@@ -1,5 +1,9 @@
-package ir.truelearn.digikala.ui.screens.profile
+package ir.truelearn.digikala.feature.address
 
+import ir.truelearn.digikala.feature.profile.MyEditText
+import ir.truelearn.digikala.feature.profile.MyButton
+import ir.truelearn.digikala.feature.profile.LoadingButton
+import ir.truelearn.digikala.core.session.LocalSession
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -46,7 +50,7 @@ import ir.truelearn.digikala.ui.theme.searchBarBg
 import ir.truelearn.digikala.ui.theme.selectedBottomBar
 import ir.truelearn.digikala.ui.theme.spacing
 import ir.truelearn.digikala.util.Constants
-import ir.truelearn.digikala.viewmodel.AddressViewModel
+import ir.truelearn.digikala.feature.address.AddressViewModel
 import kotlinx.coroutines.flow.collectLatest
 
 
@@ -56,6 +60,7 @@ fun AddAddressScreen(
     viewModel: AddressViewModel = hiltViewModel()
 ) {
 
+    val sessionToken = LocalSession.current.token
     var name by remember {
         mutableStateOf("")
     }
@@ -216,7 +221,7 @@ fun AddAddressScreen(
                     onClick = {
                         viewModel.setNewAddress(
                             AddAddressRequest(
-                                token = Constants.USER_TOKEN,
+                                token = (sessionToken ?: "null"),
                                 name = name,
                                 phone = phone,
                                 postalCode = postalCode,

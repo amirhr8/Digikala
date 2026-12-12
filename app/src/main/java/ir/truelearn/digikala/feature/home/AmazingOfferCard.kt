@@ -1,5 +1,6 @@
 package ir.truelearn.digikala.feature.home
 
+import ir.truelearn.digikala.core.session.LocalSession
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.Icon
@@ -78,7 +79,7 @@ fun AmazingOfferCard(topImageResId: Int, bottomImageResId: Int) {
 
 @Composable
 private fun amazingLogoChangeByLanguage(): Painter {
-    return if (Constants.USER_LANGUAGE == Constants.ENGLISH_LANG) {
+    return if (LocalSession.current.language == Constants.ENGLISH_LANG) {
         painterResource(id = R.drawable.amazing_en)
     } else {
         painterResource(id = R.drawable.amazings)

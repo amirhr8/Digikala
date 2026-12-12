@@ -1,5 +1,6 @@
 package ir.truelearn.digikala.feature.home
 
+import ir.truelearn.digikala.core.session.LocalSession
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -208,7 +209,7 @@ fun MostFavoriteProductsOffer(
 
 @Composable
 private fun currencyLogoChangeByLanguage(): Painter {
-    return if (Constants.USER_LANGUAGE == Constants.ENGLISH_LANG) {
+    return if (LocalSession.current.language == Constants.ENGLISH_LANG) {
         painterResource(id = R.drawable.dollar)
     } else {
         painterResource(id = R.drawable.toman)

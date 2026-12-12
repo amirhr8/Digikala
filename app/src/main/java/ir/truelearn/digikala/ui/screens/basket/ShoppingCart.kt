@@ -1,5 +1,6 @@
 package ir.truelearn.digikala.ui.screens.basket
 
+import ir.truelearn.digikala.core.session.LocalSession
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.util.Log
 import androidx.compose.foundation.layout.*
@@ -33,6 +34,7 @@ fun ShoppingCart(
     viewModel: BasketViewModel = hiltViewModel()
 ) {
 
+    val sessionToken = LocalSession.current.token
     val cartDetailsState = viewModel.cartDetail.collectAsStateWithLifecycle()
     val cartDetail = cartDetailsState.value
 
@@ -56,7 +58,7 @@ fun ShoppingCart(
         ) {
 
             item {
-                if (Constants.USER_TOKEN == "null") {
+                if (sessionToken == null) {
                    LoginOrRegisterSection(navController)
                 }
             }
@@ -114,7 +116,7 @@ fun ShoppingCart(
                     .padding(bottom = 60.dp)
             ) {
                 BuyProcessContinue(cartDetail.payablePrice){
-                    if (Constants.USER_TOKEN == "null") {
+                    if (sessionToken == null) {
                         navController.navigate(Screen.Profile.route)
                     }else{
                         navController.navigate(Screen.Checkout.route)

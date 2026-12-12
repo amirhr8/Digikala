@@ -1,5 +1,6 @@
 package ir.truelearn.digikala.ui.screens.basket
 
+import ir.truelearn.digikala.core.session.LocalSession
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -28,7 +29,7 @@ fun EmptyNextShoppingList() {
 
     val config = LocalConfiguration.current
     var verticalArrangement: Arrangement.Vertical = Arrangement.Center
-    if (Constants.USER_TOKEN == "null") {
+    if (LocalSession.current.token == null) {
         verticalArrangement = Arrangement.Top
     }
 

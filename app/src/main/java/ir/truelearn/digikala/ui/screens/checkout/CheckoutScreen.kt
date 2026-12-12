@@ -1,5 +1,6 @@
 package ir.truelearn.digikala.ui.screens.checkout
 
+import ir.truelearn.digikala.core.session.LocalSession
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -28,7 +29,6 @@ import ir.truelearn.digikala.ui.components.OurLoading
 import ir.truelearn.digikala.ui.screens.basket.BuyProcessContinue
 import ir.truelearn.digikala.ui.screens.basket.CartPriceDetailSection
 import ir.truelearn.digikala.util.Constants
-import ir.truelearn.digikala.util.Constants.USER_TOKEN
 import ir.truelearn.digikala.viewmodel.BasketViewModel
 import ir.truelearn.digikala.viewmodel.CheckoutViewModel
 import kotlinx.coroutines.Dispatchers
@@ -43,6 +43,7 @@ fun CheckoutScreen(
     basketViewModel: BasketViewModel = hiltViewModel(),
     checkoutViewModel: CheckoutViewModel = hiltViewModel()
 ) {
+    val sessionToken = LocalSession.current.token
     val cartDetail = basketViewModel.cartDetail.collectAsStateWithLifecycle().value
     val currentCartItems by basketViewModel.ourCartItems.collectAsStateWithLifecycle()
 
@@ -180,7 +181,7 @@ fun CheckoutScreen(
                                 orderTotalPrice = total,
                                 orderUserPhone = addressPhone,
                                 orderUserName = addressName,
-                                token = USER_TOKEN
+                                token = (sessionToken ?: "null")
                             )
                         )
                     }

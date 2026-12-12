@@ -1,5 +1,6 @@
 package ir.truelearn.digikala.ui.components
 
+import ir.truelearn.digikala.core.session.LocalSession
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.Icon
@@ -13,12 +14,11 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import ir.truelearn.digikala.util.Constants.ENGLISH_LANG
-import ir.truelearn.digikala.util.Constants.USER_LANGUAGE
 
 @Composable
 fun IconWithRotate(imageVector: ImageVector) {
 
-    if (USER_LANGUAGE == ENGLISH_LANG) {
+    if (LocalSession.current.language == ENGLISH_LANG) {
         Icon(
             imageVector = imageVector,
             contentDescription = "",
@@ -43,7 +43,7 @@ fun IconWithRotate(imageVector: ImageVector) {
 @Composable
 fun IconWithRotate(painter: Painter, tint: Color) {
 
-    if (USER_LANGUAGE == ENGLISH_LANG) {
+    if (LocalSession.current.language == ENGLISH_LANG) {
         Icon(
             painter = painter,
             contentDescription = "",

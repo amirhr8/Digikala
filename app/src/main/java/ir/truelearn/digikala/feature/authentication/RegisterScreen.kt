@@ -1,5 +1,9 @@
-package ir.truelearn.digikala.ui.screens.profile
+package ir.truelearn.digikala.feature.authentication
 
+import ir.truelearn.digikala.feature.profile.MyEditText
+import ir.truelearn.digikala.feature.profile.MyButton
+import ir.truelearn.digikala.feature.profile.LoadingButton
+import ir.truelearn.digikala.feature.profile.TermsAndRulesText
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.Icon
@@ -25,54 +29,22 @@ import ir.truelearn.digikala.util.Constants
 import ir.truelearn.digikala.util.InputValidation
 import ir.truelearn.digikala.util.InputValidation.isValidPassword
 import ir.truelearn.digikala.viewmodel.DataStoreViewModel
-import ir.truelearn.digikala.viewmodel.ProfileViewModel
+import ir.truelearn.digikala.feature.profile.SignInUiState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun RegisterScreen(
-    profileViewModel: ProfileViewModel = hiltViewModel(),
-    dataStore: DataStoreViewModel = hiltViewModel()
-
+    state: SignInUiState,
+    onPasswordChange: (String) -> Unit,
+    onLogin: () -> Unit,
 ) {
-
     val context = LocalContext.current
-
-
-
-    LaunchedEffect(Dispatchers.Main) {
-        profileViewModel.loginResponse.collectLatest { loginResponse ->
-            when (loginResponse) {
-                is NetworkResult.Success -> {
-
-                    loginResponse.data?.let { user ->
-                        if (user.token.isNotEmpty()) {
-
-                            dataStore.saveSession(user, profileViewModel.inputPasswordState)
-                            profileViewModel.inputPasswordState = ""
-
-                            profileViewModel.screenState = ProfileScreenState.PROFILE_STATE
-                        }
-                    }
-                    Toast.makeText(
-                        context,
-                        context.getString(R.string.login_completed),
-                        Toast.LENGTH_LONG
-                    ).show()
-                    profileViewModel.loadingState = false
-                }
-                is NetworkResult.Error -> {
-                    profileViewModel.loadingState = false
-                    Toast.makeText(context, R.string.login_failed, Toast.LENGTH_LONG).show()
-                }
-                is NetworkResult.Loading -> {}
-            }
+    LaunchedEffect(state.result) {
+        if (state.result is NetworkResult.Error) {
+            Toast.makeText(context, R.string.login_failed, Toast.LENGTH_LONG).show()
         }
-
     }
-
-
-
 
     Column(
         modifier = Modifier.fillMaxSize(),
@@ -121,30 +93,30 @@ fun RegisterScreen(
         )
 
         MyEditText(
-            value = profileViewModel.inputPhoneState,
+            value = state.phone,
             placeholder = stringResource(id = R.string.phone_and_email),
             onValueChange = {},
         )
 
 
         MyEditText(
-            value = profileViewModel.inputPasswordState,
+            value = state.password,
             placeholder = stringResource(id = R.string.set_password),
             onValueChange = {
-                profileViewModel.inputPasswordState = it
+                onPasswordChange(it)
             }
         )
 
 
         Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
 
-        if (profileViewModel.loadingState) {
+        if (state.submitting) {
             LoadingButton()
         } else {
             MyButton(text = stringResource(id = R.string.digikala_login)) {
-                if (isValidPassword(profileViewModel.inputPasswordState)) {
+                if (isValidPassword(state.password)) {
 
-                    profileViewModel.login()
+                    onLogin()
 
                 } else {
                     Toast.makeText(

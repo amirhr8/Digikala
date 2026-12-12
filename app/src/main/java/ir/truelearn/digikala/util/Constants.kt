@@ -16,11 +16,6 @@ object Constants {
     const val SHOPPING_CART_TABLE = "shopping_cart"
     const val FAVORITE_LIST_TABLE = "favorite_list_table"
     const val DATABASE_NAME = "digikala_db"
-    var USER_LANGUAGE = PERSIAN_LANG
-    var USER_TOKEN = "null"
-    var USER_ID = "null"
-    var USER_NAME = "null"
-    var USER_PHONE = "null"
     const val ZARINPAL_MERCHANT_ID = BuildConfig.ZARINPAL_MERCHANT_ID
 
     const val PRODUCT_COMMENTS = "PRODUCT_COMMENTS"

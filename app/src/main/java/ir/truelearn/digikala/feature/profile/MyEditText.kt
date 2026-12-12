@@ -1,4 +1,4 @@
-package ir.truelearn.digikala.ui.screens.profile
+package ir.truelearn.digikala.feature.profile
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth

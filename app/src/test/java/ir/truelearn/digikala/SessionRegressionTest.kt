@@ -1,15 +1,14 @@
 package ir.truelearn.digikala
 
 import androidx.navigation.NavHostController
+import ir.truelearn.digikala.core.session.SessionStore
+import ir.truelearn.digikala.data.model.prfile.LoginResponse
 import ir.truelearn.digikala.data.datastore.DataStoreRepository
 import ir.truelearn.digikala.navigation.Screen
 import ir.truelearn.digikala.repository.ProfileRepository
-import ir.truelearn.digikala.ui.screens.profile.ProfileScreenState
-import ir.truelearn.digikala.ui.screens.profile.logOut
-import ir.truelearn.digikala.util.Constants
+import ir.truelearn.digikala.feature.settings.logOut
 import ir.truelearn.digikala.viewmodel.BasketViewModel
-import ir.truelearn.digikala.viewmodel.DataStoreViewModel
-import ir.truelearn.digikala.viewmodel.ProfileViewModel
+import ir.truelearn.digikala.feature.profile.ProfileViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -30,58 +29,53 @@ class SessionRegressionTest {
     @After fun tearDown() = Dispatchers.resetMain()
 
     @Test
-    fun sessionCanBeReadByANewViewModelAndLogoutClearsStoredIdentity() = runTest {
-        val repository = MemoryPreferences()
-        val session = DataStoreViewModel(repository)
-        assertNull(session.getUserToken())
-        assertNull(session.getUserPassword())
-        assertEquals("fa", session.getUserLanguage())
+    fun sessionCanBeReopenedAndLogoutClearsStoredIdentity() = runTest {
+        val preferences = MemoryPreferences()
+        val session = SessionStore(preferences)
+        assertNull(session.restore())
+        assertNull(session.state.value.token)
+        assertEquals("fa", session.state.value.language)
+        val user = LoginResponse("fixture-phone", "u1", "Fixture", "buyer", "session-fixture")
+        assertTrue(session.saveLogin(user, "fixture-password"))
+        session.setAddressIndex(2)
 
-        session.saveUserToken("session-fixture")
-        session.saveUserId("u1")
-        session.saveUserName("Fixture")
-        session.saveUserPhoneNumber("fixture-phone")
-        session.saveUserPassword("fixture-password")
-        session.saveUserAddressIndex("2")
-        runCurrent()
-        val reopenedSession = DataStoreViewModel(repository)
-        assertEquals("session-fixture", reopenedSession.getUserToken())
-        assertEquals("fixture-password", reopenedSession.getUserPassword())
+        val reopened = SessionStore(preferences)
+        assertEquals("fixture-password", reopened.restore()?.password)
+        assertEquals("session-fixture", reopened.state.value.token)
+        assertEquals(2, reopened.state.value.addressIndex)
 
         val navigation = mock(NavHostController::class.java)
-        val profile = ProfileViewModel(mock(ProfileRepository::class.java))
+        val profile = ProfileViewModel(mock(ProfileRepository::class.java), reopened)
         val basket = mock(BasketViewModel::class.java)
-        val originalToken = Constants.USER_TOKEN
-        try {
-            Constants.USER_TOKEN = "session-fixture"
-            logOut(navigation, reopenedSession, profile, basket)
-            runCurrent()
-            assertEquals("null", Constants.USER_TOKEN)
-            assertEquals(listOf(null, null, null, null, null, null), listOf(
-                session.getUserToken(), session.getUserId(), session.getUserName(),
-                session.getUserPhoneNumber(), session.getUserPassword(), session.getUserAddressIndex()
-            ))
-            assertEquals(ProfileScreenState.LOGIN_STATE, profile.screenState)
-            verify(basket).deleteAllItems()
-            verify(navigation).navigate(Screen.Profile.route)
-        } finally {
-            Constants.USER_TOKEN = originalToken
-        }
+        logOut(navigation, profile, basket)
+        runCurrent()
+
+        assertFalse(reopened.state.value.signedIn)
+        assertFalse(profile.signIn.value.showPassword)
+        val signedOut = SessionStore(preferences)
+        assertNull(signedOut.restore())
+        assertEquals(listOf(null, null, null, null, null), listOf(
+            signedOut.state.value.token, signedOut.state.value.account, signedOut.state.value.name,
+            signedOut.state.value.phone, signedOut.state.value.addressIndex,
+        ))
+        verify(basket).deleteAllItems()
+        verify(navigation).navigate(Screen.Profile.route)
     }
 
     @Test
     fun aStaleRefreshCannotWriteAfterLogout() = runTest {
-        val repository = MemoryPreferences()
-        val session = DataStoreViewModel(repository)
-        session.saveUserToken("fixture-before-logout")
-        runCurrent()
-        val expected = mapOf(DataStoreViewModel.USER_TOKEN_KEY to "fixture-before-logout")
-        session.clearSession()
-        assertFalse(repository.replaceStrings(expected, mapOf(DataStoreViewModel.USER_TOKEN_KEY to "fixture-new")))
-        assertNull(session.getUserToken())
+        val preferences = MemoryPreferences()
+        val session = SessionStore(preferences)
+        val user = LoginResponse("fixture-phone", "u1", "Fixture", "buyer", "fixture-before-logout")
+        session.saveLogin(user, "fixture-password")
+        val refresh = requireNotNull(session.restore())
+        session.clear()
+        assertFalse(session.saveRefresh(user.copy(token = "fixture-after-logout"), refresh))
+        assertNull(session.state.value.token)
+        assertNull(SessionStore(preferences).restore())
     }
 
-    private class MemoryPreferences : DataStoreRepository {
+    internal class MemoryPreferences : DataStoreRepository {
         private val strings = mutableMapOf<String, String>()
         override suspend fun putString(key: String, value: String) { strings[key] = value }
         override suspend fun getString(key: String): String? = strings[key]

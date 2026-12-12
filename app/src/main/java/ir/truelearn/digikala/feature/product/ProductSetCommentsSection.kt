@@ -1,5 +1,6 @@
 package ir.truelearn.digikala.feature.product
 
+import ir.truelearn.digikala.core.session.LocalSession
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -32,6 +33,7 @@ fun ProductSetCommentsSection(
     item: ProductDetail,
 ) {
 
+    val sessionToken = LocalSession.current.token
     Column(
         modifier = Modifier
             .padding(
@@ -39,7 +41,7 @@ fun ProductSetCommentsSection(
                 vertical = MaterialTheme.spacing.medium
             )
             .clickable {
-                if (Constants.USER_TOKEN == "null") {
+                if (sessionToken == null) {
                     navController.navigate(Screen.Profile.route)
                 }else{
                     navController.navigate(Screen.NewComment.route + "?productId=${Uri.encode(item._id.orEmpty())}&productName=${Uri.encode(item.name.orEmpty())}&imageUrl=${Uri.encode(item.primaryImage())}")

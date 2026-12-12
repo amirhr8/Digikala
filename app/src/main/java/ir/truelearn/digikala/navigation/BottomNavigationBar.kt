@@ -26,7 +26,6 @@ import ir.truelearn.digikala.ui.theme.bottomBar
 import ir.truelearn.digikala.ui.theme.selectedBottomBar
 import ir.truelearn.digikala.ui.theme.unSelectedBottomBar
 import ir.truelearn.digikala.util.Constants
-import ir.truelearn.digikala.util.LocaleUtils
 import ir.truelearn.digikala.viewmodel.BasketViewModel
 
 @Composable
@@ -36,7 +35,6 @@ fun BottomNavigationBar(
     viewModel: BasketViewModel = hiltViewModel()
 
 ) {
-    LocaleUtils.setLocale(LocalContext.current, Constants.USER_LANGUAGE)
 
     val items = listOf(
         BottomNavItem(

@@ -1,5 +1,9 @@
-package ir.truelearn.digikala.ui.screens.profile
+package ir.truelearn.digikala.feature.authentication
 
+import ir.truelearn.digikala.feature.profile.MyEditText
+import ir.truelearn.digikala.feature.profile.MyButton
+import ir.truelearn.digikala.feature.profile.LoadingButton
+import ir.truelearn.digikala.feature.profile.TermsAndRulesText
 import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
@@ -22,12 +26,10 @@ import ir.truelearn.digikala.R
 import ir.truelearn.digikala.ui.theme.*
 import ir.truelearn.digikala.util.InputValidation.isValidEmail
 import ir.truelearn.digikala.util.InputValidation.isValidPhoneNumber
-import ir.truelearn.digikala.viewmodel.ProfileViewModel
+import ir.truelearn.digikala.feature.profile.ProfileViewModel
 
 @Composable
-fun LoginScreen(
-    profileViewModel: ProfileViewModel = hiltViewModel()
-) {
+fun LoginScreen(phone: String, onPhoneChange: (String) -> Unit, onContinue: () -> Unit) {
     val context = LocalContext.current
 
 
@@ -89,19 +91,19 @@ fun LoginScreen(
         }
         item {
             MyEditText(
-                value = profileViewModel.inputPhoneState,
+                value = phone,
                 placeholder = stringResource(id = R.string.phone_and_email),
                 onValueChange = {
-                    profileViewModel.inputPhoneState = it
+                    onPhoneChange(it)
                 }
             )
         }
         item {
             MyButton(text = stringResource(id = R.string.digikala_entry)) {
-                if (isValidEmail(profileViewModel.inputPhoneState)
-                    || isValidPhoneNumber(profileViewModel.inputPhoneState)
+                if (isValidEmail(phone)
+                    || isValidPhoneNumber(phone)
                 ) {
-                    profileViewModel.screenState = ProfileScreenState.REGISTER_STATE
+                    onContinue()
                 } else {
                     Toast.makeText(
                         context,

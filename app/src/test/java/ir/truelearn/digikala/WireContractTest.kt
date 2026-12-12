@@ -174,7 +174,7 @@ class WireContractTest {
             check(Constants.API_KEY.isEmpty()) { "Run the wire tests with blank client configuration." }
         }
 
-        private val client = NetworkModule.provideOkHttp().newBuilder()
+        private val client = NetworkModule.createOkHttp { Constants.PERSIAN_LANG }.newBuilder()
             .dns(object : Dns {
                 override fun lookup(hostname: String): List<InetAddress> =
                     error("The wire tests must never resolve an external host")
@@ -192,7 +192,7 @@ class WireContractTest {
             assertEquals("https", request.url.scheme)
             assertEquals("truelearn-digikala.iran.liara.run", request.url.host)
             assertEquals(listOf(""), request.headers("x-api-key"))
-            assertEquals(listOf(Constants.USER_LANGUAGE), request.headers("lang"))
+            assertEquals(listOf(Constants.PERSIAN_LANG), request.headers("lang"))
             assertNull(request.header("Authorization"))
         }
 

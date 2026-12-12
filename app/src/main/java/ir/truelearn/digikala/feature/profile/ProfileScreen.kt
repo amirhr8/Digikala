@@ -1,5 +1,7 @@
-package ir.truelearn.digikala.ui.screens.profile
+package ir.truelearn.digikala.feature.profile
 
+import ir.truelearn.digikala.feature.authentication.LoginScreen
+import ir.truelearn.digikala.feature.authentication.RegisterScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.app.Activity
 import androidx.compose.foundation.BorderStroke
@@ -44,70 +46,31 @@ import ir.truelearn.digikala.navigation.Screen
 import ir.truelearn.digikala.ui.components.CenterBannerItem
 import ir.truelearn.digikala.ui.theme.*
 import ir.truelearn.digikala.util.Constants
+import ir.truelearn.digikala.core.session.LocalSession
 import ir.truelearn.digikala.util.Constants.ENGLISH_LANG
 import ir.truelearn.digikala.util.Constants.PERSIAN_LANG
 import ir.truelearn.digikala.util.Constants.USER_COMMENTS
 import ir.truelearn.digikala.util.DigitHelper
 import ir.truelearn.digikala.util.DigitHelper.digitByLocate
 import ir.truelearn.digikala.viewmodel.DataStoreViewModel
-import ir.truelearn.digikala.viewmodel.ProfileViewModel
+import ir.truelearn.digikala.feature.profile.ProfileViewModel
 
 @Composable
 fun ProfileScreen(
     navController: NavHostController,
-    dataStore: DataStoreViewModel = hiltViewModel(),
     profileViewModel: ProfileViewModel = hiltViewModel()
 ) {
 
-    LaunchedEffect(true) {
-        profileViewModel.getUserOrders()
+    val session = LocalSession.current
+    val signIn by profileViewModel.signIn.collectAsStateWithLifecycle()
+    val orders by profileViewModel.orderItems.collectAsStateWithLifecycle()
+    LaunchedEffect(session.token) { profileViewModel.getUserOrders() }
+
+    when {
+        session.signedIn -> Profile(navController, orders.data.orEmpty())
+        signIn.showPassword -> RegisterScreen(signIn, profileViewModel::onPasswordChange, profileViewModel::login)
+        else -> LoginScreen(signIn.phone, profileViewModel::onPhoneChange, profileViewModel::showPasswordForm)
     }
-
-    var orderItemsList by remember {
-        mutableStateOf<List<OrderFullDetail>>(emptyList())
-    }
-    var loading by remember {
-        mutableStateOf(false)
-    }
-
-    val orderItemsResult by profileViewModel.orderItems.collectAsStateWithLifecycle()
-    when (orderItemsResult) {
-        is NetworkResult.Success -> {
-            orderItemsList = orderItemsResult.data ?: emptyList()
-            loading = false
-        }
-
-        is NetworkResult.Error -> {
-            loading = false
-
-        }
-
-        is NetworkResult.Loading -> {
-            loading = true
-        }
-    }
-
-
-    val userToken = dataStore.getUserToken()
-    if (!userToken.isNullOrBlank() && userToken != "null") {
-        Profile(navController, orderItemsList)
-    } else {
-        when (profileViewModel.screenState) {
-            ProfileScreenState.LOGIN_STATE -> {
-                LoginScreen()
-            }
-
-            ProfileScreenState.PROFILE_STATE -> {
-                Profile(navController, orderItemsList)
-            }
-
-            ProfileScreenState.REGISTER_STATE -> {
-                RegisterScreen()
-            }
-        }
-    }
-
-
 }
 
 @Composable
@@ -403,11 +366,11 @@ private fun ProfileHeaderSection(navController: NavController) {
 
     Spacer(modifier = Modifier.height(MaterialTheme.spacing.biggerMedium))
 
-    if (Constants.USER_NAME != "null") {
+    if (LocalSession.current.name != null) {
         Text(
             modifier = Modifier
                 .fillMaxWidth(),
-            text = Constants.USER_NAME.replace("-", ""),
+            text = LocalSession.current.name.orEmpty().replace("-", ""),
             textAlign = TextAlign.Center,
             color = MaterialTheme.colors.darkText,
             style = MaterialTheme.typography.h5
@@ -431,7 +394,7 @@ private fun ProfileHeaderSection(navController: NavController) {
         textAlign = TextAlign.Center,
         style = MaterialTheme.typography.h6,
         color = MaterialTheme.colors.semiDarkText,
-        text = digitByLocate(Constants.USER_PHONE)
+        text = digitByLocate(LocalSession.current.phone.orEmpty())
     )
 
     Spacer(modifier = Modifier.height(MaterialTheme.spacing.biggerMedium))
