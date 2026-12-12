@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import ir.truelearn.digikala.util.Money
 import ir.truelearn.digikala.ui.theme.darkText
 import ir.truelearn.digikala.ui.theme.spacing
 import ir.truelearn.digikala.R
@@ -73,11 +74,11 @@ fun CartPriceDetailSection(
             stringResource(id = R.string.goods_price),
             digitByLocateAndSeparator(item.totalPrice.toString())
         )
-        val discountPercent = (1 - item.payablePrice.toDouble() / item.totalPrice.toDouble()) * 100
+        val discountPercent = Money.discountPercent(item.totalDiscount, item.totalPrice)
         PriceRow(
             stringResource(id = R.string.goods_discount),
             digitByLocateAndSeparator(item.totalDiscount.toString()),
-            discountPercent.toInt()
+            discountPercent
         )
         PriceRow(
             stringResource(id = R.string.goods_total_price),
@@ -106,7 +107,7 @@ fun CartPriceDetailSection(
 
             PriceRow(
                 stringResource(id = R.string.final_price),
-                digitByLocateAndSeparator((item.payablePrice + shippingCost).toString())
+                digitByLocateAndSeparator(Money.add(item.payablePrice, shippingCost.toLong()).toString())
             )
 
         }else{

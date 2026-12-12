@@ -12,6 +12,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import ir.truelearn.digikala.util.Money
 import ir.truelearn.digikala.R
 import ir.truelearn.digikala.ui.theme.*
 import ir.truelearn.digikala.util.DigitHelper
@@ -24,6 +25,7 @@ fun BuyProcessContinue(
 ) {
 
 
+    val finalPrice = Money.add(price, shippingCost.toLong())
     var title = stringResource(id = R.string.goods_total_price)
     if (shippingCost > 0) {
         title = stringResource(id = R.string.final_price)
@@ -47,6 +49,7 @@ fun BuyProcessContinue(
         ) {
             Button(
                 onClick = onClick,
+                enabled = finalPrice != null,
                 colors = ButtonDefaults.buttonColors(backgroundColor = MaterialTheme.colors.digikalaRed),
                 shape = MaterialTheme.roundedShape.small
             ) {
@@ -75,7 +78,7 @@ fun BuyProcessContinue(
 
                 Row() {
                     Text(
-                        text = DigitHelper.digitByLocateAndSeparator((price + shippingCost).toString()),
+                        text = DigitHelper.digitByLocateAndSeparator(finalPrice.toString()),
                         style = MaterialTheme.typography.body2,
                         fontWeight = FontWeight.SemiBold
                     )

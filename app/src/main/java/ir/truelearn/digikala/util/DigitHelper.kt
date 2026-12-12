@@ -1,6 +1,7 @@
 package ir.truelearn.digikala.util
 
-import java.text.DecimalFormat
+import java.text.NumberFormat
+import java.util.Locale
 
 object DigitHelper {
 
@@ -28,25 +29,20 @@ object DigitHelper {
     }
 
     fun digitBySeparator(price: String): String {
-        val priceFormat = DecimalFormat("###,###")
-        return priceFormat.format(Integer.valueOf(price))
+        val value = parseAmount(price) ?: return "—"
+        val formatted = NumberFormat.getIntegerInstance(Locale.US).format(value)
+        return if (price.any { it in '۰'..'۹' }) digitByLocate(formatted) else formatted
     }
 
-    fun digitByLocateAndSeparator(price: String): String {
-        val priceWithoutCommas = price.replace(",", "")
-        val persianDigit = digitByLocate(priceWithoutCommas)
-        return digitBySeparator(persianDigit)
-    }
+    fun digitByLocateAndSeparator(price: String): String = digitByLocate(digitBySeparator(price))
 
-    fun applyDiscount(price: Long, discountPercent: Int): Long {
-        return if (discountPercent > 0) {
-            val discountAmount = (price * discountPercent) / 100
-            price - discountAmount
-        } else {
-            price
-        }
-    }
+    private fun parseAmount(price: String): Long? =
+        price.replace(",", "").replace("٬", "").map { ch ->
+            ch.digitToIntOrNull()?.digitToChar() ?: ch
+        }.joinToString("").toLongOrNull()
 
+    fun applyDiscount(price: Long, discountPercent: Int): Long? =
+        Money.discountAmount(price, discountPercent)?.let { price - it }
 
     fun gregorianToJalali(gy: Int, gm: Int, gd: Int): String {
         val gDaysInMonth: IntArray = intArrayOf(0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334)

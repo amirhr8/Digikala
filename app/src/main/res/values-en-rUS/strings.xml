@@ -212,4 +212,5 @@ After confirming the comment, go to the club missions page and get your points</
     <string name="canceled_orders">Canceled orders</string>
     <string name="returned_orders">Returned orders</string>
 
+    <string name="amount_unavailable">This amount is unavailable.</string>
 </resources>

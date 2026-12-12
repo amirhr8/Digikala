@@ -122,6 +122,7 @@ fun ProductDetailHeaderSection(
             val users = (percent * (item.starCount?.toDouble() ?: 0.0) / 100).toInt()
 
             val text = String.format(
+                java.util.Locale.ROOT,
                 "%d%% (%d نفر) از خریداران این کالا را پیشنهاد کرده اند.",
                 percent,
                 users

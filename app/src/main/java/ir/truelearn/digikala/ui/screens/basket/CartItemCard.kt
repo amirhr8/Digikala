@@ -8,6 +8,7 @@ import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.MoreVert
+import ir.truelearn.digikala.util.Money
 import ir.truelearn.digikala.R
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
@@ -338,7 +339,7 @@ fun CartItemCard(
                         .padding(MaterialTheme.spacing.semiMedium)
                 )
 
-                val discountAmount = (item.price * item.discountPercent) / 100
+                val discountAmount = Money.discountAmount(item.price, item.discountPercent)
 
                 Column {
                     Text(

@@ -17,7 +17,7 @@ import ir.truelearn.digikala.repository.BasketRepository
 import ir.truelearn.digikala.repository.CategoryRepository
 import ir.truelearn.digikala.repository.HomeRepository
 import ir.truelearn.digikala.ui.screens.basket.BasketScreenState
-import ir.truelearn.digikala.util.DigitHelper.applyDiscount
+import ir.truelearn.digikala.util.Money
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -29,7 +29,7 @@ class BasketViewModel @Inject constructor(private val repository: BasketReposito
 
 
     val suggestedList = MutableStateFlow<NetworkResult<List<StoreProduct>>>(NetworkResult.Loading())
-    val cartDetail = MutableStateFlow(CartDetails(0, 0, 0, 0))
+    val cartDetail = MutableStateFlow<CartDetails?>(null)
 
 
     private val _currentCartItems: MutableStateFlow<BasketScreenState<List<CartItem>>> =
@@ -56,7 +56,7 @@ class BasketViewModel @Inject constructor(private val repository: BasketReposito
             }
             launch {
                 repository.currentCartItems.collectLatest { cartItems ->
-                    calculateCartDetails(cartItems)
+                    cartDetail.value = Money.cartDetails(cartItems)
 
                 }
             }
@@ -66,21 +66,6 @@ class BasketViewModel @Inject constructor(private val repository: BasketReposito
                 }
             }
         }
-    }
-
-
-    private fun calculateCartDetails(items: List<CartItem>) {
-        var totalCount = 0
-        var totalPrice = 0L
-        var totalDiscount = 0L
-        var payablePrice = 0L
-        items.forEach { item ->
-            totalPrice += item.price * item.count
-            payablePrice += applyDiscount(item.price, item.discountPercent) * item.count
-            totalCount += item.count
-        }
-        totalDiscount = totalPrice - payablePrice
-        cartDetail.value = CartDetails(totalCount, totalPrice, totalDiscount, payablePrice)
     }
 
 

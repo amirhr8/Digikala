@@ -220,4 +220,5 @@
     <string name="returned_orders">مرجوع شده</string>
 
 
+    <string name="amount_unavailable">مبلغ قابل محاسبه نیست.</string>
 </resources>

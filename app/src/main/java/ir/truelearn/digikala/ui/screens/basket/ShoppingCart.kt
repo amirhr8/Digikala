@@ -32,7 +32,8 @@ fun ShoppingCart(
     viewModel: BasketViewModel = hiltViewModel()
 ) {
 
-    val cartDetail by viewModel.cartDetail.collectAsState()
+    val cartDetailsState = viewModel.cartDetail.collectAsState()
+    val cartDetail = cartDetailsState.value
 
     val currentCartItemsState: BasketScreenState<List<CartItem>> by viewModel.currentCartItems
         .collectAsState(BasketScreenState.Loading)
@@ -72,7 +73,8 @@ fun ShoppingCart(
                         }
 
                         item {
-                            CartPriceDetailSection(cartDetail)
+                            if (cartDetail == null) Text(stringResource(R.string.amount_unavailable))
+                            else CartPriceDetailSection(cartDetail)
                         }
                     }
                 }
@@ -103,7 +105,7 @@ fun ShoppingCart(
 
         }
 
-        if(!isCartEmpty){
+        if (!isCartEmpty && cartDetail != null) {
             Row(
                 Modifier
                     .fillMaxWidth()
