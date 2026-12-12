@@ -1,5 +1,7 @@
 package ir.truelearn.digikala.navigation
 
+import java.net.URLEncoder
+
 sealed class Screen(val route: String) {
 
     data object Splash : Screen("splash_screen")
@@ -28,9 +30,27 @@ sealed class Screen(val route: String) {
         return buildString {
             append(route)
             args.forEach {
-                append("/$it")
+                append("/").append(encodeArgument(it.toString()))
             }
         }
     }
 
+    fun withQuery(vararg arguments: Pair<String, String>): String =
+        route + arguments.joinToString(prefix = "?", separator = "&") { (key, value) ->
+            "${encodeArgument(key)}=${encodeArgument(value)}"
+        }
+
 }
+
+internal fun encodeArgument(value: String): String =
+    URLEncoder.encode(value, "UTF-8").replace("+", "%20")
+
+internal fun String?.routeId(): String? = this?.takeIf { it.isNotBlank() && it.length <= 512 }
+
+internal fun String?.addressOrigin(): Int? = this?.toIntOrNull()?.takeIf { it >= -1 }
+
+internal fun String?.orderAmount(): Long? = this?.toLongOrNull()?.takeIf { it in 1..Long.MAX_VALUE / 10 }
+
+internal fun paymentRoute(orderId: String, toman: Long, fingerprint: String = "", account: String = ""): String =
+    Screen.ConfirmPurchase.withArgs(orderId, toman) +
+        "?cart=${encodeArgument(fingerprint)}&account=${encodeArgument(account)}"

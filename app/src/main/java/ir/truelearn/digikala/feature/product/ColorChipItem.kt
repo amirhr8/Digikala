@@ -55,7 +55,8 @@ fun ColorChipItem(
                     .size(20.dp)
                     .border(1.dp, Color.Gray, CircleShape),
                 onDraw = {
-                    drawCircle(Color(("ff" + item.code.removePrefix("#").lowercase()).toLong(16)))
+                    val rgb = item.code.removePrefix("#").takeIf { it.length == 6 }?.toLongOrNull(16)
+                    drawCircle(rgb?.let { Color(0xff000000 or it) } ?: Color.Gray)
                 }
             )
 

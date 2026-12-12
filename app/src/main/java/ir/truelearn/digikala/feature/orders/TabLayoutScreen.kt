@@ -1,43 +1,29 @@
 package ir.truelearn.digikala.feature.orders
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.google.accompanist.pager.ExperimentalPagerApi
 import com.google.accompanist.pager.rememberPagerState
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
-import ir.truelearn.digikala.data.model.checkout.OrderFullDetail
+import ir.truelearn.digikala.core.session.LocalSession
+import ir.truelearn.digikala.feature.profile.ProfileViewModel
 
 @OptIn(ExperimentalPagerApi::class)
 @Composable
-fun TabLayoutScreen(
-    navController: NavHostController,
-    orders: String
-) {
-    var orderList by remember {
-        mutableStateOf<List<OrderFullDetail>>(emptyList())
-    }
-
-    val orderListType = object : TypeToken<List<OrderFullDetail>>() {}.type
-    orderList = Gson().fromJson(orders, orderListType)
-
-
+fun TabLayoutScreen(navController: NavHostController, viewModel: ProfileViewModel = hiltViewModel()) {
+    val token = LocalSession.current.token
+    val orders by viewModel.orderItems.collectAsStateWithLifecycle()
+    LaunchedEffect(token, viewModel) { viewModel.getUserOrders() }
+    val orderList = if (token == null) emptyList() else orders.data.orEmpty()
     val pagerState = rememberPagerState()
 
-    Column() {
+    Column {
         TabLayoutTopAppBar(navController)
         Tabs(pagerState, orderList)
         TabsContent(pagerState, orderList)
     }
-
-
 }

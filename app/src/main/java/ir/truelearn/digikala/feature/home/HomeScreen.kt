@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import ir.truelearn.digikala.core.session.LocalSession
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -16,6 +18,8 @@ import ir.truelearn.digikala.feature.home.HomeViewModel
 
 @Composable
 fun HomeScreen(navController: NavHostController, viewModel: HomeViewModel = hiltViewModel()) {
+    val language = LocalSession.current.language
+    LaunchedEffect(language) { viewModel.selectLanguage(language) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     HomeContent(state, navController, viewModel::refresh)
 }

@@ -21,7 +21,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import ir.truelearn.digikala.R
 import ir.truelearn.digikala.core.session.LocalSession
-import ir.truelearn.digikala.navigation.Screen
+import ir.truelearn.digikala.navigation.paymentRoute
 import ir.truelearn.digikala.ui.components.OurLoading
 import ir.truelearn.digikala.feature.basket.BuyProcessContinue
 import ir.truelearn.digikala.feature.basket.CartPriceDetailSection
@@ -37,7 +37,7 @@ fun CheckoutScreen(navController: NavHostController, viewModel: CheckoutViewMode
     LaunchedEffect(receipt) {
         if (receipt == null) return@LaunchedEffect
         navController.navigate(
-            Screen.ConfirmPurchase.withArgs(Uri.encode(receipt.orderId), receipt.toman) + "?cart=${receipt.fingerprint}&account=${Uri.encode(receipt.account)}",
+            paymentRoute(receipt.orderId, receipt.toman, receipt.fingerprint, receipt.account),
         ) { launchSingleTop = true }
         viewModel.consumeReceipt(receipt)
     }

@@ -119,7 +119,7 @@ private fun ProfileMenuSection(navController: NavHostController) {
         isHaveDivider = true
     ) {
         navController.navigate(
-            route = Screen.WebView.route + "?url=${Constants.DIGIPLUS_URL}"
+            route = Screen.WebView.withQuery("url" to Constants.DIGIPLUS_URL)
         )
 
     }
@@ -216,10 +216,7 @@ private fun MyOrdersSection(navController: NavHostController, orders: List<Order
     LazyRow(
         modifier = Modifier
             .clickable {
-                val ordersString = Gson().toJson(orders)
-                navController.navigate(
-                    Screen.TabLayoutScreen.route + "?orders=${ordersString}"
-                )
+                navController.navigate(Screen.TabLayoutScreen.route)
             }
     ) {
         item {
@@ -462,7 +459,7 @@ private fun ProfileHeaderSection(navController: NavController) {
             modifier = Modifier
                 .clickable {
                     navController.navigate(
-                        route = Screen.WebView.route + "?url=${Constants.DIGI_WALLET}"
+                        route = Screen.WebView.withQuery("url" to Constants.DIGI_WALLET)
                     )
                 }
                 .weight(0.49f),
@@ -534,7 +531,7 @@ private fun ProfileMiddleSection(navController: NavHostController) {
         Column(
             Modifier.clickable {
                 navController.navigate(
-                    route = Screen.WebView.route + "?url=${Constants.DIGI_CLUB}"
+                    route = Screen.WebView.withQuery("url" to Constants.DIGI_CLUB)
                 )
             },
             horizontalAlignment = Alignment.CenterHorizontally
@@ -558,7 +555,7 @@ private fun ProfileMiddleSection(navController: NavHostController) {
         Column(
             Modifier.clickable {
                 navController.navigate(
-                    route = Screen.WebView.route + "?url=${Constants.TURLEARN_CONTACT_US}"
+                    route = Screen.WebView.withQuery("url" to Constants.TURLEARN_CONTACT_US)
                 )
             },
             horizontalAlignment = Alignment.CenterHorizontally

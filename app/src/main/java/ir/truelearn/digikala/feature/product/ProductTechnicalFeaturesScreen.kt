@@ -11,6 +11,7 @@ import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -88,7 +89,8 @@ fun ProductTechnicalFeaturesScreen(
             )
 
 
-            val jsonObject = JSONObject(jsonString)
+            val jsonObject = remember(jsonString) { runCatching { JSONObject(jsonString) }.getOrNull() }
+                ?: return@Column
             val keys = jsonObject.keys()
             while (keys.hasNext()) {
                 val key = keys.next()

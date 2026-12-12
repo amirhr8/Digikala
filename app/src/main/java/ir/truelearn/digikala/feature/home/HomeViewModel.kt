@@ -8,6 +8,7 @@ import ir.truelearn.digikala.data.remote.NetworkResult
 import ir.truelearn.digikala.repository.HomeRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -34,59 +35,78 @@ class HomeViewModel @Inject constructor(private val repository: HomeRepository) 
     val state = _state.asStateFlow()
     private var refreshJob: Job? = null
 
-    init {
+    private var language: String? = null
+    private var refreshGeneration = 0
+
+    fun selectLanguage(value: String) {
+        if (language == value) return
+        language = value
+        refreshGeneration++
+        refreshJob?.cancel()
+        refreshJob = null
         refresh()
     }
 
     fun refresh() {
         if (refreshJob?.isActive == true) return
+        val generation = ++refreshGeneration
         refreshJob = viewModelScope.launch {
             _state.update { it.copy(refreshing = true) }
             try {
                 coroutineScope {
                     launch {
                         val result = repository.getSlider()
+                        ensureActive()
                         _state.update { it.copy(slider = result) }
                     }
                     launch {
                         val result = repository.getAmazingItems()
+                        ensureActive()
                         _state.update { it.copy(amazingItems = result) }
                     }
                     launch {
                         val result = repository.getAmazingSuperMarketItems()
+                        ensureActive()
                         _state.update { it.copy(superMarketItems = result) }
                     }
                     launch {
                         val result = repository.getProposalBanners()
+                        ensureActive()
                         _state.update { it.copy(banners = result) }
                     }
                     launch {
                         val result = repository.getCategories()
+                        ensureActive()
                         _state.update { it.copy(categories = result) }
                     }
                     launch {
                         val result = repository.getCenterBanners()
+                        ensureActive()
                         _state.update { it.copy(centerBannerItems = result) }
                     }
                     launch {
                         val result = repository.getBestSellerItems()
+                        ensureActive()
                         _state.update { it.copy(bestSellerItems = result) }
                     }
                     launch {
                         val result = repository.getMostVisitedItems()
+                        ensureActive()
                         _state.update { it.copy(mostVisitedItems = result) }
                     }
                     launch {
                         val result = repository.getMostFavoriteItems()
+                        ensureActive()
                         _state.update { it.copy(mostFavoriteItems = result) }
                     }
                     launch {
                         val result = repository.getMostDiscountedItems()
+                        ensureActive()
                         _state.update { it.copy(mostDiscountedItems = result) }
                     }
                 }
             } finally {
-                _state.update { it.copy(refreshing = false) }
+                if (generation == refreshGeneration) _state.update { it.copy(refreshing = false) }
             }
         }
     }

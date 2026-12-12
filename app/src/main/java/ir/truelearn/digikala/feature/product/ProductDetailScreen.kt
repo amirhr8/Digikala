@@ -114,6 +114,7 @@ private fun ProductDetailContent(
     state: ProductUiState,
     onRetry: () -> Unit,
 ) {
+    var selectedColorId by rememberSaveable(productId) { mutableStateOf<String?>(null) }
     val productDetailList = state.product.data
     val loading = state.product is NetworkResult.Loading
     if (!loading && productDetailList == null) {
@@ -136,10 +137,12 @@ private fun ProductDetailContent(
 
                 item { ProductTopSliderSection(productDetailList.imageSlider.orEmpty()) }
                 item { ProductDetailHeaderSection(productDetailList) }
-                item { ProductSelectColorSection(productDetailList.colors.orEmpty()) }
+                item("product-color") {
+                    ProductSelectColorSection(productDetailList.colors.orEmpty(), selectedColorId) { selectedColorId = it }
+                }
                 item { SellerInfoSection(productDetailList.price ?: 0) }
                 item { SimilarProductSection(navController, state.similar) }
-                item { ProductDescriptionSection(navController, productDetailList.description.orEmpty(), productDetailList.technicalFeatures.toString()) }
+                item { ProductDescriptionSection(navController, productId, productDetailList.description.orEmpty(), productDetailList.technicalFeatures != null) }
                 item {
                     ProductCommentsSection(
                         navController,

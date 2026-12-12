@@ -44,7 +44,7 @@ fun ProductSetCommentsSection(
                 if (sessionToken == null) {
                     navController.navigate(Screen.Profile.route)
                 }else{
-                    navController.navigate(Screen.NewComment.route + "?productId=${Uri.encode(item._id.orEmpty())}&productName=${Uri.encode(item.name.orEmpty())}&imageUrl=${Uri.encode(item.primaryImage())}")
+                    navController.navigate(Screen.NewComment.withQuery("productId" to item._id.orEmpty(), "productName" to item.name.orEmpty(), "imageUrl" to item.primaryImage()))
                 }
 
             }

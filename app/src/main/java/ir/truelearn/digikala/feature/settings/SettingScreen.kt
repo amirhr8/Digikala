@@ -171,7 +171,7 @@ fun SettingMenuSection(
         isHaveDivider = true
     ) {
         navController.navigate(
-            route = Screen.WebView.route + "?url=${DIGI_FAQ}"
+            route = Screen.WebView.withQuery("url" to DIGI_FAQ)
         )
 
     }
@@ -187,7 +187,7 @@ fun SettingMenuSection(
         isHaveDivider = true
     ) {
         navController.navigate(
-            route = Screen.WebView.route + "?url=${DIGI_PRIVACY}"
+            route = Screen.WebView.withQuery("url" to DIGI_PRIVACY)
         )
     }
 
@@ -202,7 +202,7 @@ fun SettingMenuSection(
         isHaveDivider = true
     ) {
         navController.navigate(
-            route = Screen.WebView.route + "?url=${DIGI_TERMS}"
+            route = Screen.WebView.withQuery("url" to DIGI_TERMS)
         )
     }
 
@@ -217,7 +217,7 @@ fun SettingMenuSection(
         isHaveDivider = true
     ) {
         navController.navigate(
-            route = Screen.WebView.route + "?url=${DIGI_TURLEARN}"
+            route = Screen.WebView.withQuery("url" to DIGI_TURLEARN)
         )
     }
 
@@ -232,7 +232,7 @@ fun SettingMenuSection(
         isHaveDivider = true
     ) {
         navController.navigate(
-            route = Screen.WebView.route + "?url=${DIGI_BUG}"
+            route = Screen.WebView.withQuery("url" to DIGI_BUG)
         )
     }
 
@@ -247,7 +247,7 @@ fun SettingMenuSection(
         isHaveDivider = true
     ) {
         navController.navigate(
-            route = Screen.WebView.route + "?url=${DIGI_SCORE}"
+            route = Screen.WebView.withQuery("url" to DIGI_SCORE)
         )
     }
 

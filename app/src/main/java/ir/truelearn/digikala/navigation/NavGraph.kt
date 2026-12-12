@@ -1,347 +1,217 @@
 package ir.truelearn.digikala.navigation
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.material.Text
+import androidx.compose.material.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import android.net.Uri
-import ir.truelearn.digikala.feature.checkout.PurchaseViewModel
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
-import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.truelearn.digikala.ui.screens.*
+import ir.truelearn.digikala.R
+import ir.truelearn.digikala.data.model.product_detail.ProductDetail
+import ir.truelearn.digikala.data.remote.NetworkResult
+import ir.truelearn.digikala.ui.components.OurLoading
+import androidx.compose.ui.unit.dp
+import ir.truelearn.digikala.feature.address.AddAddressScreen
+import ir.truelearn.digikala.feature.address.ShowAddressScreen
 import ir.truelearn.digikala.feature.basket.BasketScreen
 import ir.truelearn.digikala.feature.category.CategoryScreen
 import ir.truelearn.digikala.feature.category.SubCategoryScreen
 import ir.truelearn.digikala.feature.checkout.CheckoutScreen
 import ir.truelearn.digikala.feature.checkout.ConfirmPurchaseScreen
+import ir.truelearn.digikala.feature.checkout.PurchaseViewModel
+import ir.truelearn.digikala.feature.favorites.FavoriteListScreen
 import ir.truelearn.digikala.feature.home.HomeScreen
 import ir.truelearn.digikala.feature.home.WebPageScreen
-import ir.truelearn.digikala.feature.product.*
-import ir.truelearn.digikala.feature.address.AddAddressScreen
-import ir.truelearn.digikala.feature.favorites.FavoriteListScreen
-import ir.truelearn.digikala.feature.profile.ProfileScreen
-import ir.truelearn.digikala.feature.settings.SettingScreen
-import ir.truelearn.digikala.feature.address.ShowAddressScreen
-import ir.truelearn.digikala.feature.profile.UserAccountScreen
 import ir.truelearn.digikala.feature.orders.TabLayoutScreen
+import ir.truelearn.digikala.feature.product.*
+import ir.truelearn.digikala.feature.profile.ProfileScreen
+import ir.truelearn.digikala.feature.profile.UserAccountScreen
+import ir.truelearn.digikala.feature.settings.SettingScreen
 import ir.truelearn.digikala.ui.screens.splash.SplashScreen
+import ir.truelearn.digikala.util.Constants
 
 @Composable
 fun SetupNavGraph(navController: NavHostController, purchaseViewModel: PurchaseViewModel) {
-    NavHost(
-        navController = navController,
-        startDestination = Screen.Splash.route
-    ) {
-
-        composable(route = Screen.Splash.route) {
-            SplashScreen(navController = navController)
-        }
-
-        composable(route = Screen.Home.route) {
-            HomeScreen(navController = navController)
-        }
-
-        composable(route = Screen.Category.route) {
-            CategoryScreen(navController = navController)
-        }
-
-        composable(route = Screen.Basket.route) {
-            BasketScreen(navController = navController)
-        }
-
-        composable(route = Screen.Profile.route) {
-            ProfileScreen(navController = navController)
-        }
-
-        composable(route = Screen.Checkout.route) {
-            CheckoutScreen(navController = navController)
-        }
-
-        composable(route = Screen.ConfirmPurchase.route + "/{orderId}/{orderPrice}?cart={cart}&account={account}",
-            arguments = listOf(
-                navArgument("orderId") {
-                    type = NavType.StringType
-                    defaultValue = " "
-                    nullable = true
-                },
-                navArgument("cart") { defaultValue = "" },
-                navArgument("account") { defaultValue = "" },
-                navArgument("orderPrice") {
-                    type = NavType.StringType
-                    defaultValue = " "
-                    nullable = true
-                }
-            )
-        ) {
-            it.arguments!!.getString("orderId")?.let { orderId ->
-                it.arguments!!.getString("orderPrice")?.let { orderPrice ->
-                    ConfirmPurchaseScreen(
-                        navController = navController,
-                        orderId = orderId,
-                        orderPrice = orderPrice,
-                        purchaseViewModel = purchaseViewModel,
-                        cartFingerprint = it.arguments?.getString("cart").orEmpty(),
-                        expectedAccount = it.arguments?.getString("account").orEmpty()
-                    )
-                }
-            }
-
-
-        }
-
-
-
-
-        composable(route = Screen.NewComment.route + "?productId={productId}&productName={productName}&imageUrl={imageUrl}",
-            arguments = listOf(
-                navArgument("productId") {
-                    type = NavType.StringType
-                    defaultValue = " "
-                    nullable = true
-                },
-                navArgument("productName") {
-                    type = NavType.StringType
-                    defaultValue = " "
-                    nullable = true
-                },
-                navArgument("imageUrl") {
-                    type = NavType.StringType
-                    defaultValue = " "
-                    nullable = true
-                }
-            )
-        ) {
-            it.arguments!!.getString("productId")?.let { productId ->
-                it.arguments!!.getString("productName")?.let { productName ->
-                    it.arguments!!.getString("imageUrl")?.let { imageUrl ->
-                        NewCommentScreen(
-                            navController = navController,
-                            productId = productId,
-                            productName = productName,
-                            imageUrl = imageUrl
-                        )
-                    }
-                }
-            }
-
-
-        }
-
-
-        composable(route = Screen.ProductDetail.route + "/{productId}",
-            arguments = listOf(
-                navArgument("productId") {
-                    type = NavType.StringType
-                    defaultValue = " "
-                    nullable = true
-                }
-            )
-        ) {
-            it.arguments!!.getString("productId")?.let { productId ->
-                ProductDetailScreen(
-                    navController = navController,
-                    productId = productId
-                )
-            }
-
-        }
-
-        composable(route = Screen.AllComment.route + "/{productId}/{commentsCount}/{pageName}",
-            arguments = listOf(
-                navArgument("productId") {
-                    type = NavType.StringType
-                    defaultValue = " "
-                    nullable = true
-                },
-                navArgument("commentsCount") {
-                    type = NavType.StringType
-                    defaultValue = " "
-                    nullable = true
-                },
-                navArgument("pageName") {
-                    type = NavType.StringType
-                    defaultValue = " "
-                    nullable = true
-                }
-            )
-        ) {
-            it.arguments!!.getString("productId")?.let { productId ->
-                it.arguments!!.getString("commentsCount")?.let { commentsCount ->
-                    it.arguments!!.getString("pageName")?.let { pageName ->
-                        AllProductCommentsScreen(
-                            navController = navController,
-                            productId = productId,
-                            commentsCount = commentsCount,
-                            pageName = pageName
-                        )
-                    }
-                }
-            }
-
-        }
-
-        composable(route = Screen.ProductDescription.route + "/{description}",
-            arguments = listOf(
-                navArgument("description") {
-                    type = NavType.StringType
-                    defaultValue = " "
-                    nullable = true
-                }
-            )
-        ) {
-            it.arguments!!.getString("description")?.let { description ->
-                ProductDescriptionScreen(
-                    navController = navController,
-                    description = description
-                )
-            }
-
-        }
-
-        composable(route = Screen.ProductTechnicalFeatures.route + "/{jsonString}",
-            arguments = listOf(
-                navArgument("jsonString") {
-                    type = NavType.StringType
-                    defaultValue = " "
-                    nullable = true
-                }
-            )
-        ) {
-            it.arguments!!.getString("jsonString")?.let { jsonString ->
-                ProductTechnicalFeaturesScreen(
-                    navController = navController,
-                    jsonString = jsonString
-                )
-            }
-
-        }
-
-
-        composable(route = Screen.ProductPriceChart.route + "?jsonString={jsonString}",
-            arguments = listOf(
-                navArgument("jsonString") {
-                    type = NavType.StringType
-                    defaultValue = " "
-                    nullable = true
-                }
-            )
-        ) {
-            it.arguments!!.getString("jsonString")?.let { jsonString ->
-                ProductPriceChartScreen(
-                    navController = navController,
-                    jsonString = jsonString
-                )
-            }
-
-        }
-
-
-        composable(
-            route = Screen.WebView.route + "?url={url}",
-            arguments = listOf(navArgument("url") {
-                type = NavType.StringType
-                defaultValue = ""
-                nullable = true
-            })
-        ) {
-            val url = it.arguments?.getString("url")
-            url?.let {
-                WebPageScreen(navController = navController, url = url)
-            }
-        }
-
-
-        composable(route = Screen.Setting.route) {
-            SettingScreen(navController = navController)
-        }
-
-        composable(route = Screen.UserAccount.route) {
-            UserAccountScreen(navController = navController)
-        }
-
-        composable(route = Screen.FavoriteList.route) {
-            FavoriteListScreen(navController = navController)
-        }
-
-        composable(route = Screen.ShowAddressScreen.route + "/{isFromBasket}",
-            arguments = listOf(
-                navArgument("isFromBasket") {
-                    type = NavType.StringType
-                    defaultValue = " "
-                    nullable = true
-                }
-            )
-        ) {
-            it.arguments!!.getString("isFromBasket")?.let { isFromBasket ->
-                ShowAddressScreen(
-                    navController = navController,
-                    isFromBasket = isFromBasket.toInt()
-                )
-            }
-
-        }
-
-        composable(route = Screen.AddAddressScreen.route) {
-            AddAddressScreen(navController = navController)
-        }
-
-
-        composable(route = Screen.TabLayoutScreen.route + "?orders={orders}",
-            arguments = listOf(
-                navArgument("orders") {
-                    type = NavType.StringType
-                    defaultValue = " "
-                    nullable = true
-                }
-            )
-        ) {
-            it.arguments!!.getString("orders")?.let { orders ->
-                TabLayoutScreen(
-                    navController = navController,
-                    orders = orders
-                )
-            }
-
-        }
-
-
-        composable(route = Screen.SubCategoryScreen.route + "/{categoryId}",
-            arguments = listOf(
-                navArgument("categoryId") {
-                    type = NavType.StringType
-                    defaultValue = " "
-                    nullable = true
-                }
-            )
-        ) {
-            it.arguments!!.getString("categoryId")?.let { categoryId ->
-                SubCategoryScreen(
-                    navController = navController,
-                    categoryId = categoryId
-                )
-            }
-
-        }
-
-
-    }
-    LaunchedEffect(navController, purchaseViewModel) {
-        purchaseViewModel.returnedOrder.collect { payment ->
-            if (payment == null) return@collect
-            val entry = navController.currentBackStackEntry
-            if (entry?.arguments?.getString("orderId") != payment.orderId) {
-                navController.navigate(Screen.ConfirmPurchase.withArgs(Uri.encode(payment.orderId), payment.toman)) {
-                    launchSingleTop = true
-                    if (entry?.destination?.route == Screen.Splash.route) {
-                        popUpTo(Screen.Splash.route) { inclusive = true }
-                    }
-                }
-            }
-            purchaseViewModel.consumeReturn()
-        }
+    NavHost(navController, startDestination = Screen.Splash.route) {
+        composable(Screen.Splash.route) { SplashScreen(navController) }
+        composable(Screen.Home.route) { HomeScreen(navController) }
+        catalogRoutes(navController)
+        accountRoutes(navController)
+        checkoutRoutes(navController, purchaseViewModel)
     }
 
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(navController, purchaseViewModel, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            purchaseViewModel.returnedOrder.collect { payment ->
+                if (payment == null) return@collect
+                val entry = navController.currentBackStackEntry
+                val onOrder = entry?.destination?.route?.startsWith(Screen.ConfirmPurchase.route + "/") == true &&
+                    entry.arguments?.getString("orderId") == payment.orderId
+                if (!onOrder) {
+                    navController.navigate(paymentRoute(payment.orderId, payment.toman)) {
+                        launchSingleTop = true
+                        if (entry?.destination?.route == Screen.Splash.route) {
+                            popUpTo(Screen.Splash.route) { inclusive = true }
+                        }
+                    }
+                }
+                purchaseViewModel.consumeReturn()
+            }
+        }
+    }
+}
+
+private fun NavGraphBuilder.catalogRoutes(nav: NavHostController) {
+    composable(Screen.Category.route) { CategoryScreen(nav) }
+    composable(Screen.SubCategoryScreen.route + "/{categoryId}", listOf(required("categoryId"))) { entry ->
+        val id = entry.arguments?.getString("categoryId").routeId()
+        if (id == null) InvalidDestination(nav) else SubCategoryScreen(navController = nav, categoryId = id)
+    }
+    composable(Screen.ProductDetail.route + "/{productId}", listOf(required("productId"))) { entry ->
+        val id = entry.arguments?.getString("productId").routeId()
+        if (id == null) InvalidDestination(nav) else ProductDetailScreen(nav, id)
+    }
+    composable(Screen.ProductDescription.route + "?productId={productId}", listOf(optional("productId"))) { entry ->
+        ProductInformationRoute(nav, entry.arguments?.getString("productId").routeId()) { product ->
+            ProductDescriptionScreen(nav, product.description.orEmpty())
+        }
+    }
+    composable(Screen.ProductTechnicalFeatures.route + "?productId={productId}", listOf(optional("productId"))) { entry ->
+        ProductInformationRoute(nav, entry.arguments?.getString("productId").routeId()) { product ->
+            ProductTechnicalFeaturesScreen(nav, product.technicalFeatures?.toString().orEmpty())
+        }
+    }
+    composable(Screen.ProductDescription.route + "/{description}", listOf(required("description"))) { entry ->
+        ProductDescriptionScreen(nav, entry.arguments?.getString("description").orEmpty())
+    }
+    composable(Screen.ProductTechnicalFeatures.route + "/{jsonString}", listOf(required("jsonString"))) { entry ->
+        ProductTechnicalFeaturesScreen(nav, entry.arguments?.getString("jsonString").orEmpty())
+    }
+    composable(
+        Screen.ProductPriceChart.route + "?jsonString={jsonString}&productId={productId}",
+        listOf(optional("jsonString"), optional("productId")),
+    ) { entry ->
+        val id = entry.arguments?.getString("productId").routeId()
+        if (id == null) {
+            ProductPriceChartScreen(nav, entry.arguments?.getString("jsonString").orEmpty())
+        } else {
+            ProductInformationRoute(nav, id) { product ->
+                ProductPriceChartContent(nav, product.priceList.orEmpty())
+            }
+        }
+    }
+    composable(
+        Screen.NewComment.route + "?productId={productId}&productName={productName}&imageUrl={imageUrl}",
+        listOf(optional("productId"), optional("productName"), optional("imageUrl")),
+    ) { entry ->
+        val args = entry.arguments
+        val id = args?.getString("productId").routeId()
+        if (id == null) InvalidDestination(nav)
+        else NewCommentScreen(nav, id, args?.getString("productName").orEmpty(), args?.getString("imageUrl").orEmpty())
+    }
+    composable(
+        Screen.AllComment.route + "/{productId}/{commentsCount}/{pageName}",
+        listOf(required("productId"), required("commentsCount"), required("pageName")),
+    ) { entry ->
+        val args = entry.arguments
+        val id = args?.getString("productId").routeId()
+        val count = args?.getString("commentsCount")?.toIntOrNull()?.takeIf { it >= 0 }
+        val page = args?.getString("pageName")?.takeIf { it == Constants.PRODUCT_COMMENTS || it == Constants.USER_COMMENTS }
+        if (id == null || page == null || count == null) InvalidDestination(nav)
+        else AllProductCommentsScreen(navController = nav, productId = id, commentsCount = count.toString(), pageName = page)
+    }
+    composable(Screen.WebView.route + "?url={url}", listOf(optional("url"))) { entry ->
+        WebPageScreen(nav, entry.arguments?.getString("url").orEmpty())
+    }
+}
+
+private fun NavGraphBuilder.accountRoutes(nav: NavHostController) {
+    composable(Screen.Profile.route) { ProfileScreen(nav) }
+    composable(Screen.Setting.route) { SettingScreen(nav) }
+    composable(Screen.UserAccount.route) { UserAccountScreen(nav) }
+    composable(Screen.FavoriteList.route) { FavoriteListScreen(nav) }
+    composable(Screen.AddAddressScreen.route) { AddAddressScreen(nav) }
+    composable(Screen.ShowAddressScreen.route + "/{isFromBasket}", listOf(required("isFromBasket"))) { entry ->
+        val origin = entry.arguments?.getString("isFromBasket").addressOrigin()
+        if (origin == null) InvalidDestination(nav)
+        else ShowAddressScreen(navController = nav, isFromBasket = origin)
+    }
+    // Accept the legacy route, but load orders for the active account from its repository.
+    composable(Screen.TabLayoutScreen.route + "?orders={orders}", listOf(optional("orders"))) {
+        TabLayoutScreen(nav)
+    }
+}
+
+private fun NavGraphBuilder.checkoutRoutes(nav: NavHostController, payment: PurchaseViewModel) {
+    composable(Screen.Basket.route) { BasketScreen(nav) }
+    composable(Screen.Checkout.route) { CheckoutScreen(nav) }
+    composable(
+        Screen.ConfirmPurchase.route + "/{orderId}/{orderPrice}?cart={cart}&account={account}",
+        listOf(required("orderId"), required("orderPrice"), optional("cart"), optional("account")),
+    ) { entry ->
+        val args = entry.arguments
+        val id = args?.getString("orderId").routeId()
+        val amount = args?.getString("orderPrice").orderAmount()
+        if (id == null || amount == null) InvalidDestination(nav)
+        else ConfirmPurchaseScreen(
+            navController = nav, orderId = id, orderPrice = amount, purchaseViewModel = payment,
+            cartFingerprint = args?.getString("cart").orEmpty(), expectedAccount = args?.getString("account").orEmpty(),
+        )
+    }
+}
+
+@Composable
+private fun ProductInformationRoute(
+    nav: NavHostController,
+    id: String?,
+    content: @Composable (ProductDetail) -> Unit,
+) {
+    if (id == null) {
+        InvalidDestination(nav)
+        return
+    }
+    val parent = remember(nav, id, nav.currentBackStackEntry) {
+        nav.previousBackStackEntry?.takeIf {
+            it.destination.route == Screen.ProductDetail.route + "/{productId}" &&
+                it.arguments?.getString("productId") == id
+        }
+    }
+    val viewModel: ProductDetailViewModel = if (parent == null) hiltViewModel() else hiltViewModel(parent)
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(id, viewModel) { viewModel.load(id) }
+    when (val result = state.product) {
+        is NetworkResult.Loading -> OurLoading(65.dp, true)
+        is NetworkResult.Error -> TextButton(onClick = viewModel::retry) { Text(stringResource(R.string.retry_request)) }
+        is NetworkResult.Success -> {
+            val product = result.data
+            if (product == null) InvalidDestination(nav) else content(product)
+        }
+    }
+}
+
+private fun required(name: String) = navArgument(name) { type = NavType.StringType }
+
+private fun optional(name: String) = navArgument(name) {
+    type = NavType.StringType
+    defaultValue = ""
+}
+
+@Composable
+private fun InvalidDestination(nav: NavHostController) {
+    TextButton(onClick = { if (!nav.popBackStack()) nav.navigate(Screen.Home.route) }) {
+        Text(stringResource(R.string.page_unavailable))
+    }
 }

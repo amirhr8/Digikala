@@ -28,22 +28,10 @@ import ir.truelearn.digikala.ui.theme.*
 @Composable
 fun ProductDescriptionSection(
     navController: NavHostController,
+    productId: String,
     description: String,
-    technicalFeatures: String,
+    hasTechnicalFeatures: Boolean,
 ) {
-
-
-    var isDescription by remember { mutableStateOf(true) }
-    if (description.isBlank()) {
-        isDescription = false
-    }
-
-    var isTechnicalFeatures by remember { mutableStateOf(true) }
-    if (technicalFeatures == "null") {
-        isTechnicalFeatures = false
-    }
-
-
 
 
     Divider(
@@ -68,7 +56,7 @@ fun ProductDescriptionSection(
 
 
 
-    if (isTechnicalFeatures) {
+    if (hasTechnicalFeatures) {
 
         Spacer(
             modifier = Modifier
@@ -82,9 +70,7 @@ fun ProductDescriptionSection(
                 .fillMaxWidth()
                 .clickable {
                     navController.navigate(
-                        Screen.ProductTechnicalFeatures.withArgs(
-                            technicalFeatures
-                        )
+                        Screen.ProductTechnicalFeatures.withQuery("productId" to productId)
                     )
                 }
                 .padding(horizontal = MaterialTheme.spacing.medium),
@@ -108,7 +94,7 @@ fun ProductDescriptionSection(
 
 
 
-    if (isDescription) {
+    if (description.isNotBlank()) {
         Spacer(
             modifier = Modifier
                 .padding(MaterialTheme.spacing.medium)
@@ -121,7 +107,7 @@ fun ProductDescriptionSection(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable {
-                    navController.navigate(Screen.ProductDescription.withArgs(description))
+                    navController.navigate(Screen.ProductDescription.withQuery("productId" to productId))
                 }
                 .padding(horizontal = MaterialTheme.spacing.medium),
             horizontalArrangement = Arrangement.SpaceBetween,

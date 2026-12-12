@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.ensureActive
 import javax.inject.Inject
 
 data class CategoryUiState(
@@ -43,14 +44,27 @@ class CategoryViewModel @Inject constructor(
             }.flow
         }.cachedIn(viewModelScope)
 
+    private var language: String? = null
+
+    fun selectLanguage(value: String) {
+        if (language == value) return
+        language = value
+        refreshJob?.cancel()
+        refreshJob = null
+        loadCategories()
+    }
+
     fun loadCategories() {
         if (refreshJob?.isActive == true) return
+        val selectedLanguage = language
         refreshJob = viewModelScope.launch {
             _state.value = _state.value.copy(refreshing = true)
             try {
-                _state.value = CategoryUiState(groups = repository.getSubCategories())
+                val result = repository.getSubCategories()
+                ensureActive()
+                _state.value = CategoryUiState(groups = result)
             } finally {
-                _state.value = _state.value.copy(refreshing = false)
+                if (selectedLanguage == language) _state.value = _state.value.copy(refreshing = false)
             }
         }
     }

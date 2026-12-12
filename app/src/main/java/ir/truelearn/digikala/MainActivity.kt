@@ -34,6 +34,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.truelearn.digikala.data.model.purchase.PaymentCallback
 import ir.truelearn.digikala.feature.checkout.PurchaseViewModel
 import ir.truelearn.digikala.navigation.BottomNavigationBar
+import ir.truelearn.digikala.navigation.openTopLevel
 import ir.truelearn.digikala.navigation.SetupNavGraph
 import ir.truelearn.digikala.ui.components.ChangeStatusBarColor
 import ir.truelearn.digikala.ui.theme.DigikalaTheme
@@ -45,7 +46,6 @@ class MainActivity : ComponentActivity() {
 
     private val sessionViewModel: SessionViewModel by viewModels()
     private val purchaseViewModel: PurchaseViewModel by viewModels()
-    private lateinit var navController: NavHostController
 
     @SuppressLint("UnusedMaterialScaffoldPaddingParameter")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -67,7 +67,7 @@ class MainActivity : ComponentActivity() {
                 LaunchedEffect(sessionViewModel) { sessionViewModel.initialize() }
                 if (!session.initialized) return@DigikalaTheme
 
-                navController = rememberNavController()
+                val navController = rememberNavController()
                 ChangeStatusBarColor(navController = navController)
 
 
@@ -99,7 +99,7 @@ class MainActivity : ComponentActivity() {
                             BottomNavigationBar(
                                 navController = navController,
                                 onItemClick = {
-                                    navController.navigate(it.route)
+                                    navController.openTopLevel(it.route)
                                 })
                         }
                     ) {

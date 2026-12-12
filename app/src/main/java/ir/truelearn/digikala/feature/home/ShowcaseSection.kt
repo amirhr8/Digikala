@@ -133,4 +133,4 @@ fun ShowcaseSection(navController: NavController) {
 
 @Composable
 fun onBoxClick(navController: NavController, url: String): () -> Unit =
-    { navController.navigate(route = Screen.WebView.route + "?url=${android.net.Uri.encode(url)}") }
+    { navController.navigate(route = Screen.WebView.withQuery("url" to url)) }

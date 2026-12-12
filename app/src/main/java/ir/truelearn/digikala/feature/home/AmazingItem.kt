@@ -1,5 +1,6 @@
 package ir.truelearn.digikala.feature.home
 
+import ir.truelearn.digikala.ui.components.localizedCurrencyPainter
 import ir.truelearn.digikala.core.session.LocalSession
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -176,7 +177,7 @@ fun AmazingItem(
                             )
 
                             Icon(
-                                painter = currencyLogoChangeByLanguage(),
+                                painter = localizedCurrencyPainter(),
                                 contentDescription = "",
                                 modifier = Modifier
                                     .size(MaterialTheme.spacing.semiLarge)
@@ -204,13 +205,4 @@ fun AmazingItem(
 
     }
 
-}
-
-@Composable
-private fun currencyLogoChangeByLanguage(): Painter {
-    return if (LocalSession.current.language == Constants.ENGLISH_LANG) {
-        painterResource(id = R.drawable.dollar)
-    } else {
-        painterResource(id = R.drawable.toman)
-    }
 }

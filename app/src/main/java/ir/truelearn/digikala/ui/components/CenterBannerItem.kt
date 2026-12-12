@@ -57,7 +57,7 @@ fun CenterBannerItem(
             .padding(MaterialTheme.spacing.medium)
             .clickable {
                 navController.navigate(
-                    route = Screen.WebView.route + "?url=${Constants.DIGI_CLUB}"
+                    route = Screen.WebView.withQuery("url" to Constants.DIGI_CLUB)
                 )
             }
     ) {

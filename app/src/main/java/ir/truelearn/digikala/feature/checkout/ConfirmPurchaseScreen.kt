@@ -33,7 +33,7 @@ import ir.truelearn.digikala.feature.checkout.PurchaseViewModel
 fun ConfirmPurchaseScreen(
     navController: NavController,
     orderId: String,
-    orderPrice: String,
+    orderPrice: Long,
     purchaseViewModel: PurchaseViewModel,
     cartFingerprint: String,
     expectedAccount: String,
@@ -51,7 +51,7 @@ fun ConfirmPurchaseScreen(
     })
 
     LaunchedEffect(orderId, orderPrice) {
-        purchaseViewModel.startPurchase(orderId, orderPrice.toLongOrNull() ?: -1, cartFingerprint, expectedAccount)
+        purchaseViewModel.startPurchase(orderId, orderPrice, cartFingerprint, expectedAccount)
     }
     LaunchedEffect(browserAuthority, orderId) {
         val authority = browserAuthority ?: return@LaunchedEffect
@@ -85,7 +85,7 @@ fun ConfirmPurchaseScreen(
             )
 
             Text(
-                text = DigitHelper.digitByLocateAndSeparator(orderPrice),
+                text = DigitHelper.digitByLocateAndSeparator(orderPrice.toString()),
                 style = MaterialTheme.typography.h5
             )
         }

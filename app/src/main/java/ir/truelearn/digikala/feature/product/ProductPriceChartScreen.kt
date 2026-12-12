@@ -80,17 +80,16 @@ fun ProductPriceChartScreen(
     jsonString: String
 ) {
 
-    var priceList by remember {
-        mutableStateOf<List<Price>>(emptyList())
+    val priceList = remember(jsonString) {
+        val type = object : TypeToken<List<Price>>() {}.type
+        runCatching { Gson().fromJson<List<Price>>(jsonString, type) }.getOrNull().orEmpty()
     }
+    ProductPriceChartContent(navController, priceList)
+}
 
-    val priceListType = object : TypeToken<List<Price>>() {}.type
-    priceList = Gson().fromJson(jsonString, priceListType)
-
-
-    val chartModel = createChartEntryModel(priceList)
-
-
+@Composable
+internal fun ProductPriceChartContent(navController: NavHostController, priceList: List<Price>) {
+    val chartModel = remember(priceList) { priceList.takeIf { it.isNotEmpty() }?.let(::createChartEntryModel) }
 
     Column {
 
@@ -138,7 +137,8 @@ fun ProductPriceChartScreen(
                 .verticalScroll(rememberScrollState())
         ) {
 
-            PriceLineChart(chartModel, priceList)
+            if (chartModel != null) PriceLineChart(chartModel, priceList)
+            else Text(stringResource(R.string.page_unavailable))
         }
 
 

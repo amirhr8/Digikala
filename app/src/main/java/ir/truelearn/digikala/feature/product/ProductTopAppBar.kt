@@ -107,10 +107,9 @@ fun ProductTopAppBar(navController: NavHostController, product: ProductDetail) {
             ) {
                 DropdownMenuItem(
                     onClick = {
-                        val priceListString = Gson().toJson(product.priceList)
                         expanded = false
                         navController.navigate(
-                            Screen.ProductPriceChart.route + "?jsonString=${priceListString}"
+                            Screen.ProductPriceChart.withQuery("productId" to product._id.orEmpty())
                         )
                     }
                 ) {
