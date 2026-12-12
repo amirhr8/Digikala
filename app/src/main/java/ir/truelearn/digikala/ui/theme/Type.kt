@@ -10,13 +10,13 @@ import androidx.compose.ui.unit.sp
 import ir.truelearn.digikala.R
 
 val font_medium = FontFamily(
-    Font(R.font.iranyekanmedium)
+    Font(R.font.vazirmatn_medium)
 )
 val font_bold = FontFamily(
-    Font(R.font.iranyekanbold)
+    Font(R.font.vazirmatn_bold)
 )
 val font_standard = FontFamily(
-    Font(R.font.iranyekan)
+    Font(R.font.vazirmatn_regular)
 )
 
 
