@@ -1,4 +1,4 @@
-package ir.truelearn.digikala.ui.screens.basket
+package ir.truelearn.digikala.feature.basket
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
@@ -20,7 +20,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import ir.truelearn.digikala.ui.theme.digikalaRed
 import ir.truelearn.digikala.ui.theme.spacing
-import ir.truelearn.digikala.viewmodel.BasketViewModel
+import ir.truelearn.digikala.feature.basket.BasketViewModel
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable

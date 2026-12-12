@@ -1,4 +1,4 @@
-package ir.truelearn.digikala.ui.screens.basket
+package ir.truelearn.digikala.feature.basket
 
 import ir.truelearn.digikala.core.session.LocalSession
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -25,7 +25,7 @@ import ir.truelearn.digikala.navigation.Screen
 import ir.truelearn.digikala.ui.theme.darkText
 import ir.truelearn.digikala.ui.theme.spacing
 import ir.truelearn.digikala.util.Constants
-import ir.truelearn.digikala.viewmodel.BasketViewModel
+import ir.truelearn.digikala.feature.basket.BasketViewModel
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
@@ -35,16 +35,14 @@ fun ShoppingCart(
 ) {
 
     val sessionToken = LocalSession.current.token
-    val cartDetailsState = viewModel.cartDetail.collectAsStateWithLifecycle()
-    val cartDetail = cartDetailsState.value
+    val cart by viewModel.currentCart.collectAsStateWithLifecycle()
+    ShoppingCartContent(navController, sessionToken != null, cart)
+}
 
-    val currentCartItemsState: BasketScreenState<List<CartItem>> by viewModel.currentCartItems
-        .collectAsStateWithLifecycle(BasketScreenState.Loading)
-
-    var isCartEmpty by remember {
-        mutableStateOf(true)
-    }
-
+@Composable
+private fun ShoppingCartContent(navController: NavController, signedIn: Boolean, cart: ir.truelearn.digikala.feature.basket.BasketSnapshot?) {
+    val cartDetail = cart?.totals
+    val cartItems = cart?.items
     Box(
         modifier = Modifier
             .fillMaxSize(),
@@ -58,20 +56,18 @@ fun ShoppingCart(
         ) {
 
             item {
-                if (sessionToken == null) {
+                if (!signedIn) {
                    LoginOrRegisterSection(navController)
                 }
             }
 
-            when (currentCartItemsState) {
-                is BasketScreenState.Success -> {
-                    if ((currentCartItemsState as BasketScreenState.Success<List<CartItem>>).data.isEmpty()) {
-                        isCartEmpty = true
+            when {
+                cartItems != null -> {
+                    if (cartItems.isEmpty()) {
                         item { EmptyBasketShopping() }
                         item { SuggestListSection(navController) }
                     } else {
-                        isCartEmpty = false
-                        items((currentCartItemsState as BasketScreenState.Success<List<CartItem>>).data) { item ->
+                        items(cartItems, key = { it.itemId }) { item ->
                             CartItemCard(item, CartStatus.CURRENT_CART, navController)
                         }
 
@@ -81,7 +77,7 @@ fun ShoppingCart(
                         }
                     }
                 }
-                is BasketScreenState.Loading -> {
+                else -> {
                     item {
                         Column(
                             modifier = Modifier
@@ -100,15 +96,12 @@ fun ShoppingCart(
                         }
                     }
                 }
-                is BasketScreenState.Error -> {
-                    Log.e("3636", "err")
-                }
             }
 
 
         }
 
-        if (!isCartEmpty && cartDetail != null) {
+        if (!cartItems.isNullOrEmpty() && cartDetail != null) {
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -116,7 +109,7 @@ fun ShoppingCart(
                     .padding(bottom = 60.dp)
             ) {
                 BuyProcessContinue(cartDetail.payablePrice){
-                    if (sessionToken == null) {
+                    if (!signedIn) {
                         navController.navigate(Screen.Profile.route)
                     }else{
                         navController.navigate(Screen.Checkout.route)

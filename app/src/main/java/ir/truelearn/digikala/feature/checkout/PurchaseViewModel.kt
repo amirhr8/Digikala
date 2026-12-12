@@ -1,4 +1,4 @@
-package ir.truelearn.digikala.viewmodel
+package ir.truelearn.digikala.feature.checkout
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -35,10 +35,14 @@ class PurchaseViewModel @Inject constructor(
     private val _returnedOrder = MutableStateFlow<PendingPayment?>(null)
     internal val returnedOrder = _returnedOrder.asStateFlow()
 
-    internal fun startPurchase(orderId: String, toman: Long, cartFingerprint: String) = viewModelScope.launch {
+    internal fun startPurchase(orderId: String, toman: Long, cartFingerprint: String, expectedAccount: String) = viewModelScope.launch {
         store.operationLock.withLock {
             val current = store.read()
             if (current?.orderId == orderId) {
+                if (current.account != account()) {
+                    _payment.value = PendingPayment(orderId, toman, "", "", "", stage = PaymentStage.FAILED)
+                    return@withLock
+                }
                 _payment.value = when (current.stage) {
                     PaymentStage.STARTING, PaymentStage.VERIFYING ->
                         current.copy(stage = PaymentStage.REVIEW_REQUIRED)
@@ -52,7 +56,7 @@ class PurchaseViewModel @Inject constructor(
             val account = account()
             val pending = PendingPayment(orderId, toman, orderAmount?.toString().orEmpty(),
                 account.orEmpty(), merchantFingerprint(merchant), cartFingerprint = cartFingerprint)
-            if (merchant.isBlank() || account == null || token() == null || orderId.isBlank() ||
+            if (merchant.isBlank() || account == null || account != expectedAccount || token() == null || orderId.isBlank() ||
                 orderAmount == null || orderAmount <= 0 ||
                 current?.stage in setOf(PaymentStage.AWAITING_CALLBACK, PaymentStage.STARTING, PaymentStage.VERIFYING)
             ) {

@@ -1,4 +1,4 @@
-package ir.truelearn.digikala.ui.screens.basket
+package ir.truelearn.digikala.feature.basket
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image

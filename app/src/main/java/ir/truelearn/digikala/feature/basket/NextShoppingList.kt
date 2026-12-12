@@ -1,4 +1,4 @@
-package ir.truelearn.digikala.ui.screens.basket
+package ir.truelearn.digikala.feature.basket
 
 import ir.truelearn.digikala.core.session.LocalSession
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -24,7 +24,7 @@ import ir.truelearn.digikala.ui.components.OurLoading
 import ir.truelearn.digikala.ui.theme.darkText
 import ir.truelearn.digikala.ui.theme.spacing
 import ir.truelearn.digikala.util.Constants
-import ir.truelearn.digikala.viewmodel.BasketViewModel
+import ir.truelearn.digikala.feature.basket.BasketViewModel
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
@@ -57,7 +57,7 @@ fun NextShoppingList(
                 if ((nextCartItemsState as BasketScreenState.Success<List<CartItem>>).data.isEmpty()) {
                     item { EmptyNextShoppingList() }
                 } else {
-                    items((nextCartItemsState as BasketScreenState.Success<List<CartItem>>).data) { item ->
+                    items((nextCartItemsState as BasketScreenState.Success<List<CartItem>>).data, key = { it.itemId }) { item ->
                         CartItemCard(item, CartStatus.NEXT_CART , navController)
                     }
                 }

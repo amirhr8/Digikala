@@ -1,4 +1,4 @@
-package ir.truelearn.digikala.ui.screens.checkout
+package ir.truelearn.digikala.feature.checkout
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -112,7 +112,7 @@ fun CartItemReviewSection(
                     horizontalArrangement = Arrangement.Start,
                     verticalAlignment = Alignment.CenterVertically
                 ){
-                    items(currentCartItems){item->
+                    items(currentCartItems, key = { it.itemId }) { item ->
                         CheckoutProductCard(item)
                     }
                 }

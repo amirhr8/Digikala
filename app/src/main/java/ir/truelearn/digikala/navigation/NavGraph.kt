@@ -3,7 +3,7 @@ package ir.truelearn.digikala.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import android.net.Uri
-import ir.truelearn.digikala.viewmodel.PurchaseViewModel
+import ir.truelearn.digikala.feature.checkout.PurchaseViewModel
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -12,11 +12,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.truelearn.digikala.ui.screens.*
-import ir.truelearn.digikala.ui.screens.basket.BasketScreen
+import ir.truelearn.digikala.feature.basket.BasketScreen
 import ir.truelearn.digikala.feature.category.CategoryScreen
 import ir.truelearn.digikala.feature.category.SubCategoryScreen
-import ir.truelearn.digikala.ui.screens.checkout.CheckoutScreen
-import ir.truelearn.digikala.ui.screens.checkout.ConfirmPurchaseScreen
+import ir.truelearn.digikala.feature.checkout.CheckoutScreen
+import ir.truelearn.digikala.feature.checkout.ConfirmPurchaseScreen
 import ir.truelearn.digikala.feature.home.HomeScreen
 import ir.truelearn.digikala.feature.home.WebPageScreen
 import ir.truelearn.digikala.feature.product.*
@@ -60,7 +60,7 @@ fun SetupNavGraph(navController: NavHostController, purchaseViewModel: PurchaseV
             CheckoutScreen(navController = navController)
         }
 
-        composable(route = Screen.ConfirmPurchase.route + "/{orderId}/{orderPrice}?cart={cart}",
+        composable(route = Screen.ConfirmPurchase.route + "/{orderId}/{orderPrice}?cart={cart}&account={account}",
             arguments = listOf(
                 navArgument("orderId") {
                     type = NavType.StringType
@@ -68,6 +68,7 @@ fun SetupNavGraph(navController: NavHostController, purchaseViewModel: PurchaseV
                     nullable = true
                 },
                 navArgument("cart") { defaultValue = "" },
+                navArgument("account") { defaultValue = "" },
                 navArgument("orderPrice") {
                     type = NavType.StringType
                     defaultValue = " "
@@ -82,7 +83,8 @@ fun SetupNavGraph(navController: NavHostController, purchaseViewModel: PurchaseV
                         orderId = orderId,
                         orderPrice = orderPrice,
                         purchaseViewModel = purchaseViewModel,
-                        cartFingerprint = it.arguments?.getString("cart").orEmpty()
+                        cartFingerprint = it.arguments?.getString("cart").orEmpty(),
+                        expectedAccount = it.arguments?.getString("account").orEmpty()
                     )
                 }
             }

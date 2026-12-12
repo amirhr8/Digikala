@@ -21,12 +21,12 @@ import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import ir.truelearn.digikala.R
-import ir.truelearn.digikala.ui.screens.basket.IconWithBadge
+import ir.truelearn.digikala.feature.basket.IconWithBadge
 import ir.truelearn.digikala.ui.theme.bottomBar
 import ir.truelearn.digikala.ui.theme.selectedBottomBar
 import ir.truelearn.digikala.ui.theme.unSelectedBottomBar
 import ir.truelearn.digikala.util.Constants
-import ir.truelearn.digikala.viewmodel.BasketViewModel
+import ir.truelearn.digikala.feature.basket.BasketViewModel
 
 @Composable
 fun BottomNavigationBar(

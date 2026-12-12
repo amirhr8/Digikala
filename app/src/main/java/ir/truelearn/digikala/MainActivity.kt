@@ -32,7 +32,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
 import ir.truelearn.digikala.data.model.purchase.PaymentCallback
-import ir.truelearn.digikala.viewmodel.PurchaseViewModel
+import ir.truelearn.digikala.feature.checkout.PurchaseViewModel
 import ir.truelearn.digikala.navigation.BottomNavigationBar
 import ir.truelearn.digikala.navigation.SetupNavGraph
 import ir.truelearn.digikala.ui.components.ChangeStatusBarColor

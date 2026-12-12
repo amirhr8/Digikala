@@ -1,4 +1,4 @@
-package ir.truelearn.digikala.ui.screens.basket
+package ir.truelearn.digikala.feature.basket
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background

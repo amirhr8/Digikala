@@ -1,4 +1,4 @@
-package ir.truelearn.digikala.viewmodel
+package ir.truelearn.digikala.feature.basket
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
@@ -16,65 +16,41 @@ import ir.truelearn.digikala.data.remote.NetworkResult
 import ir.truelearn.digikala.repository.BasketRepository
 import ir.truelearn.digikala.repository.CategoryRepository
 import ir.truelearn.digikala.repository.HomeRepository
-import ir.truelearn.digikala.ui.screens.basket.BasketScreenState
+import ir.truelearn.digikala.feature.basket.BasketScreenState
 import ir.truelearn.digikala.util.Money
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 
+data class BasketSnapshot(val items: List<CartItem>, val totals: CartDetails?)
+
 @HiltViewModel
 class BasketViewModel @Inject constructor(private val repository: BasketRepository) : ViewModel() {
 
 
-    val suggestedList = MutableStateFlow<NetworkResult<List<StoreProduct>>>(NetworkResult.Loading())
-    val cartDetail = MutableStateFlow<CartDetails?>(null)
+    private val _suggested = MutableStateFlow<NetworkResult<List<StoreProduct>>>(NetworkResult.Loading())
+    val suggestedList = _suggested.asStateFlow()
+    private var suggestionsJob: Job? = null
 
+    val currentCart = repository.currentCartItems
+        .map { items -> BasketSnapshot(items, Money.cartDetails(items)) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    private val _currentCartItems: MutableStateFlow<BasketScreenState<List<CartItem>>> =
-        MutableStateFlow(BasketScreenState.Loading)
-    val currentCartItems: StateFlow<BasketScreenState<List<CartItem>>> = _currentCartItems
-
-    val ourCartItems: MutableStateFlow<List<CartItem>> =  MutableStateFlow(emptyList())
-
-    private val _nextCartItems: MutableStateFlow<BasketScreenState<List<CartItem>>> =
-        MutableStateFlow(BasketScreenState.Loading)
-    val nextCartItems: StateFlow<BasketScreenState<List<CartItem>>> = _nextCartItems
-
+    val nextCartItems = repository.nextCartItems
+        .map<List<CartItem>, BasketScreenState<List<CartItem>>> { BasketScreenState.Success(it) }
+        .catch { emit(BasketScreenState.Error(IllegalStateException("Basket unavailable"))) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), BasketScreenState.Loading)
 
     val currentCartItemsCount = repository.currentCartItemsCount
     val nextCartItemsCount = repository.nextCartItemsCount
 
-    init {
-        viewModelScope.launch(Dispatchers.IO) {
-            launch {
-                repository.currentCartItems.collectLatest { cartItems ->
-                    _currentCartItems.emit(BasketScreenState.Success(cartItems))
-                    ourCartItems.emit(cartItems)
-                }
-            }
-            launch {
-                repository.currentCartItems.collectLatest { cartItems ->
-                    cartDetail.value = Money.cartDetails(cartItems)
-
-                }
-            }
-            launch {
-                repository.nextCartItems.collectLatest { nextCartItems ->
-                    _nextCartItems.emit(BasketScreenState.Success(nextCartItems))
-                }
-            }
-        }
-    }
-
-
     fun getSuggestedItems() {
-        viewModelScope.launch {
-            suggestedList.emit(repository.getSuggestedItems())
-        }
+        if (suggestionsJob?.isActive == true || _suggested.value is NetworkResult.Success) return
+        suggestionsJob = viewModelScope.launch { _suggested.value = repository.getSuggestedItems() }
     }
-
 
     fun insertCartItem(item: CartItem) {
         viewModelScope.launch(Dispatchers.IO) {

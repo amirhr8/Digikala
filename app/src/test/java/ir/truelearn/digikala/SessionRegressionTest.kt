@@ -7,7 +7,7 @@ import ir.truelearn.digikala.data.datastore.DataStoreRepository
 import ir.truelearn.digikala.navigation.Screen
 import ir.truelearn.digikala.repository.ProfileRepository
 import ir.truelearn.digikala.feature.settings.logOut
-import ir.truelearn.digikala.viewmodel.BasketViewModel
+import ir.truelearn.digikala.feature.basket.BasketViewModel
 import ir.truelearn.digikala.feature.profile.ProfileViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi

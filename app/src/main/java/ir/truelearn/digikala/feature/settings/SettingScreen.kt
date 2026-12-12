@@ -60,7 +60,7 @@ import ir.truelearn.digikala.util.Constants.DIGI_PRIVACY
 import ir.truelearn.digikala.util.Constants.DIGI_SCORE
 import ir.truelearn.digikala.util.Constants.DIGI_TERMS
 import ir.truelearn.digikala.util.Constants.DIGI_TURLEARN
-import ir.truelearn.digikala.viewmodel.BasketViewModel
+import ir.truelearn.digikala.feature.basket.BasketViewModel
 import ir.truelearn.digikala.viewmodel.DataStoreViewModel
 import ir.truelearn.digikala.feature.profile.ProfileViewModel
 

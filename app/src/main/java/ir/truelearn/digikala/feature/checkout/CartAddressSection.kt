@@ -1,4 +1,4 @@
-package ir.truelearn.digikala.ui.screens.checkout
+package ir.truelearn.digikala.feature.checkout
 
 import ir.truelearn.digikala.core.session.LocalSession
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -41,57 +41,13 @@ import ir.truelearn.digikala.viewmodel.DataStoreViewModel
 @Composable
 fun CartAddressSection(
     navController: NavHostController,
-    viewModel: AddressViewModel = hiltViewModel(),
-    dataStore: DataStoreViewModel = hiltViewModel(),
-    onAddressReady: (List<UserAddress>) -> Unit
+    selected: UserAddress?,
+    selectedIndex: Int,
+    loading: Boolean,
 ) {
-
-    var addressIndex = 0
-    val token = LocalSession.current.token
-    addressIndex = LocalSession.current.addressIndex ?: 0
-
-
-
-    var addressList by remember {
-        mutableStateOf<List<UserAddress>>(emptyList())
-    }
-    var loading by remember {
-        mutableStateOf(false)
-    }
-
-
-    var address = stringResource(id = R.string.no_address)
-    var addressName = ""
-    var addressBtnText = stringResource(id = R.string.add_address)
-
-    LaunchedEffect(true ){
-        viewModel.getUserAddressList(token.orEmpty())
-    }
-
-
-
-    val addressListResult by viewModel.userAddressList.collectAsStateWithLifecycle()
-    when (addressListResult) {
-        is NetworkResult.Success -> {
-            addressList = addressListResult.data ?: emptyList()
-            if (addressList.isNotEmpty()) {
-                onAddressReady(addressList)
-                address = addressList[addressIndex].address
-                addressBtnText = stringResource(id = R.string.change_address)
-                addressName = addressList[addressIndex].name
-            }
-            loading = false
-        }
-        is NetworkResult.Error -> {
-            loading = false
-            Log.e("3636", "CartAddressSection error : ${addressListResult.message}")
-        }
-        is NetworkResult.Loading -> {
-            loading = true
-        }
-    }
-
-
+    val address = selected?.address ?: stringResource(R.string.no_address)
+    val addressName = selected?.name.orEmpty()
+    val addressBtnText = stringResource(if (selected == null) R.string.add_address else R.string.change_address)
     if (loading) {
         OurLoading(100.dp, true)
     } else {
@@ -158,7 +114,7 @@ fun CartAddressSection(
                 modifier = Modifier
                     .padding(horizontal = MaterialTheme.spacing.extraSmall)
                     .clickable {
-                        navController.navigate(Screen.ShowAddressScreen.withArgs(addressIndex))
+                        navController.navigate(Screen.ShowAddressScreen.withArgs(selectedIndex))
                     },
                 text = addressBtnText,
                 textAlign = TextAlign.End,

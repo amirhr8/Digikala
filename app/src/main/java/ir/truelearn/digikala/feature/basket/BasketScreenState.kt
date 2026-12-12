@@ -1,4 +1,4 @@
-package ir.truelearn.digikala.ui.screens.basket
+package ir.truelearn.digikala.feature.basket
 
 sealed class BasketScreenState<out T> {
     object Loading : BasketScreenState<Nothing>()

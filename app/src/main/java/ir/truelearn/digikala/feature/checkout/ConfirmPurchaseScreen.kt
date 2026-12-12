@@ -1,4 +1,4 @@
-package ir.truelearn.digikala.ui.screens.checkout
+package ir.truelearn.digikala.feature.checkout
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.content.ActivityNotFoundException
@@ -27,7 +27,7 @@ import ir.truelearn.digikala.ui.theme.roundedShape
 import ir.truelearn.digikala.ui.theme.spacing
 import ir.truelearn.digikala.util.Constants.ZARINPAL_PAYMENT_URL
 import ir.truelearn.digikala.util.DigitHelper
-import ir.truelearn.digikala.viewmodel.PurchaseViewModel
+import ir.truelearn.digikala.feature.checkout.PurchaseViewModel
 
 @Composable
 fun ConfirmPurchaseScreen(
@@ -36,6 +36,7 @@ fun ConfirmPurchaseScreen(
     orderPrice: String,
     purchaseViewModel: PurchaseViewModel,
     cartFingerprint: String,
+    expectedAccount: String,
 ) {
     val context = LocalContext.current
     val payment by purchaseViewModel.payment.collectAsStateWithLifecycle()
@@ -50,7 +51,7 @@ fun ConfirmPurchaseScreen(
     })
 
     LaunchedEffect(orderId, orderPrice) {
-        purchaseViewModel.startPurchase(orderId, orderPrice.toLongOrNull() ?: -1, cartFingerprint)
+        purchaseViewModel.startPurchase(orderId, orderPrice.toLongOrNull() ?: -1, cartFingerprint, expectedAccount)
     }
     LaunchedEffect(browserAuthority, orderId) {
         val authority = browserAuthority ?: return@LaunchedEffect

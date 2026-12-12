@@ -1,4 +1,4 @@
-package ir.truelearn.digikala.ui.screens.basket
+package ir.truelearn.digikala.feature.basket
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.util.Log
@@ -20,7 +20,7 @@ import ir.truelearn.digikala.feature.home.MostDiscountedCard
 import ir.truelearn.digikala.ui.theme.darkText
 import ir.truelearn.digikala.ui.theme.searchBarBg
 import ir.truelearn.digikala.ui.theme.spacing
-import ir.truelearn.digikala.viewmodel.BasketViewModel
+import ir.truelearn.digikala.feature.basket.BasketViewModel
 import ir.truelearn.digikala.R
 import ir.truelearn.digikala.data.model.basket.CartItem
 import ir.truelearn.digikala.data.model.basket.CartStatus

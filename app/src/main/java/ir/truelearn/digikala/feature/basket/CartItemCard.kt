@@ -1,4 +1,4 @@
-package ir.truelearn.digikala.ui.screens.basket
+package ir.truelearn.digikala.feature.basket
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
@@ -35,7 +35,7 @@ import ir.truelearn.digikala.navigation.Screen
 import ir.truelearn.digikala.ui.theme.*
 import ir.truelearn.digikala.util.DigitHelper.digitByLocateAndSeparator
 import ir.truelearn.digikala.util.DigitHelper.digitBySeparator
-import ir.truelearn.digikala.viewmodel.BasketViewModel
+import ir.truelearn.digikala.feature.basket.BasketViewModel
 
 @Composable
 fun CartItemCard(

@@ -31,7 +31,7 @@ import ir.truelearn.digikala.navigation.Screen
 import ir.truelearn.digikala.ui.theme.*
 import ir.truelearn.digikala.util.DigitHelper
 import ir.truelearn.digikala.util.DigitHelper.applyDiscount
-import ir.truelearn.digikala.viewmodel.BasketViewModel
+import ir.truelearn.digikala.feature.basket.BasketViewModel
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable

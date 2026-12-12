@@ -1,4 +1,4 @@
-package ir.truelearn.digikala.ui.screens.basket
+package ir.truelearn.digikala.feature.basket
 
 import ir.truelearn.digikala.core.session.LocalSession
 import androidx.compose.foundation.Image

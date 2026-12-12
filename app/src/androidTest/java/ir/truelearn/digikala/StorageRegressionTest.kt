@@ -28,7 +28,7 @@ import ir.truelearn.digikala.data.model.purchase.PendingPaymentStore
 import ir.truelearn.digikala.data.remote.BasketApiInterface
 import ir.truelearn.digikala.repository.BasketRepository
 import ir.truelearn.digikala.util.AES
-import ir.truelearn.digikala.viewmodel.BasketViewModel
+import ir.truelearn.digikala.feature.basket.BasketViewModel
 import java.util.UUID
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.runBlocking
@@ -72,17 +72,17 @@ class StorageRegressionTest {
                 assertEquals(listOf(item), repository.currentCartItems.first())
                 assertEquals(2, repository.getItemsCountInBasket("p1").first())
                 withTimeout(5_000) {
-                    viewModel.cartDetail.first { it == CartDetails(2, 202, 20, 182) }
+                    viewModel.currentCart.first { it?.totals == CartDetails(2, 202, 20, 182) }
                 }
 
                 repository.changeCartItemCount("p1", 3)
                 withTimeout(5_000) {
-                    viewModel.cartDetail.first { it == CartDetails(3, 303, 30, 273) }
+                    viewModel.currentCart.first { it?.totals == CartDetails(3, 303, 30, 273) }
                 }
                 repository.changeCartItemStatus("p1", CartStatus.NEXT_CART)
                 assertEquals(0, repository.currentCartItemsCount.first())
                 assertEquals(3, repository.nextCartItemsCount.first())
-                withTimeout(5_000) { viewModel.cartDetail.first { it == CartDetails(0, 0, 0, 0) } }
+                withTimeout(5_000) { viewModel.currentCart.first { it?.totals == CartDetails(0, 0, 0, 0) } }
 
                 val nextItem = repository.nextCartItems.first().single()
                 assertEquals(item.copy(count = 3, cartStatus = CartStatus.NEXT_CART), nextItem)

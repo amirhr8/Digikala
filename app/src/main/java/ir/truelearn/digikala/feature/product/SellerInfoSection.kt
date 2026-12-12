@@ -20,7 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import ir.truelearn.digikala.R
 import androidx.compose.ui.unit.dp
-import ir.truelearn.digikala.ui.screens.basket.DetailRow
+import ir.truelearn.digikala.feature.basket.DetailRow
 import ir.truelearn.digikala.ui.theme.*
 import ir.truelearn.digikala.util.DigitHelper
 

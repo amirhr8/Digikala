@@ -1,4 +1,4 @@
-package ir.truelearn.digikala.ui.screens.checkout
+package ir.truelearn.digikala.feature.checkout
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable

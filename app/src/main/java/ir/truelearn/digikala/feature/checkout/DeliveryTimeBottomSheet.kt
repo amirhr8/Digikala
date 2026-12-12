@@ -1,4 +1,4 @@
-package ir.truelearn.digikala.ui.screens.checkout
+package ir.truelearn.digikala.feature.checkout
 
 import android.widget.RadioButton
 import androidx.compose.foundation.Image

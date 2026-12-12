@@ -48,7 +48,7 @@ import ir.truelearn.digikala.data.model.address.UserAddress
 import ir.truelearn.digikala.data.remote.NetworkResult
 import ir.truelearn.digikala.navigation.Screen
 import ir.truelearn.digikala.ui.components.OurLoading
-import ir.truelearn.digikala.ui.screens.basket.DetailRow
+import ir.truelearn.digikala.feature.basket.DetailRow
 import ir.truelearn.digikala.ui.theme.darkText
 import ir.truelearn.digikala.ui.theme.digikalaRed
 import ir.truelearn.digikala.ui.theme.grayAlpha
