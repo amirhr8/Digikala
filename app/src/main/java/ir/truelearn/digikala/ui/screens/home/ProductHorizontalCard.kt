@@ -11,7 +11,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil.compose.rememberAsyncImagePainter
+import ir.truelearn.digikala.ui.components.productImagePainter
 import ir.truelearn.digikala.ui.theme.DarkCyan
 import ir.truelearn.digikala.ui.theme.darkText
 import ir.truelearn.digikala.ui.theme.extraBoldNumber
@@ -32,7 +32,7 @@ fun ProductHorizontalCard(
     ) {
 
         Image(
-            painter = rememberAsyncImagePainter(imageUrl),
+            painter = productImagePainter(imageUrl),
             contentDescription = "",
             modifier = Modifier
                 .weight(.3f)

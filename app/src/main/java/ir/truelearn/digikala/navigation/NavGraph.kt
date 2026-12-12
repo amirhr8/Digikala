@@ -87,7 +87,7 @@ fun SetupNavGraph(navController: NavHostController) {
 
 
 
-        composable(route = Screen.NewComment.route + "?productId={productId}?productName={productName}?imageUrl={imageUrl}",
+        composable(route = Screen.NewComment.route + "?productId={productId}&productName={productName}&imageUrl={imageUrl}",
             arguments = listOf(
                 navArgument("productId") {
                     type = NavType.StringType

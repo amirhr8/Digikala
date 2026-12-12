@@ -1,6 +1,8 @@
 package ir.truelearn.digikala.data.model.product_detail
 
 import com.google.gson.JsonObject
+import ir.truelearn.digikala.data.model.basket.CartItem
+import ir.truelearn.digikala.data.model.basket.CartStatus
 
 data class ProductDetail(
     val _id: String? = null,
@@ -23,6 +25,20 @@ data class ProductDetail(
     val comments: List<Comment>? = null,
     val priceList: List<Price>? = null,
     val technicalFeatures: JsonObject? = null
+)
+
+internal fun ProductDetail.primaryImage(): String =
+    imageSlider.orEmpty().firstNotNullOfOrNull { it?.image?.takeIf(String::isNotBlank) }.orEmpty()
+
+internal fun ProductDetail.toBasketItem() = CartItem(
+    itemId = _id.orEmpty(),
+    name = name.orEmpty(),
+    seller = seller.orEmpty(),
+    price = price ?: 0,
+    discountPercent = discountPercent ?: 0,
+    image = primaryImage(),
+    count = 1,
+    cartStatus = CartStatus.CURRENT_CART,
 )
 
 data class SliderImage(

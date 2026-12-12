@@ -9,16 +9,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import coil.compose.rememberAsyncImagePainter
-import coil.request.ImageRequest
-import coil.size.Scale
 import com.google.accompanist.pager.ExperimentalPagerApi
 import com.google.accompanist.pager.HorizontalPager
 import com.google.accompanist.pager.HorizontalPagerIndicator
 import com.google.accompanist.pager.rememberPagerState
 import ir.truelearn.digikala.data.model.product_detail.SliderImage
+import ir.truelearn.digikala.ui.components.productImagePainter
 import ir.truelearn.digikala.ui.theme.LocalShape
 import ir.truelearn.digikala.ui.theme.LocalSpacing
 import kotlinx.coroutines.delay
@@ -40,36 +37,30 @@ fun ProductTopSliderSection(
                 .fillMaxWidth()
                 .fillMaxHeight()
         ) {
-            val pagerState = rememberPagerState()
-            var imageUrl by remember {
-                mutableStateOf("")
+            val images = sliderList.mapNotNull { it?.image?.takeIf(String::isNotBlank) }
+            if (images.isEmpty()) {
+                Image(
+                    painter = productImagePainter(null),
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize(),
+                )
+                return@Column
             }
-
+            val pagerState = rememberPagerState()
             Box() {
 
                 HorizontalPager(
-                    count = sliderList.size,
+                    count = images.size,
                     state = pagerState,
                     modifier = Modifier
                         .fillMaxWidth()
                 ) { index ->
-                    imageUrl = sliderList[index].image
                     Box(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.BottomCenter
                     ) {
-                        val painter = rememberAsyncImagePainter(
-                            ImageRequest.Builder(LocalContext.current)
-                                .data(data = imageUrl)
-                                .apply(
-                                    block = fun ImageRequest.Builder.() {
-                                        scale(Scale.FILL)
-                                    }
-                                )
-                                .build()
-                        )
                         Image(
-                            painter = painter, contentDescription = "", modifier = Modifier
+                            painter = productImagePainter(images.getOrNull(index)), contentDescription = "", modifier = Modifier
                                 .padding(LocalSpacing.current.small)
                                 .clip(LocalShape.current.medium)
                                 .fillMaxSize(),
@@ -93,10 +84,10 @@ fun ProductTopSliderSection(
             }
 
 
-            LaunchedEffect(key1 = pagerState.currentPage) {
+            LaunchedEffect(pagerState.currentPage, images.size) {
                 delay(6000)
                 var newPosition = pagerState.currentPage + 1
-                if (newPosition > sliderList.size - 1) newPosition = 0
+                if (newPosition >= images.size) newPosition = 0
                 pagerState.scrollToPage(newPosition)
             }
 

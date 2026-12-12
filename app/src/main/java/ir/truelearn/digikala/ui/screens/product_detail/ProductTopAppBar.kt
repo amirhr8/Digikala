@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.google.gson.Gson
 import ir.truelearn.digikala.R
+import ir.truelearn.digikala.data.model.product_detail.primaryImage
 import ir.truelearn.digikala.data.model.prfile.FavItem
 import ir.truelearn.digikala.data.model.product_detail.Price
 import ir.truelearn.digikala.data.model.product_detail.ProductDetail
@@ -77,7 +78,7 @@ fun ProductTopAppBar(navController: NavHostController, product: ProductDetail) {
                 FavItem(
                     product._id ?: "",
                     product.discountPercent ?: 0,
-                    product.imageSlider?.get(0)?.image ?: "",
+                    product.primaryImage(),
                     product.name ?: "",
                     product.price ?: 0,
                     product.seller ?: "",

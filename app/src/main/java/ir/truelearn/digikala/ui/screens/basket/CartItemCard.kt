@@ -27,7 +27,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import coil.compose.rememberAsyncImagePainter
+import ir.truelearn.digikala.ui.components.productImagePainter
 import ir.truelearn.digikala.data.model.basket.CartItem
 import ir.truelearn.digikala.data.model.basket.CartStatus
 import ir.truelearn.digikala.navigation.Screen
@@ -104,7 +104,7 @@ fun CartItemCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Image(
-                    painter = rememberAsyncImagePainter(item.image),
+                    painter = productImagePainter(item.image),
                     contentDescription = "cart item Photo",
                     modifier = Modifier
                         .width(130.dp)

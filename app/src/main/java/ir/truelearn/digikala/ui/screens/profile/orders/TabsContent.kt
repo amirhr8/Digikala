@@ -24,7 +24,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import coil.compose.rememberAsyncImagePainter
+import ir.truelearn.digikala.ui.components.productImagePainter
 import com.google.accompanist.pager.ExperimentalPagerApi
 import com.google.accompanist.pager.HorizontalPager
 import com.google.accompanist.pager.PagerState
@@ -144,7 +144,7 @@ fun TabContentScreen(orders: List<OrderFullDetail>) {
                                 ){
                                     for (product in item.orderProducts.takeLast(4)){
                                         Image(
-                                            painter = rememberAsyncImagePainter(product.image),
+                                            painter = productImagePainter(product.image),
                                             contentDescription = "",
                                             modifier = Modifier
                                                 .size(50.dp)

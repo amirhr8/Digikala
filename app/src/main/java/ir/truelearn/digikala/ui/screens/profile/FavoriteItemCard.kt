@@ -37,7 +37,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
-import coil.compose.rememberAsyncImagePainter
+import ir.truelearn.digikala.ui.components.productImagePainter
 import ir.truelearn.digikala.R
 import ir.truelearn.digikala.data.model.prfile.FavItem
 import ir.truelearn.digikala.navigation.Screen
@@ -74,7 +74,7 @@ fun FavoriteItemCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Image(
-                painter = rememberAsyncImagePainter(favItem.image),
+                painter = productImagePainter(favItem.image),
                 contentDescription = "",
                 modifier = Modifier
                     .width(120.dp)

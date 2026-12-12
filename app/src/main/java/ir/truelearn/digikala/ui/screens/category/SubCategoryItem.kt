@@ -17,7 +17,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
-import coil.compose.rememberAsyncImagePainter
+import ir.truelearn.digikala.ui.components.productImagePainter
 import ir.truelearn.digikala.data.model.category.Sub
 import ir.truelearn.digikala.ui.theme.darkText
 import ir.truelearn.digikala.ui.theme.grayCategory
@@ -54,7 +54,7 @@ fun SubCategoryItem(
         ) {
 
             Image(
-                painter = rememberAsyncImagePainter(item.image),
+                painter = productImagePainter(item.image),
                 contentDescription = "product image",
                 modifier = Modifier
                     .fillMaxWidth()

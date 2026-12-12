@@ -14,7 +14,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
-import coil.compose.rememberAsyncImagePainter
+import ir.truelearn.digikala.ui.components.productImagePainter
 import ir.truelearn.digikala.data.model.basket.CartItem
 import ir.truelearn.digikala.ui.theme.extraSmall
 import ir.truelearn.digikala.ui.theme.roundedShape
@@ -35,7 +35,7 @@ fun CheckoutProductCard(
                 .size(75.dp)
         ) {
             Image(
-                painter = rememberAsyncImagePainter(item.image),
+                painter = productImagePainter(item.image),
                 contentDescription = "",
                 contentScale = ContentScale.FillBounds
             )

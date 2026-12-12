@@ -18,6 +18,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import android.net.Uri
+import ir.truelearn.digikala.data.model.product_detail.primaryImage
 import ir.truelearn.digikala.R
 import ir.truelearn.digikala.data.model.product_detail.ProductDetail
 import ir.truelearn.digikala.navigation.Screen
@@ -40,7 +42,7 @@ fun ProductSetCommentsSection(
                 if (Constants.USER_TOKEN == "null") {
                     navController.navigate(Screen.Profile.route)
                 }else{
-                    navController.navigate(Screen.NewComment.route + "?productId=${item._id}?productName=${item.name}?imageUrl=${item.imageSlider!![0].image}")
+                    navController.navigate(Screen.NewComment.route + "?productId=${Uri.encode(item._id.orEmpty())}&productName=${Uri.encode(item.name.orEmpty())}&imageUrl=${Uri.encode(item.primaryImage())}")
                 }
 
             }

@@ -22,7 +22,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import coil.compose.rememberAsyncImagePainter
+import ir.truelearn.digikala.ui.components.productImagePainter
 import ir.truelearn.digikala.R
 import ir.truelearn.digikala.data.model.home.AmazingItem
 import ir.truelearn.digikala.navigation.Screen
@@ -77,7 +77,7 @@ fun AmazingItem(
                 Spacer(modifier = Modifier.height(10.dp))
 
                 Image(
-                    painter = rememberAsyncImagePainter(item.image),
+                    painter = productImagePainter(item.image),
                     contentDescription = "",
                     modifier = Modifier
                         .fillMaxWidth()

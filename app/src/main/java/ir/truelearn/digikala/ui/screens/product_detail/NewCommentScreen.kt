@@ -23,7 +23,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import coil.compose.rememberAsyncImagePainter
+import ir.truelearn.digikala.ui.components.productImagePainter
 import ir.truelearn.digikala.R
 import ir.truelearn.digikala.data.model.product_detail.NewComment
 import ir.truelearn.digikala.data.remote.NetworkResult
@@ -81,7 +81,7 @@ private fun Header(
         }
 
         Image(
-            painter = rememberAsyncImagePainter(imageUrl),
+            painter = productImagePainter(imageUrl),
             contentDescription = "",
             modifier = Modifier
                 .padding(horizontal = MaterialTheme.spacing.small)

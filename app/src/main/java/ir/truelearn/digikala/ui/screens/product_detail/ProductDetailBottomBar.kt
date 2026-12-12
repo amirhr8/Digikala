@@ -24,8 +24,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import ir.truelearn.digikala.R
+import ir.truelearn.digikala.data.model.product_detail.toBasketItem
 import ir.truelearn.digikala.data.model.basket.CartItem
-import ir.truelearn.digikala.data.model.basket.CartStatus
 import ir.truelearn.digikala.data.model.product_detail.ProductDetail
 import ir.truelearn.digikala.navigation.Screen
 import ir.truelearn.digikala.ui.theme.*
@@ -99,16 +99,7 @@ fun ProductDetailBottomBar(
                         onClick = {
                             isShowAddToBasket = false
                             viewModel.insertCartItem(
-                                CartItem(
-                                    item._id ?: "",
-                                    item.name ?: "",
-                                    item.seller ?: "",
-                                    item.price ?: 0,
-                                    item.discountPercent ?: 0,
-                                    item.imageSlider?.get(0)?.image ?: "",
-                                    1,
-                                    CartStatus.CURRENT_CART
-                                )
+                                item.toBasketItem()
                             )
                         },
                         colors = ButtonDefaults.buttonColors(backgroundColor = MaterialTheme.colors.digikalaRed),
