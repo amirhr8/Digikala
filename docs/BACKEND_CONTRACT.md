@@ -82,10 +82,10 @@ Fields below are strings unless a type or nullability is specified. Long and int
 ## Checkout and payment
 
 1. Checkout loads the selected shipping address and requests shipping cost. `setNewOrder` posts the address, user information, total discount, payable price plus shipping and active cart snapshot.
-2. Payment starts with `POST request.json`. Its body has `merchant_id`, `amount`, `callback_url` and `description`, all strings. The client appends `"0"` to the order-price string for the gateway amount and sends `truelearn://digikala` as the callback URL. The response has `data` with `authority`, `fee:Int`, `fee_type`, `code:Int`, `message` and a top-level `errors:List<Any>`.
-3. The app opens `https://www.zarinpal.com/pg/StartPay/` followed by the returned authority in the browser. The exported Android activity accepts the callback scheme and host, and the app reads the case-sensitive `Authority` query field on return.
+2. Payment starts with `POST request.json`. Its body has `merchant_id`, `amount`, `callback_url` and `description`, all strings. The client converts the order amount from Toman to Rial with checked multiplication by 10 and sends `truelearn://digikala` as the callback URL. The response has `data` with `authority`, `fee:Int`, `fee_type`, `code:Int`, `message` and a top-level `errors:List<Any>`.
+3. The app opens `https://www.zarinpal.com/pg/StartPay/` followed by the returned authority in the browser. The exported Android activity validates the callback URI and case-sensitive `Authority` and `Status` fields. Verification requires a match to the pending order, account, merchant and Authority.
 4. `POST verify.json` sends `merchant_id`, `authority` and the same converted `amount`, all strings. The response contains `errors:List<Any>` and `data` with `wages:List<Any>, code:Int, message, card_hash, card_pan, ref_id:Long, fee_type, fee:Int, shaparak_fee, order_id`.
-5. On gateway message `Paid`, the client clears the active cart and sends `v1/confirmPurchase` with the order ID, current token and the gateway `ref_id` converted to string. The audit covers the ordering and lifecycle risks separately.
+5. On accepted verification code and positive gateway reference, the client sends `v1/confirmPurchase` with the order ID, current token and the gateway `ref_id` converted to string. It clears the matching cart only after the storefront reports success. Server-side ownership, reconciliation and idempotency remain unverified. See [security remediation](SECURITY_REMEDIATION.md).
 
 ## Postman comparison
 

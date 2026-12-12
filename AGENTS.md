@@ -29,3 +29,5 @@
 - Use the Gradle wrapper. Run `./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug` (Windows `gradlew.bat`) and report any blockers. Run `:app:connectedDebugAndroidTest` on an authorized emulator or device when changing UI, migration or callback behavior.
 - Run regression tests with blank client configuration. Keep wire fixtures in-process and synthetic. Review [the testing strategy](docs/TESTING_STRATEGY.md) and [coverage matrix](docs/REGRESSION_TEST_MATRIX.md) before updating the Retrofit snapshot or persistence fixtures.
 - Keep changes local unless the owner explicitly approves pushing. Coordinate any credential rotation, signing-key action or history rewrite with the owner.
+
+- Keep payment callback handling bound to a persisted pending transaction and authoritative provider and storefront responses. Review [security remediation](docs/SECURITY_REMEDIATION.md) before changing checkout or session persistence.

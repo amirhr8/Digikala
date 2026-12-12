@@ -63,3 +63,5 @@ This project is inspired by [Digikala](https://www.digikala.com/). It is an inde
 
 
 *Built with Kotlin and Jetpack Compose.*
+
+See the [Phase 2D security remediation](docs/SECURITY_REMEDIATION.md) for the verified constraints on payment, session storage and WebView navigation.

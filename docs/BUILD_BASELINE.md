@@ -105,3 +105,20 @@ Phase 2A is checkpointed locally as `b077124`. Phase 2B verified debug assembly,
 ## Phase 2C verification
 
 The final Windows run passed `help`, debug assembly and strict debug lint on Gradle 8.9 and JDK 17.0.14. All 17 JVM tests and six instrumentation tests on Pixel 6a Android 13 passed with zero failures, errors or skips. Debug lint reported zero errors, 140 warnings and six informational findings. The 29-route Retrofit snapshot, AES vector and Room version 2 identity matched Phase 2B, and the Room 1→2 migration test passed. See the [dependency matrix](DEPENDENCY_COMPATIBILITY_MATRIX.md#verification-by-stage) for the stage checkpoints, warning deltas and integration verification limits.
+
+## Phase 2D verification
+
+The Windows checkout began with about 7.9 GiB free on C: and 25.5 GiB on D:. After verification C: had about 9.5 GiB free and D: still had 25.5 GiB. Gradle used the existing per-user cache and the normal C: project outputs. The D: scratch cache and output configuration were unused. KSP sources and generated output remained on the same drive. JDK 17.0.14, SDK Platform 35, Build Tools 34.0.0, Gradle 8.9 and AGP 8.7.2 match Phase 2C.
+
+The final run used the existing opt-in Google CDN flag with `--offline --no-daemon --console=plain --max-workers=4 --continue`, and the previously prepared temporary init script for the verified `androidx.graphics:graphics-path:1.0.1` artifact. The standard online commands remain in [Google Maven recovery](#google-maven-recovery). Offline mode requires a populated cache. No repository configuration changed.
+
+| Check | Result |
+|---|---|
+| Wrapper version, `help`, `:app:assembleDebug` | All passed. |
+| `:app:testDebugUnitTest --rerun` | 28 passed, including the 17 Phase 2B JVM tests. Zero failures, errors or skips. |
+| `:app:connectedDebugAndroidTest` | Nine passed on the Pixel 6a Android 13 AVD, including the six previous device tests. Zero failures, errors or skips. |
+| `:app:lintDebug` | Zero errors, 139 warnings and six informational findings. The implicit product-rating locale warning was removed. |
+| Backend and persistence | The Retrofit snapshot, interfaces and AES source compare byte-for-byte against Phase 2C. Isolated wire serialization, AES vectors and Room migration 1→2 passed. Room version 2 retained identity `32b8ebf70965e6a728c82d488805a965`. |
+| Logcat | A bounded sample after the final run returned zero matches for the tested synthetic credential or crash markers. The application displayed its missing-configuration startup screen. |
+
+The initial device test launch/cleanup failed because ActivityScenario used the mutated callback Intent as a lifecycle identity filter. The final fixture launches the plain activity, dispatches the new Intent explicitly and restores the harness launch Intent. The final verification exercised the fixed fixture. Live storefront and gateway transactions remain outside this run.

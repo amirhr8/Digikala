@@ -13,3 +13,13 @@
 | Important | Empty and failed responses | JVM tests check empty order history, HTTP rejection, malformed JSON and network exception mapping. | Endpoint-specific empty/error states, paging and retry UI need follow-up. |
 | Important | Sensitive logging | Wire requests are isolated and startup logging is sampled separately. | Configured authentication and gateway log paths need a redaction review and isolated fixtures. |
 | Optional | Visual regressions | Legacy startup uses a semantic assertion. | Defer screenshot baselines until the redesigned UI stabilizes. |
+
+## Phase 2D
+
+| Area | Automated coverage | Remaining manual coverage |
+|---|---|---|
+| Payment | Callback parser, pending/claimed state, authoritative gateway codes and reference, unsuccessful storefront response, network error, reopening a local verification claim, and retaining a changed cart. | Provider and storefront behavior in an authorized integration environment, process death with a real browser handoff and server replay prevention. |
+| Images | Product-to-cart mapping with absent, empty and blank media and first usable image selection. | Configured storefront screen semantics and gallery gestures. |
+| Money | Large Long formatting, checked aggregation, invalid amounts, discount truncation and Toman-to-Rial conversion. | Configured backend totals and shipment pricing. |
+| Session | Atomic removal in app code, logout test, isolated encrypted file reopen, wrong-key failure and blank startup. | Configured login and refresh, forced process restart and backup/device transfer. |
+| WebView | HTTPS host, port and user-info validation. | Live redirects and rendering for the explicitly supported services. |

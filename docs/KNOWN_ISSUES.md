@@ -1,9 +1,13 @@
-# Known issues before checkout and UI work
+# Known issues and Phase 2D status
 
-| Severity | Issue and evidence | Potential impact | Recommended remediation |
-|---|---|---|---|
-| High | Payment status and authority binding. [MainActivity](../app/src/main/java/ir/truelearn/digikala/MainActivity.kt) accepts the callback scheme and host. [ConfirmPurchaseScreen](../app/src/main/java/ir/truelearn/digikala/ui/screens/checkout/ConfirmPurchaseScreen.kt) reads the authority from the callback, ignores the payment status and converts an absent authority to a string. The screen does not bind it to a pending payment record. | Stale, malformed or unrelated callbacks may trigger verification. The current client routing test covers URI delivery, while reconciliation behavior is unverified. | Persist a pending record, validate and bind callback fields, and make verified completion idempotent. Verify with isolated approval, decline and replay fixtures before any production payment use. |
-| Medium | Empty image list. [ProductDetailBottomBar](../app/src/main/java/ir/truelearn/digikala/ui/screens/product_detail/ProductDetailBottomBar.kt) calls `imageSlider?.get(0)`. The safe call covers null and an empty non-null list still throws. | Add-to-basket can crash for products with no images. | Use safe first-element access with the existing fallback and exercise both empty and null responses. |
-| Medium | Price display range. [DigitHelper](../app/src/main/java/ir/truelearn/digikala/util/DigitHelper.kt) formats a displayed string after parsing it with `Integer.valueOf`, although [CartDetails](../app/src/main/java/ir/truelearn/digikala/data/model/basket/CartDetails.kt) represents totals as `Long`. | A total such as 3,000,000,000 can fail while formatting, even though the wire and cart representations can hold it. | Format directly from the existing numeric representation and verify both locales with large totals and the existing currency units. |
+| Severity | Status | Issue and remaining work |
+|---|---|---|
+| High | Partially mitigated | Payment status, Authority binding and duplicate callback handling are enforced by Android. Verify backend order ownership, amount binding, idempotency and reconciliation before production use. |
+| High | Blocked | Historical credential and signing exposure requires owner coordination with the issuers and distribution service. |
+| Medium | Resolved | Empty product image lists no longer prevent basket insertion, favorite selection, gallery display or comment navigation. |
+| Medium | Resolved | Prices above the 32-bit range format and total with checked Long arithmetic. Values outside the supported range are rejected without narrowing. |
+| Medium | Partially mitigated | Session data is excluded from backup and removed on logout. The existing startup refresh still requires reversibly encrypted credentials pending an approved auth migration. |
+| Medium | Partially mitigated | WebView validates main-frame destinations and restricts local access. Verify configured storefront redirects in an authorized environment. |
+| Low | Deferred | Remaining visual lint warnings and related layout debt are tracked in the roadmap. |
 
-These items belong to a separate corrective phase. See the [regression matrix](REGRESSION_TEST_MATRIX.md) for the automated coverage and open integration checks.
+See the [security remediation report](SECURITY_REMEDIATION.md) for root causes, implementation and manual checks.

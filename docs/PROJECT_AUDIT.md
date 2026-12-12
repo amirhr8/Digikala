@@ -78,3 +78,7 @@ The [testing strategy](TESTING_STRATEGY.md) records independent evidence for the
 ## Phase 2C follow-up
 
 See the [dependency compatibility matrix](DEPENDENCY_COMPATIBILITY_MATRIX.md) for updated versions, stage results and tool compatibility. The [known issues](KNOWN_ISSUES.md) capture the payment, basket and price defects with source references and proposed remediation.
+
+## Phase 2D follow-up
+
+See [security remediation](SECURITY_REMEDIATION.md) for the current Android controls and owner-dependent work. Earlier phase findings describe the historical source.

@@ -25,3 +25,7 @@ Keep the existing single app module, backend and payment integration. Land chang
 - Include Persian and English screenshots or emulator evidence for visual changes. Exercise restart, rotation and the back stack for new navigation or payment state.
 - Track maintainability and performance with evidence from tests and traces. Keep the module count and dependencies justified by the feature work.
 - Record changed behavior, verification and remaining gaps in each review. Keep credentials, payment references and personal data out of screenshots, logs and fixtures.
+
+## Phase 2D checkpoint
+
+The [security remediation report](SECURITY_REMEDIATION.md) records the focused payment, image, amount, session and Android hardening. Phase 3 may proceed incrementally with the regression suite. Production payment readiness requires the server-side verification listed in the report.
