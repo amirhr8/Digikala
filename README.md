@@ -20,7 +20,7 @@ The goal of this project is to explore the development of a modern Android shopp
 ### Prerequisites
 
 - Android Studio
-- Android SDK Platform 34 and Build Tools 34.0.0
+- Android SDK Platform 35 and Build Tools 34.0.0
 - JDK 17 for the Gradle wrapper
 
 ### Installation
@@ -40,6 +40,8 @@ The goal of this project is to explore the development of a modern Android shopp
 See the [build baseline](docs/BUILD_BASELINE.md) for Windows commands, Google Maven recovery and verification results. The [project audit](docs/PROJECT_AUDIT.md), [backend contract](docs/BACKEND_CONTRACT.md) and [refactoring roadmap](docs/REFACTORING_ROADMAP.md) document modernization scope.
 
 The [testing strategy](docs/TESTING_STRATEGY.md) explains how to run the credential-free JVM and Android regression suites. See the [test matrix](docs/REGRESSION_TEST_MATRIX.md) for protected behavior and open coverage.
+
+The [dependency compatibility matrix](docs/DEPENDENCY_COMPATIBILITY_MATRIX.md) tracks the toolchain decisions. The [known issues](docs/KNOWN_ISSUES.md) record the checkout, basket and pricing defects for separate remediation.
 
 ## Project Goals
 

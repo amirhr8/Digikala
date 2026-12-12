@@ -22,7 +22,7 @@
 
 ## Local setup and verification
 
-- Use JDK 17 for Gradle 8.0 and AGP 8.1.4. Install Android SDK Platform 34 and Build Tools 34.0.0. Let Android Studio generate ignored `local.properties`, or set `ANDROID_HOME` locally. See [the build baseline](docs/BUILD_BASELINE.md) for Windows setup and the optional Google Maven CDN property.
+- Use JDK 17 for Gradle 8.9 and AGP 8.7.2. Install Android SDK Platform 35 and Build Tools 34.0.0. Let Android Studio generate ignored `local.properties`, or set `ANDROID_HOME` locally. See [the build baseline](docs/BUILD_BASELINE.md) for Windows setup, the optional Google Maven CDN property and the [dependency matrix](docs/DEPENDENCY_COMPATIBILITY_MATRIX.md) before upgrading versions.
 - Copy `key.properties.example` to ignored root `key.properties`. Obtain authorized client values privately. Local properties accept unquoted values and retain support for the original quoted client values. Environment variables take precedence, using the same names prefixed with `DIGIKALA_`.
 - Static compilation and the missing-configuration startup check can use blank client values. Storefront initialization requires the authorized `X_API_KEY`, `KEY` and `IV`, including for compatibility with existing local data. Payment also requires the existing `ZARINPAL_MERCHANT_ID`. Release signing is optional for local builds. Supply all four `RELEASE_*` entries for signed releases. Relative keystore paths resolve from the project root.
 - Keep credentials, keys, personal data and build products out of commits, test fixtures, output and logs. Values embedded in `BuildConfig` are accessible to APK holders. Keep signing and server-only secrets outside the app. Use a developer-managed keystore or CI secret storage for release signing.

@@ -74,3 +74,7 @@ Build recovery is verified on JDK 17 with the original wrapper, AGP and producti
 ## Phase 2B follow-up
 
 The [testing strategy](TESTING_STRATEGY.md) records independent evidence for the Retrofit contracts, basket persistence and pricing, AES compatibility and startup. Source review also identified an unchecked first-image access in product-to-basket mapping, a 32-bit display conversion for long totals, and callback handling that can proceed without validating payment status or a pending authority. These behaviors are documented for follow-up and are excluded from required regression expectations.
+
+## Phase 2C follow-up
+
+See the [dependency compatibility matrix](DEPENDENCY_COMPATIBILITY_MATRIX.md) for updated versions, stage results and tool compatibility. The [known issues](KNOWN_ISSUES.md) capture the payment, basket and price defects with source references and proposed remediation.

@@ -1,18 +1,19 @@
 # Android build baseline
 
-Phase 2A uses branch `refactor/modernization` and Phase 1 checkpoint `40dcff9`, based on upstream `f2bf493`.
+This guide covers the current checkout on `refactor/modernization`. Phase 2A historical evidence starts from Phase 1 checkpoint `40dcff9`, based on upstream `f2bf493`.
 
 ## Local requirements
 
 | Component | Baseline |
 |---|---|
 | Gradle JVM | JDK 17. Verified on Windows with JetBrains Runtime 17.0.14. |
-| Wrapper and Android plugin | Gradle 8.0 and Android Gradle Plugin 8.1.4. Use the checked-in wrapper. |
-| Android SDK | Platform 34 and Build Tools 34.0.0. Install Platform Tools for `adb` and an Android 21 or newer emulator image for device checks. |
-| Compiler | Kotlin 1.9.20, KSP 1.9.20-1.0.14 and Compose compiler 1.5.4. The app produces JVM 1.8 bytecode. |
+| Wrapper and Android plugin | Gradle 8.9 and Android Gradle Plugin 8.7.2. The checked-in wrapper pins the official binary checksum. |
+| Android Lint | 8.8.2 through the project property. This aligns the lint frontend with Lifecycle 2.9 checks. |
+| Android SDK | Platform 35 and Build Tools 34.0.0. The app targets API 34 and supports API 21 and above. Install Platform Tools for `adb` and an Android 21 or newer emulator image for device checks. |
+| Compiler | Kotlin and Compose compiler plugin 2.1.21, with KSP2 2.1.21-2.0.1. The app produces JVM 1.8 bytecode. |
 | Repositories | Google Maven, Gradle Plugin Portal and Maven Central. Use the Google download CDN option below if direct Google Maven access fails. |
 
-AGP 8.1 requires JDK 17 and Gradle 8.0 or later. Select JDK 17 as the Gradle JDK in Android Studio even when the IDE itself runs on a newer Java version. [AGP 8.1 compatibility](https://developer.android.com/build/releases/agp-8-1-0-release-notes) · [Gradle Java compatibility](https://docs.gradle.org/current/userguide/compatibility.html)
+AGP 8.7 requires JDK 17 and Gradle 8.9 or later. Select JDK 17 as the Gradle JDK in Android Studio even when the IDE itself runs on a newer Java version. [AGP 8.7 compatibility](https://developer.android.com/build/releases/agp-8-7-0-release-notes) · [Gradle Java compatibility](https://docs.gradle.org/current/userguide/compatibility.html)
 
 Set `JAVA_HOME` and `ANDROID_HOME` in the PowerShell session that runs the wrapper. Android Studio can also create the ignored `local.properties` with `sdk.dir`. `GRADLE_USER_HOME` is optional and should be a writable per-user or per-build directory. Avoid placing these paths into committed Gradle properties.
 
@@ -26,7 +27,7 @@ $env:ANDROID_HOME = Join-Path $env:LOCALAPPDATA 'Android/Sdk'
 .\gradlew.bat --console=plain :app:lintDebug
 ```
 
-The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Unit-test XML and HTML reports are under `app/build/test-results/testDebugUnitTest/` and `app/build/reports/tests/testDebugUnitTest/`. Android lint reports are under `app/build/reports/`. The existing lint policy allows the task to finish with findings, so inspect its report.
+The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Unit-test XML and HTML reports are under `app/build/test-results/testDebugUnitTest/` and `app/build/reports/tests/testDebugUnitTest/`. Android lint reports are under `app/build/reports/`. The debug lint task fails when it finds errors. Inspect the report for remaining warnings and informational findings.
 
 ## Google Maven recovery
 
@@ -37,9 +38,12 @@ The Google download CDN served the same AGP coordinate. The opt-in Gradle proper
 ```powershell
 .\gradlew.bat --console=plain -PuseGoogleDownloadCdn=true help
 .\gradlew.bat --console=plain -PuseGoogleDownloadCdn=true :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
+.\gradlew.bat --console=plain -PuseGoogleDownloadCdn=true :app:connectedDebugAndroidTest
 ```
 
-With plugin resolution working, the first build reached task dependency setup and failed with `Failed to find Build Tools revision 33.0.1`. AGP 8.1.4 defaults to that revision and the SDK's own Google download manifests returned HTTP 404. The app now selects the installed Build Tools 34.0.0 alongside SDK Platform 34. Install both before building on a clean machine. The Maven CDN property applies to Gradle dependencies, while the Android SDK is provisioned separately.
+In Phase 2A, AGP 8.1.4 defaulted to missing Build Tools 33.0.1 and SDK download manifests returned HTTP 404. Phase 2A selected Build Tools 34.0.0 alongside Platform 34. The current compile platform is 35. The Maven CDN property applies to Gradle dependencies, while the Android SDK is provisioned separately.
+
+Keep KSP build outputs on the same logical drive as the checkout on Windows. The [compatibility matrix](DEPENDENCY_COMPATIBILITY_MATRIX.md#verification-by-stage) records Phase 2C test results and the temporary recovery used for an intermittent Google CDN artifact failure.
 
 ## Build and runtime configuration
 
@@ -54,7 +58,7 @@ The debug build and JVM tests can use an empty client configuration. To exercise
 
 Missing storefront settings show a localized configuration message before preferences, session refresh or navigation initialize. Debug builds use standard Android debug signing. Release signing can be configured independently with the four `RELEASE_*` entries, as documented in [AGENTS.md](../AGENTS.md#local-setup-and-verification).
 
-## Unit test recovery
+## Historical Phase 2A unit test recovery
 
 JUnit remains at 4.13.2. Test-only Mockito Kotlin 5.1.0 supports the existing mocks, including suspended calls. Test-only coroutines-test 1.7.3 lets `ProfileViewModelTest` substitute the main dispatcher and advance queued work. The test suspends the repository call to observe loading before completing it and asserting the emitted result and cleared indicator. The ViewModel now clears its login loading flag when that call finishes. The repository tests supply the full login DTO, check the actual synthetic HTTP error from Retrofit 2.9.0 and cover a simulated connection failure. Production dependency versions and the Retrofit request remain unchanged. [Coroutine test utilities](https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-test/) · [Retrofit response implementation](https://github.com/square/retrofit/blob/2.9.0/retrofit/src/main/java/retrofit2/Response.java)
 
@@ -90,10 +94,14 @@ Verified on Windows on 2026-12-11 using JDK 17.0.14, Gradle 8.0, AGP 8.1.4 and t
 
 The AVD needed software graphics with Vulkan disabled after its default graphics startup failed. The smoke check used `-gpu swiftshader_indirect -feature -Vulkan`. In a restricted Windows shell, setting `ANDROID_USER_HOME` to the actual user `.android` directory avoids ADB trying to write at the drive root.
 
-## Remaining verification
+## Historical Phase 2A verification limits
 
 Local compile, APK assembly, JVM tests and lint are ready for Phase 2B. Configured storefront navigation and live read-only API testing require authorized storefront values and an authorized backend environment. Payment and instrumentation suites remain outside the observed results.
 
 ## Phase 2B verification
 
 Phase 2A is checkpointed locally as `b077124`. Phase 2B verified debug assembly, 17 JVM tests and six Android 13 instrumented tests with the original toolchain. Lint reported zero errors, 130 warnings and six informational findings. The [testing strategy](TESTING_STRATEGY.md) records the commands, coverage and report locations. The Phase 2A table above is the historical build baseline.
+
+## Phase 2C verification
+
+The final Windows run passed `help`, debug assembly and strict debug lint on Gradle 8.9 and JDK 17.0.14. All 17 JVM tests and six instrumentation tests on Pixel 6a Android 13 passed with zero failures, errors or skips. Debug lint reported zero errors, 140 warnings and six informational findings. The 29-route Retrofit snapshot, AES vector and Room version 2 identity matched Phase 2B, and the Room 1→2 migration test passed. See the [dependency matrix](DEPENDENCY_COMPATIBILITY_MATRIX.md#verification-by-stage) for the stage checkpoints, warning deltas and integration verification limits.

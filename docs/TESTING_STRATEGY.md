@@ -1,6 +1,6 @@
 # Phase 2B testing strategy
 
-Phase 2B starts from the verified Phase 2A checkpoint `b077124`. The suite protects current Android behavior before production dependency, architecture or UI work. It uses existing JUnit, Mockito, coroutine test, Room and Compose test APIs. The production tree, schema, runtime dependencies and Google Maven CDN option are carried forward from Phase 2A.
+Phase 2B starts from the verified Phase 2A checkpoint `b077124`. The suite protects Android behavior during dependency, architecture and UI work. It uses JUnit, Mockito, coroutine test, Room and Compose test APIs. Phase 2B carried forward the Phase 2A production tree, schema, runtime dependencies and Google Maven CDN option.
 
 ## Contract and fixture design
 
@@ -23,7 +23,9 @@ JVM results are in `app/build/test-results/testDebugUnitTest`, device results in
 
 ## Verified results
 
-The final Windows run used JDK 17.0.14, Gradle 8.0, AGP 8.1.4 and cached dependencies with the CDN option. Debug assembly passed. XML reports recorded **17 JVM and six instrumented tests passed**, with zero failures, errors or skips. The device was the Pixel 6a Android 13 AVD. Lint reported zero errors, 130 warnings and six informational findings. A bounded emulator Logcat sample contained zero occurrences of the synthetic password, session, merchant or authority markers. The Phase 2A production sources, build scripts and database schema match the checkpoint.
+The Phase 2B Windows verification used JDK 17.0.14, Gradle 8.0, AGP 8.1.4 and cached dependencies with the CDN option. Debug assembly passed. XML reports recorded **17 JVM and six instrumented tests passed**, with zero failures, errors or skips. The device was the Pixel 6a Android 13 AVD. Lint reported zero errors, 130 warnings and six informational findings. A bounded emulator Logcat sample contained zero occurrences of the synthetic password, session, merchant or authority markers. The Phase 2A production sources, build scripts and database schema matched the Phase 2B checkpoint.
+
+For later runs, use the toolchain in the [current build baseline](BUILD_BASELINE.md). The [Phase 2C matrix](DEPENDENCY_COMPATIBILITY_MATRIX.md#verification-by-stage) records reruns of the same suite after each dependency tranche.
 
 ## Defects and risks to address separately
 
