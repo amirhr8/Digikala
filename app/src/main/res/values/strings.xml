@@ -261,4 +261,26 @@
     <string name="catalog_product_error">کالاها بارگذاری نشدند</string>
     <string name="catalog_append_error">بارگذاری کالاهای بیشتر انجام نشد</string>
     <string name="catalog_end">همهٔ کالاهای این فهرست نمایش داده شدند</string>
+    <string name="pd_title">جزئیات کالا</string>
+    <string name="pd_load_error">بارگذاری کالا انجام نشد</string>
+    <string name="pd_description">معرفی کالا</string>
+    <string name="pd_read_description">متن کامل معرفی</string>
+    <string name="pd_color">رنگ کالا</string>
+    <string name="pd_variant">گزینهٔ %1$d</string>
+    <string name="pd_no_image">تصویر کالا در دسترس نیست</string>
+    <string name="pd_image_page">تصویر کالا %1$d از %2$d</string>
+    <string name="pd_favorite_error">علاقه‌مندی ذخیره نشد. دوباره تلاش کنید.</string>
+    <string name="pd_basket_error">افزودن به سبد انجام نشد. دوباره تلاش کنید.</string>
+    <string name="pd_in_basket">مشاهدهٔ سبد · %1$s عدد</string>
+    <string name="pd_review_count">%1$s دیدگاه</string>
+    <string name="pd_no_reviews">دیدگاهی برای نمایش وجود ندارد</string>
+    <string name="pd_related">کالاهای مشابه</string>
+    <string name="pd_reviews_error">دیدگاه‌ها بارگذاری نشدند</string>
+    <string name="pd_submit_error">ارسال دیدگاه انجام نشد. دوباره تلاش کنید.</string>
+    <string name="pd_review_score">امتیاز شما · %1$s از ۵</string>
+    <string name="pd_share_message">%1$s · %2$s تومان\nhttps://truelearn.ir/</string>
+    <string name="pd_no_history">سابقهٔ قیمت قابل نمایش نیست</string>
+    <string name="pd_history_single">تنها یک قیمت ثبت شده است</string>
+    <string name="pd_history_count">%1$s قیمت ثبت‌شده</string>
+    <string name="pd_history_chart">بازهٔ قیمت ثبت‌شده · %1$s تا %2$s تومان</string>
 </resources>

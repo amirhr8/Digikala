@@ -253,4 +253,26 @@ After confirming the comment, go to the club missions page and get your points</
     <string name="catalog_product_error">Could not load products</string>
     <string name="catalog_append_error">Could not load more products</string>
     <string name="catalog_end">You have reached the end of this list</string>
+    <string name="pd_title">Product details</string>
+    <string name="pd_load_error">Could not load the product</string>
+    <string name="pd_description">Product description</string>
+    <string name="pd_read_description">Read full description</string>
+    <string name="pd_color">Color</string>
+    <string name="pd_variant">Option %1$d</string>
+    <string name="pd_no_image">Product image unavailable</string>
+    <string name="pd_image_page">Product image %1$d of %2$d</string>
+    <string name="pd_favorite_error">Could not save your favorite. Try again.</string>
+    <string name="pd_basket_error">Could not add to your basket. Try again.</string>
+    <string name="pd_in_basket">View basket · %1$s item(s)</string>
+    <string name="pd_review_count">%1$s reviews</string>
+    <string name="pd_no_reviews">No reviews to display</string>
+    <string name="pd_related">Similar products</string>
+    <string name="pd_reviews_error">Could not load reviews</string>
+    <string name="pd_submit_error">Could not submit the review. Try again.</string>
+    <string name="pd_review_score">Your rating · %1$s of 5</string>
+    <string name="pd_share_message">%1$s · %2$s Toman\nhttps://truelearn.ir/</string>
+    <string name="pd_no_history">No price history to display</string>
+    <string name="pd_history_single">One recorded price</string>
+    <string name="pd_history_count">%1$s recorded prices</string>
+    <string name="pd_history_chart">Recorded range · %1$s to %2$s Toman</string>
 </resources>

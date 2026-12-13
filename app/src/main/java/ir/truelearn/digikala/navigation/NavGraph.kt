@@ -21,7 +21,6 @@ import androidx.navigation.navArgument
 import ir.truelearn.digikala.R
 import ir.truelearn.digikala.data.model.product_detail.ProductDetail
 import ir.truelearn.digikala.data.remote.NetworkResult
-import ir.truelearn.digikala.ui.components.OurLoading
 import androidx.compose.ui.unit.dp
 import ir.truelearn.digikala.feature.address.AddAddressScreen
 import ir.truelearn.digikala.feature.address.ShowAddressScreen
@@ -33,6 +32,9 @@ import ir.truelearn.digikala.feature.checkout.ConfirmPurchaseScreen
 import ir.truelearn.digikala.feature.checkout.PurchaseViewModel
 import ir.truelearn.digikala.feature.favorites.FavoriteListScreen
 import ir.truelearn.digikala.feature.home.HomeRoute
+import ir.truelearn.digikala.core.designsystem.component.ShopLoading
+import ir.truelearn.digikala.core.designsystem.component.ShopFeedback
+import ir.truelearn.digikala.core.designsystem.component.FeedbackKind
 import ir.truelearn.digikala.feature.home.WebPageScreen
 import ir.truelearn.digikala.feature.orders.TabLayoutScreen
 import ir.truelearn.digikala.feature.product.*
@@ -200,11 +202,16 @@ private fun ProductInformationRoute(
     val viewModel: ProductDetailViewModel = if (parent == null) hiltViewModel() else hiltViewModel(parent)
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(id, viewModel) { viewModel.load(id) }
+    if (state.requestedId != id) {
+        ShopLoading()
+        return
+    }
     when (val result = state.product) {
-        is NetworkResult.Loading -> OurLoading(65.dp)
-        is NetworkResult.Error -> TextButton(onClick = viewModel::retry) { Text(stringResource(R.string.retry_request)) }
+        is NetworkResult.Loading -> ShopLoading()
+        is NetworkResult.Error -> ShopFeedback(stringResource(R.string.pd_load_error), kind = FeedbackKind.Error,
+            action = stringResource(R.string.retry_request), onAction = viewModel::retry)
         is NetworkResult.Success -> {
-            val product = result.data
+            val product = result.data?.takeIf { it._id.isNullOrBlank() || it._id == id }
             if (product == null) InvalidDestination(nav) else content(product)
         }
     }

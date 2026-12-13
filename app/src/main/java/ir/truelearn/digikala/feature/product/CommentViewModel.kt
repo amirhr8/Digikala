@@ -9,6 +9,7 @@ import androidx.paging.cachedIn
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.truelearn.digikala.data.model.product_detail.NewComment
 import ir.truelearn.digikala.data.remote.NetworkResult
+import ir.truelearn.digikala.data.remote.FailureKind
 import ir.truelearn.digikala.data.source.ProductCommentsDataSource
 import ir.truelearn.digikala.data.source.UserCommentsDataSource
 import ir.truelearn.digikala.repository.CommentRepository
@@ -38,12 +39,22 @@ class CommentViewModel @Inject constructor(private val repository: CommentReposi
 
     private val _newCommentResult = MutableStateFlow<NetworkResult<String>>(NetworkResult.Loading())
     val newCommentResult = _newCommentResult.asStateFlow()
+    private val _submitting = MutableStateFlow(false)
+    val submitting = _submitting.asStateFlow()
     private var submission: Job? = null
 
     fun setNewComment(newComment: NewComment) {
-        if (submission?.isActive == true) return
+        if (submission?.isActive == true || !_submitting.compareAndSet(false, true)) return
+        _newCommentResult.value = NetworkResult.Loading()
         submission = viewModelScope.launch {
-            _newCommentResult.value = repository.setNewComment(newComment)
+            try {
+                val result = repository.setNewComment(newComment)
+                _newCommentResult.value = if (result is NetworkResult.Success && result.message != "کامنت با موفقیت ثبت شد") {
+                    NetworkResult.Error("Review was not accepted", kind = FailureKind.BusinessRule)
+                } else result
+            } finally {
+                _submitting.value = false
+            }
         }
     }
 
