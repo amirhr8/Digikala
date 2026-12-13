@@ -253,4 +253,12 @@
     <string name="home_nav_account">حساب من</string>
     <string name="home_nav_home">خانه</string>
     <string name="home_nav_basket">سبد خرید</string>
+    <string name="catalog_products">کالاها</string>
+    <string name="catalog_item_count">%1$s کالا</string>
+    <string name="catalog_category_error">دسته‌ها بارگذاری نشدند</string>
+    <string name="catalog_empty_category">زیردسته‌ای برای نمایش وجود ندارد</string>
+    <string name="catalog_empty_products">کالایی برای نمایش وجود ندارد</string>
+    <string name="catalog_product_error">کالاها بارگذاری نشدند</string>
+    <string name="catalog_append_error">بارگذاری کالاهای بیشتر انجام نشد</string>
+    <string name="catalog_end">همهٔ کالاهای این فهرست نمایش داده شدند</string>
 </resources>

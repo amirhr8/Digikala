@@ -245,4 +245,12 @@ After confirming the comment, go to the club missions page and get your points</
     <string name="home_nav_account">Account</string>
     <string name="home_nav_home">Home</string>
     <string name="home_nav_basket">Basket</string>
+    <string name="catalog_products">Products</string>
+    <string name="catalog_item_count">%1$s products</string>
+    <string name="catalog_category_error">Could not load categories</string>
+    <string name="catalog_empty_category">No subcategories to display</string>
+    <string name="catalog_empty_products">No products to display</string>
+    <string name="catalog_product_error">Could not load products</string>
+    <string name="catalog_append_error">Could not load more products</string>
+    <string name="catalog_end">You have reached the end of this list</string>
 </resources>

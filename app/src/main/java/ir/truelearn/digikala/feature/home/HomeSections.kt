@@ -36,7 +36,6 @@ import ir.truelearn.digikala.data.model.home.MainCategory
 import ir.truelearn.digikala.data.model.home.Slider
 import ir.truelearn.digikala.data.model.home.StoreProduct
 import ir.truelearn.digikala.util.Constants
-import ir.truelearn.digikala.util.DigitHelper
 
 @Composable
 internal fun HomeCarousel(banners: List<Slider>, artwork: (String) -> Int?) {
@@ -153,7 +152,7 @@ internal fun HomeOffers(
         Column(Modifier.padding(vertical = ShopSpace.sm), verticalArrangement = Arrangement.spacedBy(ShopSpace.sm)) {
             HomeSectionTitle(title)
             HomeProductRow(offers, { it._id }, onProduct) {
-                homeProduct(it.name, it.price, it.discountPercent, it.image, artwork(it._id))
+                shopPricedProduct(it.name, it.price, it.discountPercent, it.image, artwork(it._id))
             }
         }
     }
@@ -166,7 +165,7 @@ internal fun HomeProducts(
     Column(verticalArrangement = Arrangement.spacedBy(ShopSpace.xs)) {
         HomeSectionTitle(title)
         HomeProductRow(products, { it._id }, onProduct) {
-            homeProduct(it.name, it.price, it.discountPercent, it.image, artwork(it._id))
+            shopPricedProduct(it.name, it.price, it.discountPercent, it.image, artwork(it._id))
         }
     }
 }
@@ -184,13 +183,6 @@ private fun <T> HomeProductRow(
                 key.takeIf { !it.isNullOrBlank() }?.let { { onProduct(it) } })
         }
     }
-}
-
-internal fun homeProduct(name: String?, price: Long, discount: Int, url: String?, artwork: Int?): ShopProduct {
-    val valid = discount.takeIf { it in 1..100 && price > 0L }
-    val current = valid?.let { DigitHelper.applyDiscount(price, it) } ?: price
-    return ShopProduct(name.orEmpty(), current, price.takeIf { valid != null && current < price }, valid,
-        imageUrl = url, image = artwork)
 }
 
 @Composable

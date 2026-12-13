@@ -11,6 +11,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.truelearn.digikala.data.model.category.SubCategory
 import ir.truelearn.digikala.data.remote.NetworkResult
 import ir.truelearn.digikala.data.source.ProductByCategoryDataSource
+import ir.truelearn.digikala.data.source.CatalogListingScope
 import ir.truelearn.digikala.repository.CategoryRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -36,11 +37,12 @@ class CategoryViewModel @Inject constructor(
     private val _state = MutableStateFlow(CategoryUiState())
     val state = _state.asStateFlow()
     private var refreshJob: Job? = null
-    val productByCategoryList = savedState.getStateFlow("listingId", "")
+    private val listingScope = CatalogListingScope.entries.find { it.name == savedState.get<String>("scope") }
+    val productByCategoryList = savedState.getStateFlow("listingId", savedState.get<String>("categoryId").orEmpty())
         .flatMapLatest { id ->
             if (id.isBlank()) flowOf(PagingData.empty())
             else Pager(PagingConfig(pageSize = 5)) {
-                ProductByCategoryDataSource(repository, id)
+                ProductByCategoryDataSource(repository, id, listingScope)
             }.flow
         }.cachedIn(viewModelScope)
 
@@ -62,7 +64,10 @@ class CategoryViewModel @Inject constructor(
             try {
                 val result = repository.getSubCategories()
                 ensureActive()
-                _state.value = CategoryUiState(groups = result)
+                val groups = if (result is NetworkResult.Error && _state.value.groups.data != null)
+                    NetworkResult.Error(result.message.orEmpty(), _state.value.groups.data, result.kind)
+                else result
+                _state.value = CategoryUiState(groups = groups)
             } finally {
                 if (selectedLanguage == language) _state.value = _state.value.copy(refreshing = false)
             }

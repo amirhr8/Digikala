@@ -76,9 +76,17 @@ fun SetupNavGraph(navController: NavHostController, purchaseViewModel: PurchaseV
 
 private fun NavGraphBuilder.catalogRoutes(nav: NavHostController) {
     composable(Screen.Category.route) { CategoryScreen(nav) }
-    composable(Screen.SubCategoryScreen.route + "/{categoryId}", listOf(required("categoryId"))) { entry ->
+    composable(
+        Screen.SubCategoryScreen.route + "/{categoryId}?scope={scope}&title={title}&count={count}",
+        listOf(required("categoryId"), optional("scope"), optional("title"), optional("count")),
+    ) { entry ->
         val id = entry.arguments?.getString("categoryId").routeId()
-        if (id == null) InvalidDestination(nav) else SubCategoryScreen(navController = nav, categoryId = id)
+        if (id == null) InvalidDestination(nav) else SubCategoryScreen(
+            navController = nav,
+            categoryId = id,
+            title = entry.arguments?.getString("title")?.take(160)?.takeIf(String::isNotBlank),
+            count = entry.arguments?.getString("count")?.toIntOrNull()?.takeIf { it > 0 },
+        )
     }
     composable(Screen.ProductDetail.route + "/{productId}", listOf(required("productId"))) { entry ->
         val id = entry.arguments?.getString("productId").routeId()

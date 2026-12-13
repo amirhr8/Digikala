@@ -4,13 +4,15 @@ import kotlinx.coroutines.CancellationException
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import ir.truelearn.digikala.data.model.home.StoreProduct
-import ir.truelearn.digikala.data.model.product_detail.Comment
 import ir.truelearn.digikala.repository.CategoryRepository
 
 
+enum class CatalogListingScope { Category, Subcategory }
+
 class ProductByCategoryDataSource(
     private val repository: CategoryRepository,
-    val categoryId: String
+    val categoryId: String,
+    private val scope: CatalogListingScope? = null,
 ) : PagingSource<Int, StoreProduct>() {
 
 
@@ -25,9 +27,10 @@ class ProductByCategoryDataSource(
         return try {
             val nextPageNumber = params.key ?: 1
 
-            val containsNumber = categoryId.any { it.isDigit() }
+            val isSubcategory = scope?.let { it == CatalogListingScope.Subcategory }
+                ?: categoryId.any(Char::isDigit)
 
-            val response = if (containsNumber) {
+            val response = if (isSubcategory) {
                 repository.getProductBySubCategory(
                     pageNumber = nextPageNumber.toString(),
                     pageSize = "5",

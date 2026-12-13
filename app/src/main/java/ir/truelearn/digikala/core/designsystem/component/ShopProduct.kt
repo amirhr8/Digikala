@@ -198,8 +198,20 @@ fun ShopProductCard(
     else Surface(onOpen, modifier, shape = MaterialTheme.shapes.medium, color = container, contentColor = c.ink, border = border, content = content)
 }
 
+internal fun shopPricedProduct(name: String?, price: Long, discount: Int, url: String?, artwork: Int?): ShopProduct {
+    val valid = discount.takeIf { it in 1..100 && price > 0L }
+    val current = valid?.let { DigitHelper.applyDiscount(price, it) } ?: price
+    return ShopProduct(name.orEmpty(), current, price.takeIf { valid != null && current < price }, valid,
+        imageUrl = url, image = artwork)
+}
+
 @Composable
-internal fun ShopCompactProductCard(product: ShopProduct, modifier: Modifier = Modifier, onOpen: (() -> Unit)? = null) {
+internal fun ShopCompactProductCard(
+    product: ShopProduct,
+    modifier: Modifier = Modifier,
+    onOpen: (() -> Unit)? = null,
+    showDetails: Boolean = false,
+) {
     val colors = LocalShopColors.current
     val persian = LocalLayoutDirection.current == LayoutDirection.Rtl
     val typography = MaterialTheme.typography
@@ -209,6 +221,15 @@ internal fun ShopCompactProductCard(product: ShopProduct, modifier: Modifier = M
         Column(Modifier.padding(ShopSpace.xs), verticalArrangement = Arrangement.spacedBy(ShopSpace.xxs)) {
             ShopProductImage(product.imageUrl, Modifier.fillMaxWidth().aspectRatio(1.35f), drawable = product.image)
             Text(product.title, style = typography.bodyMedium, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (showDetails) {
+                Row(Modifier.fillMaxWidth().heightIn(min = with(androidx.compose.ui.platform.LocalDensity.current) {
+                    typography.labelSmall.lineHeight.toDp()
+                }), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ShopSpace.xxs)) {
+                    Text(product.seller.orEmpty(), Modifier.weight(1f), color = colors.muted,
+                        style = typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    product.rating?.let { ShopRating(it) }
+                }
+            }
             Row(
                 Modifier.fillMaxWidth().heightIn(min = with(androidx.compose.ui.platform.LocalDensity.current) {
                     typography.labelMedium.lineHeight.toDp()

@@ -1,6 +1,7 @@
 package ir.truelearn.digikala.navigation
 
 import java.net.URLEncoder
+import ir.truelearn.digikala.data.source.CatalogListingScope
 
 sealed class Screen(val route: String) {
 
@@ -54,3 +55,7 @@ internal fun String?.orderAmount(): Long? = this?.toLongOrNull()?.takeIf { it in
 internal fun paymentRoute(orderId: String, toman: Long, fingerprint: String = "", account: String = ""): String =
     Screen.ConfirmPurchase.withArgs(orderId, toman) +
         "?cart=${encodeArgument(fingerprint)}&account=${encodeArgument(account)}"
+
+internal fun catalogListingRoute(id: String, scope: CatalogListingScope, title: String, count: Int?): String =
+    Screen.SubCategoryScreen.withArgs(id) +
+        "?scope=${scope.name}&title=${encodeArgument(title.take(160))}&count=${count ?: ""}"
