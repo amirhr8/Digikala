@@ -196,3 +196,44 @@ fun ShopProductCard(
     if (onOpen == null) Surface(modifier, MaterialTheme.shapes.medium, container, c.ink, border = border, content = content)
     else Surface(onOpen, modifier, shape = MaterialTheme.shapes.medium, color = container, contentColor = c.ink, border = border, content = content)
 }
+
+@Composable
+internal fun ShopCompactProductCard(product: ShopProduct, modifier: Modifier = Modifier, onOpen: (() -> Unit)? = null) {
+    val colors = LocalShopColors.current
+    val persian = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val typography = MaterialTheme.typography
+    fun price(value: Long) = if (persian) DigitHelper.digitByLocateAndSeparator(value.toString())
+        else DigitHelper.digitBySeparator(value.toString())
+    val content: @Composable () -> Unit = {
+        Column(Modifier.padding(ShopSpace.xs), verticalArrangement = Arrangement.spacedBy(ShopSpace.xxs)) {
+            ShopProductImage(product.imageUrl, Modifier.fillMaxWidth().aspectRatio(1.35f), drawable = product.image)
+            Text(product.title, style = typography.bodyMedium, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = with(androidx.compose.ui.platform.LocalDensity.current) {
+                    typography.labelMedium.lineHeight.toDp()
+                } + ShopSpace.xs),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                product.discount?.let {
+                    val digits = if (persian) DigitHelper.digitByLocate(it.toString()) else it.toString()
+                    ShopDiscount(stringResource(R.string.ds_percent, digits))
+                } ?: Spacer(Modifier.width(ShopSpace.xxs))
+                product.originalPrice?.let {
+                    Text(price(it), style = typography.labelSmall, color = colors.muted,
+                        textDecoration = TextDecoration.LineThrough, modifier = Modifier.padding(start = ShopSpace.xxs))
+                }
+            }
+            ShopPrice(
+                if (product.price >= 0L) price(product.price) else stringResource(R.string.amount_unavailable),
+                modifier = Modifier.fillMaxWidth(),
+                unit = if (product.price >= 0L) stringResource(R.string.ds_toman) else "",
+            )
+        }
+    }
+    val shape = MaterialTheme.shapes.small
+    val border = BorderStroke(ShopDimensions.border, colors.border)
+    if (onOpen == null) Surface(modifier, shape, colors.surface, colors.ink, border = border, content = content)
+    else Surface(onOpen, modifier, shape = shape, color = colors.surface, contentColor = colors.ink,
+        border = border, content = content)
+}

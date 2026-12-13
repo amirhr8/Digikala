@@ -240,4 +240,15 @@
     <string name="ds_percent">%1$s%%</string>
     <string name="ds_favorites_empty">فهرست علاقه‌مندی‌ها خالی است</string>
     <string name="ds_search_storefront">جستجو در فروشگاه</string>
+    <string name="home_search_unavailable">جستجو در این فروشگاه فعال نیست</string>
+    <string name="home_banner_position">بنر %1$d از %2$d</string>
+    <string name="home_media_unavailable">تصویر در دسترس نیست</string>
+    <string name="home_amazing">پیشنهادهای شگفت‌انگیز</string>
+    <string name="home_market">پیشنهادهای سوپرمارکتی</string>
+    <string name="home_services">خدمات فروشگاه</string>
+    <string name="home_load_error">بارگذاری فروشگاه انجام نشد</string>
+    <string name="home_partial_error">بعضی بخش‌ها بارگذاری نشدند</string>
+    <string name="home_empty">محصول یا دسته‌بندی برای نمایش وجود ندارد</string>
+    <string name="home_nav_categories">دسته‌ها</string>
+    <string name="home_nav_account">حساب من</string>
 </resources>

@@ -232,4 +232,15 @@ After confirming the comment, go to the club missions page and get your points</
     <string name="ds_percent">%1$s%%</string>
     <string name="ds_favorites_empty">Your favorites list is empty</string>
     <string name="ds_search_storefront">Search the storefront</string>
+    <string name="home_search_unavailable">Search is unavailable in this storefront</string>
+    <string name="home_banner_position">Banner %1$d of %2$d</string>
+    <string name="home_media_unavailable">Image unavailable</string>
+    <string name="home_amazing">Amazing offers</string>
+    <string name="home_market">Supermarket offers</string>
+    <string name="home_services">Store services</string>
+    <string name="home_load_error">Could not load the storefront</string>
+    <string name="home_partial_error">Some sections could not load</string>
+    <string name="home_empty">There are no products or categories to display</string>
+    <string name="home_nav_categories">Catalog</string>
+    <string name="home_nav_account">Account</string>
 </resources>

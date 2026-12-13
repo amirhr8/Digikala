@@ -1,6 +1,11 @@
 package ir.truelearn.digikala.core.designsystem.component
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -49,27 +54,43 @@ data class ShopNavigationEntry(val id: String, val label: String, val icon: Pain
 
 @Composable
 fun ShopNavigationBar(entries: List<ShopNavigationEntry>, selected: String, onSelect: (String) -> Unit) {
-    NavigationBar(containerColor = LocalShopColors.current.surface, windowInsets = WindowInsets(0, 0, 0, 0)) {
-        entries.forEach { entry ->
-            ShopNavigationItem(entry, selected == entry.id, { onSelect(entry.id) })
+    val colors = LocalShopColors.current
+    Surface(color = colors.surface) {
+        Column {
+            HorizontalDivider(color = colors.border)
+            Row(
+                Modifier.fillMaxWidth().navigationBarsPadding().selectableGroup(),
+                verticalAlignment = Alignment.Top,
+            ) {
+                entries.forEach { entry ->
+                    ShopNavigationItem(entry, selected == entry.id) { onSelect(entry.id) }
+                }
+            }
         }
     }
 }
 
 @Composable
 fun RowScope.ShopNavigationItem(entry: ShopNavigationEntry, selected: Boolean, onClick: () -> Unit) {
-    val c = LocalShopColors.current
-    NavigationBarItem(
-        selected = selected, onClick = onClick,
-        icon = {
-            ShopBadge(entry.badge) { Icon(entry.icon, contentDescription = null, modifier = Modifier.size(ShopDimensions.icon)) }
-        },
-        label = { Text(entry.label, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-        colors = NavigationBarItemDefaults.colors(
-            selectedIconColor = c.action, selectedTextColor = c.action,
-            unselectedIconColor = c.muted, unselectedTextColor = c.muted, indicatorColor = c.selected,
-        ),
-    )
+    val colors = LocalShopColors.current
+    val ink = if (selected) colors.action else colors.muted
+    Column(
+        Modifier.weight(1f).heightIn(min = 60.dp)
+            .selectable(selected, onClick = onClick, role = Role.Tab)
+            .padding(bottom = ShopSpace.xs),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(Modifier.width(ShopSpace.xl).height(2.dp).background(if (selected) colors.action else colors.surface))
+        Spacer(Modifier.height(ShopSpace.xs))
+        ShopBadge(entry.badge) {
+            Icon(entry.icon, null, tint = ink, modifier = Modifier.size(ShopDimensions.icon))
+        }
+        Spacer(Modifier.height(ShopSpace.xxs))
+        Text(
+            entry.label, color = ink, style = MaterialTheme.typography.labelSmall,
+            textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 2.dp),
+        )
+    }
 }
 
 @Composable

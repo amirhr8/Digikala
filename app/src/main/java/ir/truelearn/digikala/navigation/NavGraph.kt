@@ -32,7 +32,7 @@ import ir.truelearn.digikala.feature.checkout.CheckoutScreen
 import ir.truelearn.digikala.feature.checkout.ConfirmPurchaseScreen
 import ir.truelearn.digikala.feature.checkout.PurchaseViewModel
 import ir.truelearn.digikala.feature.favorites.FavoriteListScreen
-import ir.truelearn.digikala.feature.home.HomeScreen
+import ir.truelearn.digikala.feature.home.HomeRoute
 import ir.truelearn.digikala.feature.home.WebPageScreen
 import ir.truelearn.digikala.feature.orders.TabLayoutScreen
 import ir.truelearn.digikala.feature.product.*
@@ -46,7 +46,7 @@ import ir.truelearn.digikala.util.Constants
 fun SetupNavGraph(navController: NavHostController, purchaseViewModel: PurchaseViewModel) {
     NavHost(navController, startDestination = Screen.Splash.route) {
         composable(Screen.Splash.route) { SplashScreen(navController) }
-        composable(Screen.Home.route) { HomeScreen(navController) }
+        composable(Screen.Home.route) { HomeRoute(navController) }
         catalogRoutes(navController)
         accountRoutes(navController)
         checkoutRoutes(navController, purchaseViewModel)

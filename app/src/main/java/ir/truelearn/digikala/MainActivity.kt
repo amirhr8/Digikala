@@ -16,6 +16,9 @@ import androidx.activity.viewModels
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import ir.truelearn.digikala.core.designsystem.component.ShopLoading
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -71,7 +74,13 @@ class MainActivity : ComponentActivity() {
 
                 val session by sessionViewModel.state.collectAsStateWithLifecycle()
                 LaunchedEffect(sessionViewModel) { sessionViewModel.initialize() }
-                if (!session.initialized) return@DigikalaTheme
+                if (!session.initialized) {
+                    ApplyStorefrontBars(window)
+                    Box(Modifier.fillMaxSize().background(LocalShopColors.current.background), contentAlignment = Alignment.Center) {
+                        ShopLoading()
+                    }
+                    return@DigikalaTheme
+                }
 
                 val navController = rememberNavController()
                 val backStack by navController.currentBackStackEntryAsState()
@@ -102,6 +111,8 @@ class MainActivity : ComponentActivity() {
                 ) {
 
                     Scaffold(
+                        containerColor = LocalShopColors.current.background,
+                        contentWindowInsets = WindowInsets.safeDrawing,
                         bottomBar = {
                             BottomNavigationBar(
                                 navController = navController,
