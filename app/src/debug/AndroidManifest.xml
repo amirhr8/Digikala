@@ -12,5 +12,9 @@
             android:name="ir.truelearn.digikala.debug.CatalogPreviewActivity"
             android:exported="true"
             android:label="Catalog · Debug" />
+        <activity
+            android:name="ir.truelearn.digikala.debug.ProductPreviewActivity"
+            android:exported="true"
+            android:label="Product · Debug" />
     </application>
 </manifest>
