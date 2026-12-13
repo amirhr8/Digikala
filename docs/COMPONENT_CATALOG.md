@@ -10,3 +10,7 @@
 | `ShopFeedback.kt` | Skeleton/loading, empty, retry/error, offline, configuration, snackbar, confirmation and modal bottom sheet | Provide state-specific text and an optional retry action. Retry, confirmation and dismissal are explicit callbacks. |
 
 Product images incorporated into a labeled card are decorative. Standalone images take a meaningful description when they convey information. Unavailable optional price, rating, stock and seller metadata should be omitted. Accessibility verification covers 48 dp stepper targets, state and password semantics and retry dispatch. See [visual verification](VISUAL_VERIFICATION.md) for emulator coverage.
+
+## Home components
+
+The Home renderer uses the shared compact product card, passive search header, semantic section titles and state feedback. Its feature-local banner pager, category shortcuts and service row receive explicit models and callbacks. See [the Home redesign](HOME_REDESIGN.md).

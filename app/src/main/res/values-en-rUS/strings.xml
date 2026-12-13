@@ -243,4 +243,6 @@ After confirming the comment, go to the club missions page and get your points</
     <string name="home_empty">There are no products or categories to display</string>
     <string name="home_nav_categories">Catalog</string>
     <string name="home_nav_account">Account</string>
+    <string name="home_nav_home">Home</string>
+    <string name="home_nav_basket">Basket</string>
 </resources>

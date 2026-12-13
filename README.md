@@ -71,3 +71,7 @@ See the [Android architecture](docs/ARCHITECTURE.md) and [Phase 3 migration](doc
 ## Storefront design system
 
 The incremental Material 3 design system uses licensed Vazirmatn typography, Persian RTL and English LTR. See the [design system](docs/DESIGN_SYSTEM.md), [component catalog](docs/COMPONENT_CATALOG.md), [emulator verification](docs/VISUAL_VERIFICATION.md) and [screen redesign roadmap](docs/UI_REDESIGN_ROADMAP.md).
+
+## Home and main navigation
+
+See [Home redesign](docs/HOME_REDESIGN.md) for the Persian-first feed, navigation, backend section mapping and device captures.

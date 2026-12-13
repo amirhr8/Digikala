@@ -21,6 +21,8 @@
 - Support Persian RTL and English LTR, meaningful semantics, readable font scaling, touch targets and loading, empty, error and retry states. Verify list state and back navigation while migrating screens. Follow the [design system guidance](docs/DESIGN_SYSTEM.md) and [component catalog](docs/COMPONENT_CATALOG.md).
 - Keep preview fixtures and entry points in debug or test source sets. Keep the Material 2 adapter while production consumers remain. Use the [screen redesign roadmap](docs/UI_REDESIGN_ROADMAP.md) for subsequent feature work.
 
+- Use the [Home redesign guide](docs/HOME_REDESIGN.md) for the production renderer, confirmed Home endpoint usage, saved navigation behavior and debug fixture isolation.
+
 ## Local setup and verification
 
 - Use JDK 17 for Gradle 8.9 and AGP 8.7.2. Install Android SDK Platform 35 and Build Tools 34.0.0. Let Android Studio generate ignored `local.properties`, or set `ANDROID_HOME` locally. See [the build baseline](docs/BUILD_BASELINE.md) for Windows setup, the optional Google Maven CDN property and the [dependency matrix](docs/DEPENDENCY_COMPATIBILITY_MATRIX.md) before upgrading versions.

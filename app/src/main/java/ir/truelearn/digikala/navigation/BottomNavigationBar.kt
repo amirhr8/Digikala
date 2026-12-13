@@ -38,9 +38,9 @@ internal fun StorefrontNavigation(route: String, count: Int, onItemClick: (Strin
         if (it > 99) "$localized+" else localized
     }
     ShopNavigationBar(listOf(
-        ShopNavigationEntry(Screen.Home.route, stringResource(R.string.home), painterResource(R.drawable.home_outline)),
+        ShopNavigationEntry(Screen.Home.route, stringResource(R.string.home_nav_home), painterResource(R.drawable.home_outline)),
         ShopNavigationEntry(Screen.Category.route, stringResource(R.string.home_nav_categories), painterResource(R.drawable.category_outline)),
-        ShopNavigationEntry(Screen.Basket.route, stringResource(R.string.basket), painterResource(R.drawable.cart_outline), badge),
+        ShopNavigationEntry(Screen.Basket.route, stringResource(R.string.home_nav_basket), painterResource(R.drawable.cart_outline), badge),
         ShopNavigationEntry(Screen.Profile.route, stringResource(R.string.home_nav_account), painterResource(R.drawable.user_outline)),
     ), route, onItemClick)
 }

@@ -13,3 +13,7 @@ Phase 4 introduces the shared visual language, migrates app-level UI and selecte
 Material 2 remains in many feature-local lists, text and layouts, in some overlays and top bars, the checkout delivery sheet, and compatibility color/typography APIs. Material icons remain reusable independently of the theme. The shared feedback component already covers startup and Favorites states. Migrate existing state-driven feature errors as each feature is redesigned.
 
 The available public mobile references establish a provisional direction. Refresh the reference using current owner-provided screenshots or recordings if they become available. Keep backend contracts and Phase 2D and 3 protections throughout.
+
+## Phase 5A
+
+The Home and application shell redesign is recorded in [Home redesign](HOME_REDESIGN.md). Deeper screen redesign and configured storefront verification continue in separately approved work.

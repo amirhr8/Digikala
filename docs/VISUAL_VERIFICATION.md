@@ -48,3 +48,7 @@ Verified on JDK 17.0.14 and Gradle 8.9 with blank client configuration. The Grad
 - Lint reported zero errors, 386 warnings and five informational findings. Of the warnings, 248 flag temporary Material 2 and Material 3 coexistence and 138 are other warnings. The nine screen configuration measurement warnings were removed.
 - The 29 Retrofit contracts, request serialization and AES regression fixtures passed. Room remains at version 2 with identity `32b8ebf70965e6a728c82d488805a965`. The 1→2 migration passed on the emulator. Data models, network interfaces, repositories, session storage, the production manifest and payment verification code match the previous checkpoint.
 - `:app:processReleaseMainManifest` and `:app:compileReleaseKotlin` succeeded using the pinned Napier release artifact from Maven Central. Verification found the showcase in the debug output and excluded it from the release manifest, Kotlin classes and packaged resources. The debug Activity has no production graph, session, repository or payment bindings.
+
+## Phase 5A
+
+See [Home redesign](HOME_REDESIGN.md) for the preview entry point and Home screenshot index.

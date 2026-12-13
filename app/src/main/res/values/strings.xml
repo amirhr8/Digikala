@@ -251,4 +251,6 @@
     <string name="home_empty">محصول یا دسته‌بندی برای نمایش وجود ندارد</string>
     <string name="home_nav_categories">دسته‌ها</string>
     <string name="home_nav_account">حساب من</string>
+    <string name="home_nav_home">خانه</string>
+    <string name="home_nav_basket">سبد خرید</string>
 </resources>

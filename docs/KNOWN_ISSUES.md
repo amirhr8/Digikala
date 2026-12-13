@@ -15,3 +15,7 @@ See the [security remediation report](SECURITY_REMEDIATION.md) for root causes, 
 ## Phase 3 follow-up
 
 Backend ownership, credential rotation and configured service validation stay as classified above. Design-system work can further split legacy presentation components and refine localized error and empty states. Search currently has a UI affordance and no independent API or route.
+
+## Home limits after Phase 5A
+
+The existing backend exposes no storefront search, collection-wide destination, offer expiry, or confirmed mapping from Home category document IDs to catalog keys. Live storefront calls and real payment still require an authorized configured environment. See [Home redesign](HOME_REDESIGN.md).

@@ -67,6 +67,7 @@ fun ShopPrice(
     modifier: Modifier = Modifier,
     unit: String = stringResource(R.string.ds_toman),
     original: String? = null,
+    minimumLines: Int = 1,
 ) {
     Column(modifier, horizontalAlignment = Alignment.End) {
         if (original != null) {
@@ -75,7 +76,7 @@ fun ShopPrice(
                 textDecoration = TextDecoration.LineThrough,
             )
         }
-        Text(stringResource(R.string.ds_price_with_unit, amount, unit), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.ds_price_with_unit, amount, unit), style = MaterialTheme.typography.titleMedium, minLines = minimumLines)
     }
 }
 
@@ -228,6 +229,7 @@ internal fun ShopCompactProductCard(product: ShopProduct, modifier: Modifier = M
                 if (product.price >= 0L) price(product.price) else stringResource(R.string.amount_unavailable),
                 modifier = Modifier.fillMaxWidth(),
                 unit = if (product.price >= 0L) stringResource(R.string.ds_toman) else "",
+                minimumLines = 2,
             )
         }
     }

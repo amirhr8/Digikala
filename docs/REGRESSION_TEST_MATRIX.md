@@ -33,3 +33,7 @@
 | Account | Observable sign-in loading, retry, cancellation, restored session, stale refresh rejection and logout. |
 | Checkout | Address and shipping alignment, immutable submission receipt, duplicate action and process interruption checks. |
 | Navigation | Path/query encoding, malformed arguments and saved-state restoration in an isolated top-level NavHost. |
+
+## Phase 5A
+
+Home Compose tests cover section state, callback dispatch, fallback banner behavior, passive search, Long prices, equal-height pricing cards, navigation selection semantics, localized badge overflow and RTL ordering. Release source-set isolation is verified independently.

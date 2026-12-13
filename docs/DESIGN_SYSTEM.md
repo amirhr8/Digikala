@@ -46,3 +46,7 @@ Use spacing 4, 8, 12, 16, 20, 24, 32 and 48 dp. Corners are 4, 8, 12, 16 and 24 
 Motion uses ordinary Material interactions and a 140 ms selection token. The 200 ms appearance token is available for future content transitions. Animation must be visual only. Keep network, payment and navigation actions on explicit state and callbacks.
 
 Use localized labels and meaningful control descriptions, suppress decorative image announcements, preserve keyboard focus and test increased font scale. Continue to feed formatted Toman values into shared UI using existing Long arithmetic and `DigitHelper`. Preserve the existing Rial conversion at the checkout/payment boundary.
+
+## Home application
+
+The `ShopCompactProductCard` uses the image and price components with two reserved title lines and a consistent card footprint. The navigation bar uses a thin top marker, localized badge text and a selectable row. See [the Home redesign](HOME_REDESIGN.md).
