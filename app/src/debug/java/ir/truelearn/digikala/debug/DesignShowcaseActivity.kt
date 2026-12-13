@@ -239,7 +239,7 @@ private fun NavigationPage() {
         ShopNavigationBar(listOf(
             ShopNavigationEntry("home", words("خانه", "Home"), painterResource(R.drawable.home_outline)),
             ShopNavigationEntry("category", words("دسته‌ها", "Catalog"), painterResource(R.drawable.category_outline)),
-            ShopNavigationEntry("bag", words("سبد", "Basket"), painterResource(R.drawable.cart_outline), "۲"),
+            ShopNavigationEntry("bag", words("سبد", "Basket"), painterResource(R.drawable.cart_outline), words("۲", "2")),
             ShopNavigationEntry("profile", words("حساب", "Account"), painterResource(R.drawable.user_outline)),
         ), selected) { selected = it }
         Text(words("چیدمان با جهت زبان تغییر می‌کند.", "Navigation follows the reading direction."), color = c.muted, style = MaterialTheme.typography.bodySmall)

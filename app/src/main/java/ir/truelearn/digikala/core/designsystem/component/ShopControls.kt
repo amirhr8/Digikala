@@ -2,6 +2,8 @@ package ir.truelearn.digikala.core.designsystem.component
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
@@ -12,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -107,11 +110,20 @@ enum class ShopSelectionKind { Radio, Checkbox, Switch }
 
 @Composable
 fun ShopSelection(label: String, selected: Boolean, onChange: (Boolean) -> Unit, kind: ShopSelectionKind, enabled: Boolean = true) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ShopSpace.xs)) {
+    val interaction = when (kind) {
+        ShopSelectionKind.Radio -> Modifier.selectable(selected, enabled, Role.RadioButton) { onChange(true) }
+        ShopSelectionKind.Checkbox -> Modifier.toggleable(selected, enabled, Role.Checkbox, onValueChange = onChange)
+        ShopSelectionKind.Switch -> Modifier.toggleable(selected, enabled, Role.Switch, onValueChange = onChange)
+    }
+    Row(
+        modifier = interaction.heightIn(min = ShopDimensions.touch).padding(horizontal = ShopSpace.xs),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(ShopSpace.xs),
+    ) {
         when (kind) {
-            ShopSelectionKind.Radio -> RadioButton(selected, { onChange(true) }, enabled = enabled)
-            ShopSelectionKind.Checkbox -> Checkbox(selected, onChange, enabled = enabled)
-            ShopSelectionKind.Switch -> Switch(selected, onChange, enabled = enabled)
+            ShopSelectionKind.Radio -> RadioButton(selected, onClick = null, enabled = enabled)
+            ShopSelectionKind.Checkbox -> Checkbox(selected, onCheckedChange = null, enabled = enabled)
+            ShopSelectionKind.Switch -> Switch(selected, onCheckedChange = null, enabled = enabled)
         }
         Text(label, color = if (enabled) LocalShopColors.current.ink else LocalShopColors.current.disabled)
     }

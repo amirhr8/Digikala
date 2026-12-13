@@ -88,7 +88,16 @@ fun ShopSectionHeader(title: String, modifier: Modifier = Modifier, action: @Com
 @Composable
 fun ShopTabs(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
     if (selected !in labels.indices) return
+    val colors = LocalShopColors.current
     ScrollableTabRow(selected, edgePadding = ShopSpace.xs) {
-        labels.forEachIndexed { index, label -> Tab(index == selected, { onSelect(index) }, text = { Text(label) }) }
+        labels.forEachIndexed { index, label ->
+            Tab(
+                selected = index == selected,
+                onClick = { onSelect(index) },
+                text = { Text(label) },
+                selectedContentColor = colors.action,
+                unselectedContentColor = colors.muted,
+            )
+        }
     }
 }

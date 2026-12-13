@@ -33,3 +33,7 @@ The [security remediation report](SECURITY_REMEDIATION.md) records the focused p
 ## Phase 3 checkpoint
 
 Use the [architecture](ARCHITECTURE.md) and [migration verification](ARCHITECTURE_MIGRATION.md) for feature ownership. Phase 4 can begin with shared components and existing Material 2 behavior as its baseline. Configured visual parity and payment validation remain authorized integration checks.
+
+## Phase 4 storefront foundation
+
+See the [design system](DESIGN_SYSTEM.md), [visual verification](VISUAL_VERIFICATION.md) and [screen redesign roadmap](UI_REDESIGN_ROADMAP.md). Use these shared components for subsequent screen work.

@@ -67,3 +67,7 @@ This project is inspired by [Digikala](https://www.digikala.com/). It is an inde
 See the [Phase 2D security remediation](docs/SECURITY_REMEDIATION.md) for the verified constraints on payment, session storage and WebView navigation.
 
 See the [Android architecture](docs/ARCHITECTURE.md) and [Phase 3 migration](docs/ARCHITECTURE_MIGRATION.md) for feature ownership, state, navigation and verification.
+
+## Storefront design system
+
+The incremental Material 3 design system uses licensed Vazirmatn typography, Persian RTL and English LTR. See the [design system](docs/DESIGN_SYSTEM.md), [component catalog](docs/COMPONENT_CATALOG.md), [emulator verification](docs/VISUAL_VERIFICATION.md) and [screen redesign roadmap](docs/UI_REDESIGN_ROADMAP.md).

@@ -138,3 +138,7 @@ Phase 3 used JDK 17.0.14, Gradle 8.9, AGP 8.7.2, compile SDK 35, target SDK 34 a
 No final test failed or was skipped. The sign-in flow now changes screen from session state, and lint reports the former sign-in success toast string as unused. Two autoboxing informational findings disappeared. The other warning categories remain as before.
 
 The verified blank-configuration APK was installed on the isolated emulator and the accessible startup view was captured under `app/build/outputs/visual-baseline/phase3-startup.png`. A separately constructed Compose test graph verifies top-level tab restoration. Configured storefront screenshots, live API calls, order creation and gateway behavior were outside the verified scope.
+
+## Phase 4 visual verification
+
+Use the existing Gradle wrapper, JDK 17 and blank client configuration to build the design showcase. See [visual verification](VISUAL_VERIFICATION.md) for verified build tasks, local output and the unsigned release checks.

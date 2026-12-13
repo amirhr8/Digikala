@@ -44,3 +44,7 @@ The existing fixture suite remains the baseline. Critical correctness tests cove
 ## Phase 3 additions
 
 Repository fixtures assert classified errors and propagated cancellation. Catalog state tests cover replacing keyed requests. The session suite uses the production SessionStore with in-memory preferences. Checkout tests assert the selected address, a stable submitted monetary snapshot and one submission. Route fixtures cover argument encoding and validation, and an isolated Compose graph verifies restoring top-level tab state without using network services.
+
+## Design system UI verification
+
+Design-system Compose tests use the current instrumentation runner and blank client configuration. The debug showcase supplies synthetic, in-memory examples for deliberate emulator inspection. See [visual verification](VISUAL_VERIFICATION.md) for capture commands, scope and release isolation.

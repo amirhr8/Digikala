@@ -67,3 +67,7 @@ Payment callback validation and claim state retain the Phase 2D boundary. The Ac
 The existing Material 2 theme, product cards, image painter, search affordance, price formatting, app bars, navigation bar, dialogs, loading and empty states are the Phase 4 inventory. Product and catalog presentation now accept state at clearer boundaries. Remaining detailed card, profile and checkout composition can be decomposed when extracting verified design tokens and components. Configured navigation, screenshot parity and real service behavior require an authorized test setup.
 
 See [migration stages and verification](ARCHITECTURE_MIGRATION.md) and [Android architecture guidance](https://developer.android.com/topic/architecture/recommendations).
+
+## Storefront presentation
+
+The single app module owns `core/designsystem`. Compose components receive UI data and callbacks. The Material 3 root coexists with the existing Material 2 adapter in `ui/theme`. The debug showcase has its own source-set manifest, assets and local synthetic state. See the [design system](DESIGN_SYSTEM.md).
