@@ -8,5 +8,9 @@
             android:name="ir.truelearn.digikala.debug.HomePreviewActivity"
             android:exported="true"
             android:label="Home · Debug" />
+        <activity
+            android:name="ir.truelearn.digikala.debug.CatalogPreviewActivity"
+            android:exported="true"
+            android:label="Catalog · Debug" />
     </application>
 </manifest>
