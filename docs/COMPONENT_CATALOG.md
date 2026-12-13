@@ -18,3 +18,7 @@ The Home renderer uses the shared compact product card, passive search header, s
 ## Catalog components
 
 Category browsing uses lightweight semantic primary selectors, subcategory tiles and adaptive grids. Listing layouts reuse the compact product card with optional catalog details and state-specific Paging feedback. See [category and listing redesign](CATEGORY_LISTING_REDESIGN.md).
+
+## Product Details components
+
+Product Details uses a manual Foundation gallery, labeled color chips, responsive purchase bar, native description and specification sections, and observed price history. See [Product Details redesign](PRODUCT_DETAILS_REDESIGN.md).

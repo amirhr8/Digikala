@@ -23,3 +23,7 @@ The existing backend exposes no storefront search, collection-wide destination, 
 ## Catalog limits after Phase 5B
 
 Global search, general sorting and extra filters are unavailable in the verified catalog contract. Legacy argument-only routes retain their historical endpoint selection. Live catalog behavior and Home-to-catalog ID mapping remain unverified. See [category and listing redesign](CATEGORY_LISTING_REDESIGN.md).
+
+## Product Details limits after Phase 5C
+
+Product colors carry no price, availability, image relationship or variant-specific basket representation. Seller metadata lacks stock, fulfillment and warranty details. See [Product Details redesign](PRODUCT_DETAILS_REDESIGN.md).

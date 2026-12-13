@@ -41,3 +41,7 @@ Home Compose tests cover section state, callback dispatch, fallback banner behav
 ## Phase 5B
 
 Catalog coverage exercises saved category selection, RTL ordering, exact callbacks, fallback content, the initial and empty listing states, Paging append recovery, explicit endpoint scope and unchanged page keys. See [category and listing redesign](CATEGORY_LISTING_REDESIGN.md).
+
+## Phase 5C
+
+Product tests exercise stale identity, variant ownership, gallery paging, invalid pricing, Long amounts, missing-image basket mapping, duplicate write prevention and favorite failure recovery. See [Product Details redesign](PRODUCT_DETAILS_REDESIGN.md).

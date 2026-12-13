@@ -198,7 +198,7 @@ internal fun ProductSpecifications(specs: List<Pair<String, String>>, full: (() 
 
 @Composable
 internal fun ProductDescriptionSummary(raw: String, onFull: (() -> Unit)? = null, expanded: Boolean = false) = ProductSection {
-    ProductHeading(stringResource(R.string.pd_description))
+    if (!expanded) ProductHeading(stringResource(R.string.pd_description))
     val text = remember(raw) {
         if (Regex("</?[a-zA-Z][^>]*>").containsMatchIn(raw))
             HtmlCompat.fromHtml(raw, HtmlCompat.FROM_HTML_MODE_COMPACT).toString().trim()
@@ -236,7 +236,7 @@ internal fun ProductReviewCard(comment: Comment) {
 @Composable
 internal fun ProductReviews(product: ProductDetail, comments: List<Comment>, onReviews: (() -> Unit)?, onWrite: (() -> Unit)?) =
     ProductSection {
-        ProductHeading(stringResource(R.string.all_comments))
+        ProductHeading(stringResource(R.string.pd_reviews))
         if (comments.isEmpty()) Text(stringResource(R.string.pd_no_reviews), color = LocalShopColors.current.muted)
         else comments.take(2).forEach { ProductReviewCard(it) }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(ShopSpace.xs)) {

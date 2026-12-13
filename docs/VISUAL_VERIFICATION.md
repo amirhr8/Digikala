@@ -56,3 +56,7 @@ See [Home redesign](HOME_REDESIGN.md) for the preview entry point and Home scree
 ## Phase 5B
 
 See [category and listing redesign](CATEGORY_LISTING_REDESIGN.md) for the standalone debug entry, scroll and paging states, and screenshot index.
+
+## Phase 5C
+
+See [Product Details redesign](PRODUCT_DETAILS_REDESIGN.md) for the debug entry point, synthetic scenarios and screenshot index.

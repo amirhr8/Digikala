@@ -283,4 +283,5 @@
     <string name="pd_history_single">تنها یک قیمت ثبت شده است</string>
     <string name="pd_history_count">%1$s قیمت ثبت‌شده</string>
     <string name="pd_history_chart">بازهٔ قیمت ثبت‌شده · %1$s تا %2$s تومان</string>
+    <string name="pd_reviews">دیدگاه کاربران</string>
 </resources>

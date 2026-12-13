@@ -275,4 +275,5 @@ After confirming the comment, go to the club missions page and get your points</
     <string name="pd_history_single">One recorded price</string>
     <string name="pd_history_count">%1$s recorded prices</string>
     <string name="pd_history_chart">Recorded range · %1$s to %2$s Toman</string>
+    <string name="pd_reviews">Reviews</string>
 </resources>

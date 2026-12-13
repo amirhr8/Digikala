@@ -79,3 +79,7 @@ See [Home redesign](docs/HOME_REDESIGN.md) for the Persian-first feed, navigatio
 ## Category and product listings
 
 See [category and listing redesign](docs/CATEGORY_LISTING_REDESIGN.md) for the catalog layout, backend capabilities and emulator verification.
+
+## Product Details
+
+See [Product Details redesign](docs/PRODUCT_DETAILS_REDESIGN.md) for product capabilities, gallery, purchase interactions and emulator verification.

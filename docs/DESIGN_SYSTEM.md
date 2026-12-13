@@ -54,3 +54,7 @@ The `ShopCompactProductCard` uses the image and price components with two reserv
 ## Catalog application
 
 Catalog uses the existing compact card and price logic. Its listing variation reserves space for supplied seller and rating metadata. The adaptive grid and selected category states are described in [category and listing redesign](CATEGORY_LISTING_REDESIGN.md).
+
+## Product Details application
+
+The detail page uses the shared imagery, price, rating, section and action components with a responsive purchase bar. See [Product Details redesign](PRODUCT_DETAILS_REDESIGN.md).

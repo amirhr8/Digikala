@@ -28,7 +28,7 @@ fun AllProductCommentsScreen(
     val comments = viewModel.comments.collectAsLazyPagingItems()
     val count = commentsCount.toLongOrNull()?.takeIf { it > 0 }
     val title = if (count != null) stringResource(R.string.pd_review_count, productDigits(count))
-        else stringResource(R.string.all_comments)
+        else stringResource(if (pageName == PRODUCT_COMMENTS) R.string.pd_reviews else R.string.all_comments)
     ProductInformationFrame(title, { navController.popBackStack() }) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(ShopSpace.md),
             verticalArrangement = Arrangement.spacedBy(ShopSpace.xs)) {

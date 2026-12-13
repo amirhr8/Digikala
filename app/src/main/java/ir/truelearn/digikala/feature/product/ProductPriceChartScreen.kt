@@ -22,6 +22,7 @@ import ir.truelearn.digikala.R
 import ir.truelearn.digikala.core.designsystem.component.*
 import ir.truelearn.digikala.core.designsystem.theme.*
 import ir.truelearn.digikala.data.model.product_detail.Price
+import ir.truelearn.digikala.util.DigitHelper
 
 internal fun List<Price>?.usableHistory(): List<Price> =
     orEmpty().filterNotNull().filter { it.price >= 0 && !it.persianDate.isNullOrBlank() }
@@ -55,7 +56,7 @@ internal fun ProductHistoryScreen(prices: List<Price>, onBack: () -> Unit) {
                 Surface(color = LocalShopColors.current.surface, shape = MaterialTheme.shapes.small) {
                     Row(Modifier.fillMaxWidth().padding(ShopSpace.sm),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ShopSpace.xs)) {
-                        Text(price.persianDate, Modifier.weight(1f), color = LocalShopColors.current.muted)
+                        Text(historyDate(price.persianDate), Modifier.weight(1f), color = LocalShopColors.current.muted)
                         ShopPrice(productDigits(price.price))
                     }
                 }
@@ -89,8 +90,8 @@ private fun PriceObservations(prices: List<Price>) {
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(prices.first().persianDate, style = MaterialTheme.typography.labelMedium)
-                Text(prices.last().persianDate, style = MaterialTheme.typography.labelMedium)
+                Text(historyDate(prices.first().persianDate), style = MaterialTheme.typography.labelMedium)
+                Text(historyDate(prices.last().persianDate), style = MaterialTheme.typography.labelMedium)
             }
         }
     }
@@ -107,3 +108,7 @@ internal fun ProductHistorySummary(prices: List<Price>, onHistory: (() -> Unit)?
         }
     }
 }
+
+@Composable
+private fun historyDate(date: String): String =
+    if (LocalLayoutDirection.current == LayoutDirection.Rtl) DigitHelper.digitByLocate(date) else date

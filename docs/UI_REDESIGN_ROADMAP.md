@@ -21,3 +21,7 @@ The Home and application shell redesign is recorded in [Home redesign](HOME_REDE
 ## Phase 5B
 
 Category browsing and the existing primary and subcategory product listings use the shared design system. See [category and listing redesign](CATEGORY_LISTING_REDESIGN.md).
+
+## Phase 5C
+
+The product page and its supported detail destinations use the shared design system. See [Product Details redesign](PRODUCT_DETAILS_REDESIGN.md).
