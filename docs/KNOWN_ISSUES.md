@@ -19,3 +19,7 @@ Backend ownership, credential rotation and configured service validation stay as
 ## Home limits after Phase 5A
 
 The existing backend exposes no storefront search, collection-wide destination, offer expiry, or confirmed mapping from Home category document IDs to catalog keys. Live storefront calls and real payment still require an authorized configured environment. See [Home redesign](HOME_REDESIGN.md).
+
+## Catalog limits after Phase 5B
+
+Global search, general sorting and extra filters are unavailable in the verified catalog contract. Legacy argument-only routes retain their historical endpoint selection. Live catalog behavior and Home-to-catalog ID mapping remain unverified. See [category and listing redesign](CATEGORY_LISTING_REDESIGN.md).

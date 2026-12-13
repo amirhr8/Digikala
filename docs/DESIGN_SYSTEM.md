@@ -50,3 +50,7 @@ Use localized labels and meaningful control descriptions, suppress decorative im
 ## Home application
 
 The `ShopCompactProductCard` uses the image and price components with two reserved title lines and a consistent card footprint. The navigation bar uses a thin top marker, localized badge text and a selectable row. See [the Home redesign](HOME_REDESIGN.md).
+
+## Catalog application
+
+Catalog uses the existing compact card and price logic. Its listing variation reserves space for supplied seller and rating metadata. The adaptive grid and selected category states are described in [category and listing redesign](CATEGORY_LISTING_REDESIGN.md).

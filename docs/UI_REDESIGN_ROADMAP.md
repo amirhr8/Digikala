@@ -17,3 +17,7 @@ The available public mobile references establish a provisional direction. Refres
 ## Phase 5A
 
 The Home and application shell redesign is recorded in [Home redesign](HOME_REDESIGN.md). Deeper screen redesign and configured storefront verification continue in separately approved work.
+
+## Phase 5B
+
+Category browsing and the existing primary and subcategory product listings use the shared design system. See [category and listing redesign](CATEGORY_LISTING_REDESIGN.md).

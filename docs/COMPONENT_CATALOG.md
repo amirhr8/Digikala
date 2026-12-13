@@ -14,3 +14,7 @@ Product images incorporated into a labeled card are decorative. Standalone image
 ## Home components
 
 The Home renderer uses the shared compact product card, passive search header, semantic section titles and state feedback. Its feature-local banner pager, category shortcuts and service row receive explicit models and callbacks. See [the Home redesign](HOME_REDESIGN.md).
+
+## Catalog components
+
+Category browsing uses lightweight semantic primary selectors, subcategory tiles and adaptive grids. Listing layouts reuse the compact product card with optional catalog details and state-specific Paging feedback. See [category and listing redesign](CATEGORY_LISTING_REDESIGN.md).

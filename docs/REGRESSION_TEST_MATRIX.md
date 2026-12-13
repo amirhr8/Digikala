@@ -37,3 +37,7 @@
 ## Phase 5A
 
 Home Compose tests cover section state, callback dispatch, fallback banner behavior, passive search, Long prices, equal-height pricing cards, navigation selection semantics, localized badge overflow and RTL ordering. Release source-set isolation is verified independently.
+
+## Phase 5B
+
+Catalog coverage exercises saved category selection, RTL ordering, exact callbacks, fallback content, the initial and empty listing states, Paging append recovery, explicit endpoint scope and unchanged page keys. See [category and listing redesign](CATEGORY_LISTING_REDESIGN.md).

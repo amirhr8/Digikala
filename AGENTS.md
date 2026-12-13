@@ -23,6 +23,8 @@
 
 - Use the [Home redesign guide](docs/HOME_REDESIGN.md) for the production renderer, confirmed Home endpoint usage, saved navigation behavior and debug fixture isolation.
 
+- Use the [catalog redesign guide](docs/CATEGORY_LISTING_REDESIGN.md) for verified listing scopes, saveable category selection and Paging state rendering.
+
 ## Local setup and verification
 
 - Use JDK 17 for Gradle 8.9 and AGP 8.7.2. Install Android SDK Platform 35 and Build Tools 34.0.0. Let Android Studio generate ignored `local.properties`, or set `ANDROID_HOME` locally. See [the build baseline](docs/BUILD_BASELINE.md) for Windows setup, the optional Google Maven CDN property and the [dependency matrix](docs/DEPENDENCY_COMPATIBILITY_MATRIX.md) before upgrading versions.

@@ -52,3 +52,7 @@ Verified on JDK 17.0.14 and Gradle 8.9 with blank client configuration. The Grad
 ## Phase 5A
 
 See [Home redesign](HOME_REDESIGN.md) for the preview entry point and Home screenshot index.
+
+## Phase 5B
+
+See [category and listing redesign](CATEGORY_LISTING_REDESIGN.md) for the standalone debug entry, scroll and paging states, and screenshot index.

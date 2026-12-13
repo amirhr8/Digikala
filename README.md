@@ -75,3 +75,7 @@ The incremental Material 3 design system uses licensed Vazirmatn typography, Per
 ## Home and main navigation
 
 See [Home redesign](docs/HOME_REDESIGN.md) for the Persian-first feed, navigation, backend section mapping and device captures.
+
+## Category and product listings
+
+See [category and listing redesign](docs/CATEGORY_LISTING_REDESIGN.md) for the catalog layout, backend capabilities and emulator verification.
