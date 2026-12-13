@@ -4,5 +4,9 @@
             android:name="ir.truelearn.digikala.debug.DesignShowcaseActivity"
             android:exported="true"
             android:label="Design System · Debug" />
+        <activity
+            android:name="ir.truelearn.digikala.debug.HomePreviewActivity"
+            android:exported="true"
+            android:label="Home · Debug" />
     </application>
 </manifest>
