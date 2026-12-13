@@ -43,16 +43,9 @@ fun ShoppingCart(
 private fun ShoppingCartContent(navController: NavController, signedIn: Boolean, cart: ir.truelearn.digikala.feature.basket.BasketSnapshot?) {
     val cartDetail = cart?.totals
     val cartItems = cart?.items
-    Box(
-        modifier = Modifier
-            .fillMaxSize(),
-        contentAlignment = Alignment.TopCenter
-    ) {
+    Column(Modifier.fillMaxSize()) {
         LazyColumn(
-            modifier = Modifier
-                .fillMaxWidth()
-                .wrapContentHeight()
-                .padding(bottom = 60.dp),
+            modifier = Modifier.fillMaxWidth().weight(1f),
         ) {
 
             item {
@@ -81,7 +74,7 @@ private fun ShoppingCartContent(navController: NavController, signedIn: Boolean,
                     item {
                         Column(
                             modifier = Modifier
-                                .height(LocalConfiguration.current.screenHeightDp.dp - 60.dp)
+                                .fillParentMaxHeight()
                                 .fillMaxWidth()
                                 .padding(vertical = MaterialTheme.spacing.small),
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -102,19 +95,8 @@ private fun ShoppingCartContent(navController: NavController, signedIn: Boolean,
         }
 
         if (!cartItems.isNullOrEmpty() && cartDetail != null) {
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = 60.dp)
-            ) {
-                BuyProcessContinue(cartDetail.payablePrice){
-                    if (!signedIn) {
-                        navController.navigate(Screen.Profile.route)
-                    }else{
-                        navController.navigate(Screen.Checkout.route)
-                    }
-                }
+            BuyProcessContinue(cartDetail.payablePrice) {
+                navController.navigate(if (signedIn) Screen.Checkout.route else Screen.Profile.route)
             }
         }
 

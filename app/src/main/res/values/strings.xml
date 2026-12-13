@@ -238,4 +238,6 @@
     <string name="ds_unfavorite">حذف از علاقه‌مندی</string>
     <string name="ds_price_with_unit">%1$s %2$s</string>
     <string name="ds_percent">%1$s%%</string>
+    <string name="ds_favorites_empty">فهرست علاقه‌مندی‌ها خالی است</string>
+    <string name="ds_search_storefront">جستجو در فروشگاه</string>
 </resources>

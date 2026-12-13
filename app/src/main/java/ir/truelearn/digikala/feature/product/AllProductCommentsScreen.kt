@@ -125,8 +125,8 @@ fun AllProductCommentsScreen(
                     when {
                         loadState.refresh is LoadState.Loading -> {
                             item {
-                                val config = LocalConfiguration.current
-                                OurLoading(config.screenHeightDp.dp, true)
+
+                                OurLoading()
                             }
                         }
 

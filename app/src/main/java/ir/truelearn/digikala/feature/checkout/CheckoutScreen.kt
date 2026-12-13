@@ -1,8 +1,7 @@
 package ir.truelearn.digikala.feature.checkout
 
 import android.net.Uri
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
@@ -12,7 +11,6 @@ import androidx.compose.material.ModalBottomSheetValue
 import androidx.compose.material.Text
 import androidx.compose.material.rememberModalBottomSheetState
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -55,8 +53,8 @@ private fun CheckoutContent(state: CheckoutUiState, navController: NavHostContro
     )
     val totals = state.cart?.totals
     ModalBottomSheetLayout(sheetState = sheet, sheetContent = { DeliveryTimeBottomSheet() }) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-            LazyColumn {
+        Column(Modifier.fillMaxSize()) {
+            LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
                 item("top") { CheckoutTopBarSection(navController) }
                 item("address") {
                     CartAddressSection(navController, state.address, state.addressIndex, state.loadingAddress)
@@ -78,11 +76,9 @@ private fun CheckoutContent(state: CheckoutUiState, navController: NavHostContro
                 }
             }
             if (state.submitting || state.loadingAddress) {
-                OurLoading(height = 65.dp, isDark = true)
+                OurLoading(height = 65.dp, modifier = Modifier.fillMaxWidth())
             } else if (state.canSubmit && totals != null && state.shipping != null) {
-                Row(Modifier.fillMaxWidth().align(Alignment.BottomCenter)) {
-                    BuyProcessContinue(totals.payablePrice, state.shipping, onSubmit)
-                }
+                BuyProcessContinue(totals.payablePrice, state.shipping, onSubmit)
             }
         }
     }

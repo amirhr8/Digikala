@@ -316,7 +316,7 @@ fun CommentForm(
 
 
         if (loading) {
-            OurLoading(height = 60.dp, isDark = true)
+            OurLoading(height = 60.dp)
         } else {
             OutlinedButton(
                 modifier = Modifier

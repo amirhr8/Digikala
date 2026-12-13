@@ -1,5 +1,7 @@
 package ir.truelearn.digikala.feature.favorites
 
+import ir.truelearn.digikala.core.designsystem.component.ShopConfirmation
+import ir.truelearn.digikala.core.designsystem.component.ShopFeedback
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -86,133 +88,36 @@ fun FavoriteListSection(
     val allFavoriteItems by viewModel.allFavoriteItems.collectAsStateWithLifecycle()
 
 
-    val coroutineScope = rememberCoroutineScope()
-
-    var selectedItem by remember {
-        mutableStateOf(FavItem("" , 1,"" , "" , 1 , "" , 1.0))
-    }
-
-    val modalSheetState = rememberModalBottomSheetState(
-        initialValue = ModalBottomSheetValue.Hidden,
-        confirmValueChange = {it != ModalBottomSheetValue.HalfExpanded},
-        skipHalfExpanded = false
-    )
-
-    ModalBottomSheetLayout(
-        sheetState = modalSheetState ,
-        sheetContent = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(120.dp)
-            ) {
-                Spacer(modifier = Modifier.height(MaterialTheme.spacing.biggerSmall))
-                Text(
-                    text = stringResource(id = R.string.sure_to_remove_fav_item),
-                    fontSize = 14.sp,
-                    modifier = Modifier.padding(start = MaterialTheme.spacing.biggerSmall)
-                )
-                Spacer(modifier = Modifier.height(MaterialTheme.spacing.biggerMedium))
-                Row(
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    modifier = Modifier.fillMaxWidth()
-                ){
-                    OutlinedButton(
-                        onClick = {
-                            viewModel.removeFavoriteItem(selectedItem)
-                            coroutineScope.launch {
-                                if (modalSheetState.isVisible){
-                                    modalSheetState.hide()
-                                }
-                            }
-                        },
-                        border = BorderStroke(1.dp, color = MaterialTheme.colors.digikalaRed),
-                        shape = MaterialTheme.roundedShape.semiSmall,
-                        modifier = Modifier.size(width = 150.dp, height = 50.dp)
-                        ){
-                        Text(
-                            text = stringResource(id = R.string.remove_fav_item),
-                            color = MaterialTheme.colors.DigikalaDarkRed,
-                            style = MaterialTheme.typography.h3
-
-                        )
-                    }
-
-                    OutlinedButton(
-                        onClick = {
-                            coroutineScope.launch {
-                                if (modalSheetState.isVisible){
-                                    modalSheetState.hide()
-                                }
-                            }
-
-                        },
-                        border = BorderStroke(1.dp, color = MaterialTheme.colors.digikalaRed),
-                        shape = MaterialTheme.roundedShape.semiSmall,
-                        modifier = Modifier.size(width = 150.dp, height = 50.dp)
-                    ){
-                        Text(
-                            text = stringResource(id = R.string.cancel),
-                            color = MaterialTheme.colors.DigikalaDarkRed,
-                            style = MaterialTheme.typography.h3
-
-                        )
-                    }
-                }
-            }
-        }
-    ){
-        Column {
-            CountFavoriteSection(allFavoriteItems.size)
-
-            LazyColumn(
-                modifier = Modifier
-                    .padding(MaterialTheme.spacing.small)
-                    .fillMaxSize()
-            ) {
-                if (allFavoriteItems.isEmpty()) {
-                    item { EmptyFavoriteListContent() }
-                } else {
-                    items(allFavoriteItems) { favItem ->
-                        FavoriteItemCard(
-                            navController,
-                            favItem,
-                            coroutineScope,
-                            modalSheetState
-                        ){
-                            selectedItem = it
-                        }
-                    }
-                }
-            }
-
-        }
-    }
-
-
-
-
-}
-
-
-@Composable
-fun EmptyFavoriteListContent() {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-    ) {
-        Image(
-            painter = painterResource(
-                id = R.drawable.no_fav_item
-            ),
-            contentScale = ContentScale.Fit,
-            contentDescription = "",
-            modifier = Modifier
-                .height(600.dp)
-                .width(500.dp)
+    var selectedItem by remember { mutableStateOf<FavItem?>(null) }
+    selectedItem?.let { favorite ->
+        ShopConfirmation(
+            title = stringResource(R.string.remove_fav_item),
+            message = stringResource(R.string.sure_to_remove_fav_item),
+            confirm = stringResource(R.string.remove_fav_item),
+            cancel = stringResource(R.string.cancel),
+            onConfirm = {
+                selectedItem = null
+                viewModel.removeFavoriteItem(favorite)
+            },
+            onDismiss = { selectedItem = null },
         )
     }
+
+    Column {
+        CountFavoriteSection(allFavoriteItems.size)
+        LazyColumn(Modifier.padding(MaterialTheme.spacing.small).fillMaxSize()) {
+            if (allFavoriteItems.isEmpty()) {
+                item { ShopFeedback(title = stringResource(R.string.ds_favorites_empty)) }
+            } else {
+                items(allFavoriteItems, key = { it.id }) { favorite ->
+                    FavoriteItemCard(navController, favorite) { selectedItem = it }
+                }
+            }
+        }
+    }
 }
+
+
 
 @Composable
 fun CountFavoriteSection(itemCount: Int) {

@@ -2,6 +2,8 @@ package ir.truelearn.digikala.feature.home
 
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
@@ -77,5 +79,5 @@ fun WebPageScreen(navController: NavController, url: String) {
         )
     }
 
-    if (isLoading) OurLoading(LocalConfiguration.current.screenHeightDp.dp, true)
+    if (isLoading) OurLoading(modifier = Modifier.fillMaxSize())
 }

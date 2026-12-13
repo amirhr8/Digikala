@@ -27,7 +27,7 @@ fun HomeScreen(navController: NavHostController, viewModel: HomeViewModel = hilt
 @Composable
 internal fun HomeContent(state: HomeUiState, navController: NavHostController, onRefresh: () -> Unit) {
     SwipeRefresh(state = rememberSwipeRefreshState(state.refreshing), onRefresh = onRefresh) {
-        LazyColumn(modifier = Modifier.fillMaxSize().padding(bottom = 60.dp)) {
+        LazyColumn(modifier = Modifier.fillMaxSize()) {
             item("search") { SearchBarSection() }
             item("slider") { TopSliderSection(state.slider) }
             item("showcase") { ShowcaseSection(navController) }

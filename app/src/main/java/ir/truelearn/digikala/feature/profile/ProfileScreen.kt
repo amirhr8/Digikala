@@ -79,7 +79,7 @@ fun Profile(navController: NavHostController, orders: List<OrderFullDetail>) {
         modifier = Modifier
             .fillMaxWidth()
             .wrapContentHeight()
-            .padding(bottom = 60.dp),
+            ,
     ) {
         item { ProfileTopBarSection(navController) }
         item { ProfileHeaderSection(navController) }

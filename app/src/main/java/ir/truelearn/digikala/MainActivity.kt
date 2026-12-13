@@ -1,6 +1,5 @@
 package ir.truelearn.digikala
 
-import android.annotation.SuppressLint
 import android.os.Bundle
 import android.content.Intent
 import android.content.res.Configuration
@@ -19,8 +18,11 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.Scaffold
-import androidx.compose.material.Text
+import androidx.compose.material3.Scaffold
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.imePadding
+import ir.truelearn.digikala.core.designsystem.component.ShopFeedback
+import ir.truelearn.digikala.core.designsystem.component.FeedbackKind
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,6 +31,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
 import ir.truelearn.digikala.data.model.purchase.PaymentCallback
@@ -36,7 +39,10 @@ import ir.truelearn.digikala.feature.checkout.PurchaseViewModel
 import ir.truelearn.digikala.navigation.BottomNavigationBar
 import ir.truelearn.digikala.navigation.openTopLevel
 import ir.truelearn.digikala.navigation.SetupNavGraph
-import ir.truelearn.digikala.ui.components.ChangeStatusBarColor
+import ir.truelearn.digikala.ui.components.ApplyStorefrontBars
+import ir.truelearn.digikala.core.designsystem.theme.LocalShopColors
+import ir.truelearn.digikala.navigation.Screen
+import androidx.compose.foundation.background
 import ir.truelearn.digikala.ui.theme.DigikalaTheme
 import ir.truelearn.digikala.util.Constants
 import ir.truelearn.digikala.util.Constants.ENGLISH_LANG
@@ -47,18 +53,18 @@ class MainActivity : ComponentActivity() {
     private val sessionViewModel: SessionViewModel by viewModels()
     private val purchaseViewModel: PurchaseViewModel by viewModels()
 
-    @SuppressLint("UnusedMaterialScaffoldPaddingParameter")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         routePaymentCallback(intent)
         setContent {
             DigikalaTheme {
                 if (Constants.API_KEY.isEmpty() || Constants.KEY.isEmpty() || Constants.IV.isEmpty()) {
+                    ApplyStorefrontBars(window)
                     Box(
-                        modifier = Modifier.fillMaxSize().padding(24.dp),
+                        modifier = Modifier.fillMaxSize().background(LocalShopColors.current.background).padding(24.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(stringResource(R.string.storefront_configuration_missing))
+                        ShopFeedback(stringResource(R.string.storefront_configuration_missing), kind = FeedbackKind.Configuration)
                     }
                     return@DigikalaTheme
                 }
@@ -68,7 +74,8 @@ class MainActivity : ComponentActivity() {
                 if (!session.initialized) return@DigikalaTheme
 
                 val navController = rememberNavController()
-                ChangeStatusBarColor(navController = navController)
+                val backStack by navController.currentBackStackEntryAsState()
+                ApplyStorefrontBars(window, splash = backStack?.destination?.route == Screen.Splash.route)
 
 
                 val language = session.language
@@ -99,11 +106,13 @@ class MainActivity : ComponentActivity() {
                             BottomNavigationBar(
                                 navController = navController,
                                 onItemClick = {
-                                    navController.openTopLevel(it.route)
+                                    navController.openTopLevel(it)
                                 })
                         }
-                    ) {
-                        SetupNavGraph(navController = navController, purchaseViewModel = purchaseViewModel)
+                    ) { insets ->
+                        Box(Modifier.fillMaxSize().padding(insets).consumeWindowInsets(insets).imePadding()) {
+                            SetupNavGraph(navController = navController, purchaseViewModel = purchaseViewModel)
+                        }
                     }
 
                 }

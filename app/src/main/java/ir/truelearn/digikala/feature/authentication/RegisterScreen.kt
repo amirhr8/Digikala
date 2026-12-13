@@ -1,5 +1,6 @@
 package ir.truelearn.digikala.feature.authentication
 
+import ir.truelearn.digikala.core.designsystem.component.ShopFieldKind
 import ir.truelearn.digikala.feature.profile.MyEditText
 import ir.truelearn.digikala.feature.profile.MyButton
 import ir.truelearn.digikala.feature.profile.LoadingButton
@@ -101,6 +102,7 @@ fun RegisterScreen(
 
         MyEditText(
             value = state.password,
+                kind = ShopFieldKind.Password,
             placeholder = stringResource(id = R.string.set_password),
             onValueChange = {
                 onPasswordChange(it)

@@ -49,7 +49,7 @@ fun CartAddressSection(
     val addressName = selected?.name.orEmpty()
     val addressBtnText = stringResource(if (selected == null) R.string.add_address else R.string.change_address)
     if (loading) {
-        OurLoading(100.dp, true)
+        OurLoading(100.dp)
     } else {
         Row(
             modifier = Modifier

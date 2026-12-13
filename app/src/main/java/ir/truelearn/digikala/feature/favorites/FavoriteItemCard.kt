@@ -57,8 +57,6 @@ import kotlinx.coroutines.launch
 fun FavoriteItemCard(
     navController: NavHostController,
     favItem: FavItem,
-    coroutineScope: CoroutineScope,
-    modalSheetState: ModalBottomSheetState,
     onItemSelected: (FavItem) -> Unit
 ) {
     Column(
@@ -218,15 +216,7 @@ fun FavoriteItemCard(
                         modifier = Modifier
                             .weight(0.5f)
                             .clickable {
-                                coroutineScope.launch {
-                                    onItemSelected(favItem)
-                                    if (modalSheetState.isVisible) {
-                                        modalSheetState.hide()
-                                    } else {
-                                        modalSheetState.show()
-                                    }
-                                }
-
+                                onItemSelected(favItem)
                             }
                     ) {
                         Icon(

@@ -120,8 +120,7 @@ fun ShowAddressScreen(
             ShowAddressHeader(navController)
 
             if (loading) {
-                val config = LocalConfiguration.current
-                OurLoading(config.screenHeightDp.dp, true)
+                OurLoading(modifier = Modifier.fillMaxSize())
             } else {
                 LazyColumn(Modifier.fillMaxSize()) {
                     itemsIndexed(addressList) { index, item ->

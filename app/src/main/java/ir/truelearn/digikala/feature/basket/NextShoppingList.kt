@@ -43,7 +43,7 @@ fun NextShoppingList(
         modifier = Modifier
             .fillMaxWidth()
             .wrapContentHeight()
-            .padding(bottom = 60.dp),
+            ,
     ) {
 
         item {
@@ -66,7 +66,7 @@ fun NextShoppingList(
                 item {
                     Column(
                         modifier = Modifier
-                            .height(LocalConfiguration.current.screenHeightDp.dp - 60.dp)
+                            .fillParentMaxHeight()
                             .fillMaxWidth()
                             .padding(vertical = MaterialTheme.spacing.small),
                         horizontalAlignment = Alignment.CenterHorizontally,

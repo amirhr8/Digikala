@@ -23,7 +23,7 @@ fun CategoryScreen(navController: NavHostController, viewModel: CategoryViewMode
     val language = LocalSession.current.language
     LaunchedEffect(language, viewModel) { viewModel.selectLanguage(language) }
     SwipeRefresh(state = rememberSwipeRefreshState(state.refreshing), onRefresh = viewModel::loadCategories) {
-        LazyColumn(Modifier.fillMaxSize().padding(bottom = 60.dp)) {
+        LazyColumn(Modifier.fillMaxSize()) {
             item("search") { SearchBarSection() }
             item("categories") { SubCategorySection(navController, state.groups) }
         }

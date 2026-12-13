@@ -27,7 +27,6 @@ import ir.truelearn.digikala.util.Constants
 @Composable
 fun EmptyNextShoppingList() {
 
-    val config = LocalConfiguration.current
     var verticalArrangement: Arrangement.Vertical = Arrangement.Center
     if (LocalSession.current.token == null) {
         verticalArrangement = Arrangement.Top
@@ -35,7 +34,7 @@ fun EmptyNextShoppingList() {
 
     Column(
         modifier = Modifier
-            .height(config.screenHeightDp.dp - 60.dp)
+            .heightIn(min = 260.dp)
             .fillMaxWidth()
             .padding(vertical = MaterialTheme.spacing.small),
         horizontalAlignment = Alignment.CenterHorizontally,

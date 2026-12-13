@@ -193,7 +193,7 @@ private fun ProductInformationRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(id, viewModel) { viewModel.load(id) }
     when (val result = state.product) {
-        is NetworkResult.Loading -> OurLoading(65.dp, true)
+        is NetworkResult.Loading -> OurLoading(65.dp)
         is NetworkResult.Error -> TextButton(onClick = viewModel::retry) { Text(stringResource(R.string.retry_request)) }
         is NetworkResult.Success -> {
             val product = result.data

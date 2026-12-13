@@ -58,8 +58,8 @@ fun TopSliderSection(sliderResult: NetworkResult<List<Slider>>) {
 
 
     if (loading) {
-        val config = LocalConfiguration.current
-        OurLoading(config.screenHeightDp.dp, true)
+
+        OurLoading()
     } else {
 
 

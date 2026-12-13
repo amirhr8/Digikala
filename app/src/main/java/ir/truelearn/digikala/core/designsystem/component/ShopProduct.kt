@@ -1,6 +1,8 @@
 package ir.truelearn.digikala.core.designsystem.component
 
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -106,10 +108,13 @@ fun ShopFavorite(selected: Boolean, onChange: (Boolean) -> Unit) {
 @Composable
 fun ShopSwatch(label: String, color: Color, selected: Boolean, onSelect: () -> Unit) {
     val c = LocalShopColors.current
+    val stroke = animateColorAsState(
+        if (selected) c.action else c.outline, tween(ShopMotion.selectionMillis), label = "Swatch outline",
+    )
     Surface(
         modifier = Modifier.semantics { contentDescription = label }.selectable(selected, role = Role.RadioButton, onClick = onSelect),
         shape = MaterialTheme.shapes.small,
-        border = BorderStroke(ShopDimensions.border, if (selected) c.action else c.outline),
+        border = BorderStroke(ShopDimensions.border, stroke.value),
     ) {
         Box(Modifier.size(ShopDimensions.touch), contentAlignment = Alignment.Center) {
             Box(Modifier.size(ShopDimensions.icon).clip(CircleShape).background(color))

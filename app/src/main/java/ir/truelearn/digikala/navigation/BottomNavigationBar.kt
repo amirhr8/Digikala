@@ -1,129 +1,38 @@
 package ir.truelearn.digikala.navigation
 
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import ir.truelearn.digikala.R
-import ir.truelearn.digikala.feature.basket.IconWithBadge
-import ir.truelearn.digikala.ui.theme.bottomBar
-import ir.truelearn.digikala.ui.theme.selectedBottomBar
-import ir.truelearn.digikala.ui.theme.unSelectedBottomBar
-import ir.truelearn.digikala.util.Constants
+import ir.truelearn.digikala.core.designsystem.component.ShopNavigationBar
+import ir.truelearn.digikala.core.designsystem.component.ShopNavigationEntry
 import ir.truelearn.digikala.feature.basket.BasketViewModel
+import ir.truelearn.digikala.util.DigitHelper
+import ir.truelearn.digikala.core.session.LocalSession
+import ir.truelearn.digikala.util.Constants
 
 @Composable
 fun BottomNavigationBar(
     navController: NavController,
-    onItemClick: (BottomNavItem) -> Unit,
-    viewModel: BasketViewModel = hiltViewModel()
-
+    onItemClick: (String) -> Unit,
+    viewModel: BasketViewModel = hiltViewModel(),
 ) {
-
-    val items = listOf(
-        BottomNavItem(
-            name = stringResource(id = R.string.home),
-            route = Screen.Home.route,
-            selectedIcon = painterResource(id = R.drawable.home_fill),
-            deSelectedIcon = painterResource(id = R.drawable.home_outline)
-        ),
-        BottomNavItem(
-            name = stringResource(id = R.string.category),
-            route = Screen.Category.route,
-            selectedIcon = painterResource(id = R.drawable.category_fill),
-            deSelectedIcon = painterResource(id = R.drawable.category_outline)
-        ),
-        BottomNavItem(
-            name = stringResource(id = R.string.basket),
-            route = Screen.Basket.route,
-            selectedIcon = painterResource(id = R.drawable.cart_fill),
-            deSelectedIcon = painterResource(id = R.drawable.cart_outline)
-        ),
-        BottomNavItem(
-            name = stringResource(id = R.string.my_digikala),
-            route = Screen.Profile.route,
-            selectedIcon = painterResource(id = R.drawable.user_fill),
-            deSelectedIcon = painterResource(id = R.drawable.user_outline)
-        ),
-
-        )
-
-    val backStackEntry = navController.currentBackStackEntryAsState()
-    val showBottomBar = backStackEntry.value?.destination?.route in items.map { it.route }
-
-    if (showBottomBar) {
-        BottomNavigation(
-            modifier = Modifier.height(60.dp),
-            backgroundColor = MaterialTheme.colors.bottomBar,
-            elevation = 5.dp
-        ) {
-            val cartCounter by viewModel.currentCartItemsCount.collectAsStateWithLifecycle(0)
-            items.forEachIndexed { index, item ->
-                val selected = item.route == backStackEntry.value?.destination?.route
-                BottomNavigationItem(
-                    selected = selected,
-                    onClick = { onItemClick(item) },
-                    selectedContentColor = MaterialTheme.colors.selectedBottomBar,
-                    unselectedContentColor = MaterialTheme.colors.unSelectedBottomBar,
-                    icon = {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            if (selected) {
-                                if (index == 2 && cartCounter > 0) {
-                                    IconWithBadge(
-                                       cartCounter = cartCounter,
-                                       icon =  item.selectedIcon
-                                    )
-                                } else {
-                                    Icon(
-                                        modifier = Modifier.height(24.dp),
-                                        painter = item.selectedIcon,
-                                        contentDescription = item.name
-                                    )
-                                }
-
-                            } else {
-                                if (index == 2 && cartCounter > 0) {
-                                    IconWithBadge(
-                                        cartCounter = cartCounter,
-                                        icon = item.deSelectedIcon
-                                    )
-                                } else {
-                                    Icon(
-                                        modifier = Modifier.height(24.dp),
-                                        painter = item.deSelectedIcon,
-                                        contentDescription = item.name
-                                    )
-                                }
-
-                            }
-                            Text(
-                                text = item.name,
-                                textAlign = TextAlign.Center,
-                                style = MaterialTheme.typography.h6,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(top = 5.dp)
-                            )
-                        }
-                    }
-                )
-            }
-        }
+    val entry by navController.currentBackStackEntryAsState()
+    val route = entry?.destination?.route ?: return
+    if (route !in setOf(Screen.Home.route, Screen.Category.route, Screen.Basket.route, Screen.Profile.route)) return
+    val count by viewModel.currentCartItemsCount.collectAsStateWithLifecycle(0)
+    val badge = count.takeIf { it > 0 }?.let {
+        if (LocalSession.current.language == Constants.PERSIAN_LANG) DigitHelper.digitByLocate(it.toString()) else it.toString()
     }
-
+    ShopNavigationBar(listOf(
+        ShopNavigationEntry(Screen.Home.route, stringResource(R.string.home), painterResource(R.drawable.home_outline)),
+        ShopNavigationEntry(Screen.Category.route, stringResource(R.string.category), painterResource(R.drawable.category_outline)),
+        ShopNavigationEntry(Screen.Basket.route, stringResource(R.string.basket), painterResource(R.drawable.cart_outline), badge),
+        ShopNavigationEntry(Screen.Profile.route, stringResource(R.string.my_digikala), painterResource(R.drawable.user_outline)),
+    ), route, onItemClick)
 }

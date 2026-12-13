@@ -230,4 +230,6 @@ After confirming the comment, go to the club missions page and get your points</
     <string name="ds_unfavorite">Remove from favorites</string>
     <string name="ds_price_with_unit">%1$s %2$s</string>
     <string name="ds_percent">%1$s%%</string>
+    <string name="ds_favorites_empty">Your favorites list is empty</string>
+    <string name="ds_search_storefront">Search the storefront</string>
 </resources>

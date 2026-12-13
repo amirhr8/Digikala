@@ -1,6 +1,7 @@
 package ir.truelearn.digikala.feature.address
 
-import ir.truelearn.digikala.feature.profile.MyEditText
+import ir.truelearn.digikala.core.designsystem.component.ShopFieldKind
+import ir.truelearn.digikala.core.designsystem.component.ShopField
 import ir.truelearn.digikala.feature.profile.MyButton
 import ir.truelearn.digikala.feature.profile.LoadingButton
 import ir.truelearn.digikala.core.session.LocalSession
@@ -20,8 +21,6 @@ import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
-import androidx.compose.material.TextField
-import androidx.compose.material.TextFieldDefaults
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.runtime.Composable
@@ -115,96 +114,42 @@ fun AddAddressScreen(
 
             Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
 
-            Text(
-                text = stringResource(id = R.string.firstname),
-                style = MaterialTheme.typography.h4
-            )
-            Spacer(modifier = Modifier.height(MaterialTheme.spacing.extraSmall))
-
-            TextField(
+            ShopField(
                 value = name,
                 onValueChange = { name = it },
-                shape = MaterialTheme.roundedShape.small,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp),
-                colors = TextFieldDefaults.textFieldColors(
-                    backgroundColor = MaterialTheme.colors.searchBarBg,
-                    focusedIndicatorColor = MaterialTheme.colors.DarkCyan,
-                    unfocusedIndicatorColor = MaterialTheme.colors.searchBarBg,
-                    cursorColor = MaterialTheme.colors.CursorColor,
-                )
+                label = stringResource(R.string.firstname),
+                modifier = Modifier.fillMaxWidth(),
             )
 
             Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
 
-            Text(
-                text = stringResource(id = R.string.phone_number),
-                style = MaterialTheme.typography.h4
-            )
-            Spacer(modifier = Modifier.height(MaterialTheme.spacing.extraSmall))
-
-            TextField(
+            ShopField(
                 value = phone,
                 onValueChange = { phone = it },
-                shape = MaterialTheme.roundedShape.small,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp),
-                colors = TextFieldDefaults.textFieldColors(
-                    backgroundColor = MaterialTheme.colors.searchBarBg,
-                    focusedIndicatorColor = MaterialTheme.colors.DarkCyan,
-                    unfocusedIndicatorColor = MaterialTheme.colors.searchBarBg,
-                    cursorColor = MaterialTheme.colors.CursorColor,
-                )
+                label = stringResource(R.string.phone_number),
+                modifier = Modifier.fillMaxWidth(),
+                kind = ShopFieldKind.Phone,
             )
 
 
             Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
 
-            Text(
-                text = stringResource(id = R.string.postal_code),
-                style = MaterialTheme.typography.h4
-            )
-            Spacer(modifier = Modifier.height(MaterialTheme.spacing.extraSmall))
-
-            TextField(
+            ShopField(
                 value = postalCode,
                 onValueChange = { postalCode = it },
-                shape = MaterialTheme.roundedShape.small,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp),
-                colors = TextFieldDefaults.textFieldColors(
-                    backgroundColor = MaterialTheme.colors.searchBarBg,
-                    focusedIndicatorColor = MaterialTheme.colors.DarkCyan,
-                    unfocusedIndicatorColor = MaterialTheme.colors.searchBarBg,
-                    cursorColor = MaterialTheme.colors.CursorColor,
-                )
+                label = stringResource(R.string.postal_code),
+                modifier = Modifier.fillMaxWidth(),
             )
 
 
             Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
 
-            Text(
-                text = stringResource(id = R.string.address),
-                style = MaterialTheme.typography.h4
-            )
-            Spacer(modifier = Modifier.height(MaterialTheme.spacing.extraSmall))
-
-            TextField(
+            ShopField(
                 value = address,
                 onValueChange = { address = it },
-                shape = MaterialTheme.roundedShape.small,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp),
-                colors = TextFieldDefaults.textFieldColors(
-                    backgroundColor = MaterialTheme.colors.searchBarBg,
-                    focusedIndicatorColor = MaterialTheme.colors.DarkCyan,
-                    unfocusedIndicatorColor = MaterialTheme.colors.searchBarBg,
-                    cursorColor = MaterialTheme.colors.CursorColor,
-                )
+                label = stringResource(R.string.address),
+                modifier = Modifier.fillMaxWidth(),
+                kind = ShopFieldKind.Address,
             )
             Row(
                 modifier = Modifier

@@ -122,8 +122,8 @@ private fun ProductDetailContent(
         return
     }
     if (loading) {
-        val config = LocalConfiguration.current
-        OurLoading(config.screenHeightDp.dp, true)
+
+        OurLoading(modifier = Modifier.fillMaxSize())
     } else if (productDetailList != null) {
         Scaffold(
             bottomBar = {
