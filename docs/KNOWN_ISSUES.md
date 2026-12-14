@@ -27,3 +27,7 @@ Global search, general sorting and extra filters are unavailable in the verified
 ## Product Details limits after Phase 5C
 
 Product colors carry no price, availability, image relationship or variant-specific basket representation. Seller metadata lacks stock, fulfillment and warranty details. See [Product Details redesign](PRODUCT_DETAILS_REDESIGN.md).
+
+## Phase 5E
+
+The login protocol still uses reversibly encrypted password storage for startup reauthentication. Live sign-in, server provisioning behavior and an approved session migration remain separate concerns. See [authentication redesign](AUTHENTICATION_REDESIGN.md).

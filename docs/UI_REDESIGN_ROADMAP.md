@@ -29,3 +29,7 @@ The product page and its supported detail destinations use the shared design sys
 ## Phase 5D
 
 Basket, Checkout, Delivery Selection and Payment Result use Material 3. See [Basket and checkout redesign](BASKET_CHECKOUT_REDESIGN.md). The account, order and callback protections remain in force.
+
+## Phase 5E
+
+The two-step signed-out Profile flow uses the Material 3 design system. See [authentication redesign](AUTHENTICATION_REDESIGN.md).

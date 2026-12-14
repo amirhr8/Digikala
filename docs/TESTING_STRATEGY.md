@@ -48,3 +48,7 @@ Repository fixtures assert classified errors and propagated cancellation. Catalo
 ## Design system UI verification
 
 Design-system Compose tests use the current instrumentation runner and blank client configuration. The debug showcase supplies synthetic, in-memory examples for deliberate emulator inspection. See [visual verification](VISUAL_VERIFICATION.md) for capture commands, scope and release isolation.
+
+## Phase 5E
+
+Authentication renderer tests exercise identifier and password validation, IME actions, RTL password visibility and sanitized error retry. The ViewModel test covers duplicate submit and cancellation on identifier edit. See [authentication redesign](AUTHENTICATION_REDESIGN.md).

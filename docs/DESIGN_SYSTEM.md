@@ -58,3 +58,7 @@ Catalog uses the existing compact card and price logic. Its listing variation re
 ## Product Details application
 
 The detail page uses the shared imagery, price, rating, section and action components with a responsive purchase bar. See [Product Details redesign](PRODUCT_DETAILS_REDESIGN.md).
+
+## Authentication fields
+
+The shared outlined field accepts IME actions, logical credential direction, read-only review and a localized password visibility control. See [authentication redesign](AUTHENTICATION_REDESIGN.md).

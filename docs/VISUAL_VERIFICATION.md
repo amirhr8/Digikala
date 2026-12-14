@@ -64,3 +64,7 @@ See [Product Details redesign](PRODUCT_DETAILS_REDESIGN.md) for the debug entry 
 ## Phase 5D
 
 See [Basket and checkout redesign](BASKET_CHECKOUT_REDESIGN.md) for the debug entry point, screenshot index and visual corrections.
+
+## Phase 5E
+
+See [authentication redesign](AUTHENTICATION_REDESIGN.md) for debug scenarios and device evidence.

@@ -41,3 +41,7 @@ See the [regression matrix](REGRESSION_TEST_MATRIX.md) and [build baseline](BUIL
 ## Phase 3 architecture follow-up
 
 SessionStore owns the compare-and-replace refresh and atomic logout contract. Checkout carries the original account in the local receipt, and the payment path validates it before initiating payment for a new receipt. Pending callback claims and authoritative positive confirmation remain the existing verification boundary. The server-side checks and authorized integration steps above still apply.
+
+## Phase 5E
+
+The authentication forms map failure categories to localized strings and clear transient credentials when leaving the flow. Startup still needs the original reversibly encrypted password. See [authentication redesign](AUTHENTICATION_REDESIGN.md).
