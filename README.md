@@ -83,3 +83,7 @@ See [category and listing redesign](docs/CATEGORY_LISTING_REDESIGN.md) for the c
 ## Product Details
 
 See [Product Details redesign](docs/PRODUCT_DETAILS_REDESIGN.md) for product capabilities, gallery, purchase interactions and emulator verification.
+
+## Basket and checkout
+
+See [Basket and checkout redesign](docs/BASKET_CHECKOUT_REDESIGN.md) for the Material 3 flow, payment state boundaries, emulator preview and regression results.

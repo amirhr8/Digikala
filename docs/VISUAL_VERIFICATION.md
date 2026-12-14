@@ -60,3 +60,7 @@ See [category and listing redesign](CATEGORY_LISTING_REDESIGN.md) for the standa
 ## Phase 5C
 
 See [Product Details redesign](PRODUCT_DETAILS_REDESIGN.md) for the debug entry point, synthetic scenarios and screenshot index.
+
+## Phase 5D
+
+See [Basket and checkout redesign](BASKET_CHECKOUT_REDESIGN.md) for the debug entry point, screenshot index and visual corrections.

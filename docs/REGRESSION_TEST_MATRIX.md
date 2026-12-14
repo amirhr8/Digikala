@@ -45,3 +45,7 @@ Catalog coverage exercises saved category selection, RTL ordering, exact callbac
 ## Phase 5C
 
 Product tests exercise stale identity, variant ownership, gallery paging, invalid pricing, Long amounts, missing-image basket mapping, duplicate write prevention and favorite failure recovery. See [Product Details redesign](PRODUCT_DETAILS_REDESIGN.md).
+
+## Phase 5D
+
+The commerce renderer tests cover item identity, quantity and transfer callbacks, recommendation retry, the checkout amount and submit guard, the single delivery method, and server-confirmed payment status rendering. Existing Room migration, transport, session and checkout/payment checks remain part of the regression gate. See [Basket and checkout redesign](BASKET_CHECKOUT_REDESIGN.md).

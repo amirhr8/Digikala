@@ -22,3 +22,7 @@ Category browsing uses lightweight semantic primary selectors, subcategory tiles
 ## Product Details components
 
 Product Details uses a manual Foundation gallery, labeled color chips, responsive purchase bar, native description and specification sections, and observed price history. See [Product Details redesign](PRODUCT_DETAILS_REDESIGN.md).
+
+## Basket and checkout components
+
+Shared Material 3 components cover tabs, product media, feedback, controls and the delivery sheet. The feature's commerce panels and measured footer present exact Toman amounts from the existing basket and checkout state. See [Basket and checkout redesign](BASKET_CHECKOUT_REDESIGN.md).

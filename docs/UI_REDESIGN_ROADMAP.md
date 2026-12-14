@@ -10,7 +10,7 @@ Phase 4 introduces the shared visual language, migrates app-level UI and selecte
 | 4 | Profile, Authentication, Orders, Addresses and Settings | Replace remaining legacy shells and style constants. Verify focus traversal, keyboard interactions, localization, and account and address transitions. |
 | 5 | Consolidation | Remove the Material 2 adapter and dependencies once production usages are gone. Verify the smallest supported window, landscape, tablets, screen readers and configured flows in an authorized environment. |
 
-Material 2 remains in many feature-local lists, text and layouts, in some overlays and top bars, the checkout delivery sheet, and compatibility color/typography APIs. Material icons remain reusable independently of the theme. The shared feedback component already covers startup and Favorites states. Migrate existing state-driven feature errors as each feature is redesigned.
+Material 2 remains in many feature-local lists, text and layouts, in some overlays and top bars, and compatibility color/typography APIs. Material icons remain reusable independently of the theme. The shared feedback component already covers startup and Favorites states. Migrate existing state-driven feature errors as each feature is redesigned.
 
 The available public mobile references establish a provisional direction. Refresh the reference using current owner-provided screenshots or recordings if they become available. Keep backend contracts and Phase 2D and 3 protections throughout.
 
@@ -25,3 +25,7 @@ Category browsing and the existing primary and subcategory product listings use 
 ## Phase 5C
 
 The product page and its supported detail destinations use the shared design system. See [Product Details redesign](PRODUCT_DETAILS_REDESIGN.md).
+
+## Phase 5D
+
+Basket, Checkout, Delivery Selection and Payment Result use Material 3. See [Basket and checkout redesign](BASKET_CHECKOUT_REDESIGN.md). The account, order and callback protections remain in force.

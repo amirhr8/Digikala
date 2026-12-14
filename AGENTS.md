@@ -27,6 +27,8 @@
 
 - Use the [Product Details guide](docs/PRODUCT_DETAILS_REDESIGN.md) for product-owned color selection, validated price and the existing basket and favorite identity.
 
+- Use the [Basket and checkout redesign guide](docs/BASKET_CHECKOUT_REDESIGN.md) for the shared Toman amount presentation, delivery method boundaries and isolated payment status previews.
+
 ## Local setup and verification
 
 - Use JDK 17 for Gradle 8.9 and AGP 8.7.2. Install Android SDK Platform 35 and Build Tools 34.0.0. Let Android Studio generate ignored `local.properties`, or set `ANDROID_HOME` locally. See [the build baseline](docs/BUILD_BASELINE.md) for Windows setup, the optional Google Maven CDN property and the [dependency matrix](docs/DEPENDENCY_COMPATIBILITY_MATRIX.md) before upgrading versions.
