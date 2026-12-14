@@ -1,108 +1,44 @@
 package ir.truelearn.digikala.feature.basket
 
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import android.util.Log
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
-import androidx.compose.runtime.*
-
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.NavController
-import ir.truelearn.digikala.data.model.home.StoreProduct
-import ir.truelearn.digikala.data.remote.NetworkResult
-import ir.truelearn.digikala.feature.home.MostDiscountedCard
-import ir.truelearn.digikala.ui.theme.darkText
-import ir.truelearn.digikala.ui.theme.searchBarBg
-import ir.truelearn.digikala.ui.theme.spacing
-import ir.truelearn.digikala.feature.basket.BasketViewModel
+import androidx.compose.ui.unit.dp
 import ir.truelearn.digikala.R
-import ir.truelearn.digikala.data.model.basket.CartItem
-import ir.truelearn.digikala.data.model.basket.CartStatus
+import ir.truelearn.digikala.core.designsystem.component.ShopButton
+import ir.truelearn.digikala.core.designsystem.component.ShopButtonKind
+import ir.truelearn.digikala.core.designsystem.component.ShopProductCard
+import ir.truelearn.digikala.core.designsystem.component.ProductCardKind
+import ir.truelearn.digikala.core.designsystem.component.shopPricedProduct
+import ir.truelearn.digikala.core.designsystem.theme.ShopSpace
+import ir.truelearn.digikala.data.model.home.StoreProduct
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SuggestListSection(
-    navController: NavController,
-    viewModel: BasketViewModel = hiltViewModel()
+internal fun SuggestedProducts(
+    products: List<StoreProduct>,
+    onProduct: (String) -> Unit,
+    onAdd: (StoreProduct) -> Unit,
 ) {
-
-
-    viewModel.getSuggestedItems()
-
-    var suggestedList by remember {
-        mutableStateOf<List<StoreProduct>>(emptyList())
-    }
-    var loading by remember {
-        mutableStateOf(false)
-    }
-
-    val suggestedItemResult by viewModel.suggestedList.collectAsStateWithLifecycle()
-    when (suggestedItemResult) {
-        is NetworkResult.Success -> {
-            suggestedList = suggestedItemResult.data ?: emptyList()
-            loading = false
-        }
-        is NetworkResult.Error -> {
-            loading = false
-            Log.e("3636", "SuggestListSection error : ${suggestedItemResult.message}")
-        }
-        is NetworkResult.Loading -> {
-            loading = true
-        }
-    }
-
-
-    Spacer(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(MaterialTheme.spacing.small)
-            .background(MaterialTheme.colors.searchBarBg)
-    )
-
-    Text(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(MaterialTheme.spacing.medium),
-        text = stringResource(id = R.string.suggestion_for_you),
-        textAlign = TextAlign.Right,
-        style = MaterialTheme.typography.h4,
-        fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colors.darkText,
-    )
-
-    FlowRow(
-        maxItemsInEachRow = 2,
-        modifier = Modifier
-            .fillMaxWidth()
-            .wrapContentHeight(),
-        horizontalArrangement = Arrangement.Start
-    ) {
-
-        for (item in suggestedList) {
-            SuggestionItemCard(item , navController){
-                viewModel.insertCartItem(
-                    CartItem(
-                        it._id,
-                        it.name,
-                        it.seller,
-                        it.price,
-                        it.discountPercent,
-                        it.image,
-                        1,
-                        CartStatus.CURRENT_CART
-                    )
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(ShopSpace.sm)) {
+        items(products.distinctBy { it._id }, key = { it._id }) { item ->
+            Column(Modifier.width(172.dp), verticalArrangement = Arrangement.spacedBy(ShopSpace.xs)) {
+                ShopProductCard(
+                    shopPricedProduct(item.name, item.price, item.discountPercent, item.image, null).copy(seller = item.seller),
+                    kind = ProductCardKind.Vertical,
+                    onOpen = { onProduct(item._id) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                ShopButton(
+                    stringResource(R.string.add_to_basket), { onAdd(item) },
+                    Modifier.fillMaxWidth(), ShopButtonKind.Outlined,
                 )
             }
         }
-
     }
-
-
-
 }

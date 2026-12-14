@@ -276,4 +276,24 @@ After confirming the comment, go to the club missions page and get your points</
     <string name="pd_history_count">%1$s recorded prices</string>
     <string name="pd_history_chart">Recorded range · %1$s to %2$s Toman</string>
     <string name="pd_reviews">Reviews</string>
+    <string name="basket_read_error">Could not load saved items.</string>
+    <string name="basket_suggestions_error">Recommendations are unavailable.</string>
+    <string name="basket_retry">Try again</string>
+    <string name="basket_tab_count">%1$s (%2$s)</string>
+    <string name="basket_discount_detail">(%1$s%%) %2$s</string>
+    <string name="basket_score_value">%1$s points</string>
+    <plurals name="basket_item_count">
+        <item quantity="one">%1$s item</item>
+        <item quantity="other">%1$s items</item>
+    </plurals>
+    <string name="basket_unit_price">Unit price</string>
+    <string name="checkout_title">Checkout</string>
+    <string name="basket_item_savings">Save %1$s</string>
+    <string name="basket_remove_item">Remove item from basket</string>
+    <string name="basket_return_to_cart">Move to basket</string>
+    <string name="checkout_pay">Continue to payment</string>
+    <string name="checkout_delivery_details">Delivery details</string>
+    <string name="checkout_delivery_done">Done</string>
+    <string name="checkout_verifying">Verifying payment</string>
+    <string name="checkout_payment_status">Payment status</string>
 </resources>

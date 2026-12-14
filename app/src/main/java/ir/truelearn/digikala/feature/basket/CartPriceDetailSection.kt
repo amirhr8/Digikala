@@ -1,267 +1,95 @@
 package ir.truelearn.digikala.feature.basket
 
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.Divider
-import androidx.compose.material.Icon
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import ir.truelearn.digikala.util.Money
-import ir.truelearn.digikala.ui.theme.darkText
-import ir.truelearn.digikala.ui.theme.spacing
+import androidx.compose.ui.unit.LayoutDirection
 import ir.truelearn.digikala.R
+import ir.truelearn.digikala.core.designsystem.theme.*
 import ir.truelearn.digikala.data.model.basket.CartDetails
-import ir.truelearn.digikala.ui.theme.DigikalaLightRed
 import ir.truelearn.digikala.util.DigitHelper
-import ir.truelearn.digikala.util.DigitHelper.digitByLocateAndSeparator
-
-
-@Composable
-fun CartPriceDetailSection(
-    item: CartDetails,
-    shippingCost: Int = 0
-) {
-
-    var title = stringResource(id = R.string.basket_summary)
-    if (shippingCost > 0) {
-        title = stringResource(id = R.string.cost_details)
-    }
-
-
-    Column(
-        modifier = Modifier.padding(
-            start = MaterialTheme.spacing.medium,
-            end = MaterialTheme.spacing.medium,
-            top = MaterialTheme.spacing.medium,
-            bottom = 120.dp
-        )
-    ) {
-
-        Row(
-            horizontalArrangement = Arrangement.SpaceBetween,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.h4,
-                color = MaterialTheme.colors.darkText
-            )
-
-            Text(
-                text = "${DigitHelper.digitByLocateAndSeparator(item.totalCount.toString())} ${
-                    stringResource(
-                        R.string.goods
-                    )
-                }",
-                style = MaterialTheme.typography.h6,
-                color = Color.Gray
-            )
-        }
-
-        Spacer(modifier = Modifier.height(MaterialTheme.spacing.semiLarge))
-
-        PriceRow(
-            stringResource(id = R.string.goods_price),
-            digitByLocateAndSeparator(item.totalPrice.toString())
-        )
-        val discountPercent = Money.discountPercent(item.totalDiscount, item.totalPrice)
-        PriceRow(
-            stringResource(id = R.string.goods_discount),
-            digitByLocateAndSeparator(item.totalDiscount.toString()),
-            discountPercent
-        )
-        PriceRow(
-            stringResource(id = R.string.goods_total_price),
-            digitByLocateAndSeparator(item.payablePrice.toString())
-        )
-
-        Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
-
-
-        if(shippingCost > 0){
-            Divider(
-                Modifier
-                    .padding(
-                        vertical = MaterialTheme.spacing.medium,
-                        horizontal = MaterialTheme.spacing.small
-                    )
-                    .alpha(0.6f),
-                color = Color.LightGray
-            )
-            PriceRow(
-                stringResource(id = R.string.delivery_cost),
-                digitByLocateAndSeparator(shippingCost.toString())
-            )
-
-            FirstDotTextRow(stringResource(id = R.string.shipping_cost_last_alert))
-
-            PriceRow(
-                stringResource(id = R.string.final_price),
-                digitByLocateAndSeparator(Money.add(item.payablePrice, shippingCost.toLong()).toString())
-            )
-
-        }else{
-            FirstDotTextRow(stringResource(id = R.string.shipping_cost_alert))
-        }
-
-
-
-
-        Divider(
-            Modifier
-                .padding(
-                    vertical = MaterialTheme.spacing.medium,
-                    horizontal = MaterialTheme.spacing.small
-                )
-                .alpha(0.6f),
-            color = Color.LightGray
-        )
-        DigiClubScore(item.payablePrice)
-
-    }
-
-
-}
-
+import ir.truelearn.digikala.util.Money
 
 @Composable
-fun FirstDotTextRow(
-    text: String
-){
-    Row(
-        modifier = Modifier
-            .fillMaxWidth(),
-        horizontalArrangement = Arrangement.Start,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = stringResource(R.string.dot_bullet),
-            color = Color.Gray,
-            style = MaterialTheme.typography.h2,
-            modifier = Modifier.padding(MaterialTheme.spacing.extraSmall)
-        )
+internal fun commerceNumber(value: Long): String =
+    if (LocalLayoutDirection.current == LayoutDirection.Rtl) DigitHelper.digitByLocateAndSeparator(value.toString())
+    else DigitHelper.digitBySeparator(value.toString())
 
-        Text(
-            text = text,
-            style = MaterialTheme.typography.h6,
-            color = Color.Gray,
-            modifier = Modifier.weight(1f)
-        )
+@Composable
+internal fun CommercePanel(content: @Composable ColumnScope.() -> Unit) {
+    val colors = LocalShopColors.current
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        color = colors.surface,
+        border = BorderStroke(ShopDimensions.border, colors.border),
+    ) {
+        Column(Modifier.padding(ShopSpace.md), verticalArrangement = Arrangement.spacedBy(ShopSpace.sm), content = content)
     }
 }
 
-
 @Composable
-private fun DigiClubScore(
-    payedPrice: Long
-) {
-
-    val score = payedPrice / 100_000
-
-    Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Row(horizontalArrangement = Arrangement.Start) {
-            Image(
-                painter = painterResource(id = R.drawable.digi_score),
-                contentDescription = "",
-                modifier = Modifier
-                    .size(22.dp)
-                    .padding(MaterialTheme.spacing.extraSmall)
-            )
-            Text(
-                text = stringResource(id = R.string.digiclub_score),
-                style = MaterialTheme.typography.h6,
-                fontWeight = FontWeight.Medium,
-                color = Color.Gray,
-            )
-        }
-
+internal fun CartPriceDetailSection(item: CartDetails, shippingCost: Int? = null, total: Long? = null) {
+    val colors = LocalShopColors.current
+    CommercePanel {
         Text(
-            text = "${digitByLocateAndSeparator(score.toString())} ${stringResource(id = R.string.score)}",
-            style = MaterialTheme.typography.body2,
-            textAlign = TextAlign.End,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colors.darkText,
+            stringResource(if (shippingCost == null) R.string.basket_summary else R.string.cost_details),
+            style = MaterialTheme.typography.titleMedium,
         )
-
+        CommerceDetailRow(stringResource(R.string.goods_price), commerceAmount(item.totalPrice))
+        val percent = Money.discountPercent(item.totalDiscount, item.totalPrice)
+        val discount = commerceAmount(item.totalDiscount)
+        CommerceDetailRow(
+            stringResource(R.string.goods_discount),
+            if (percent > 0) stringResource(R.string.basket_discount_detail, commerceNumber(percent.toLong()), discount)
+            else discount,
+        )
+        CommerceDetailRow(stringResource(R.string.goods_total_price), commerceAmount(item.payablePrice))
+        if (shippingCost != null) {
+            CommerceDetailRow(stringResource(R.string.delivery_cost), commerceAmount(shippingCost.toLong()))
+            if (total != null) {
+                HorizontalDivider(color = colors.border)
+                CommerceDetailRow(stringResource(R.string.final_price), commerceAmount(total))
+            }
+        }
+        Text(
+            stringResource(if (shippingCost == null) R.string.shipping_cost_alert else R.string.shipping_cost_last_alert),
+            style = MaterialTheme.typography.bodySmall, color = colors.muted,
+        )
+        HorizontalDivider(color = colors.border)
+        CommerceDetailRow(
+            stringResource(R.string.digiclub_score),
+            stringResource(R.string.basket_score_value, commerceNumber(item.payablePrice / 100_000)),
+        )
+        Text(stringResource(R.string.digiclub_description), style = MaterialTheme.typography.bodySmall, color = colors.muted)
     }
-
-    Spacer(modifier = Modifier.height(MaterialTheme.spacing.biggerSmall))
-    Text(
-        text = stringResource(R.string.digiclub_description),
-        style = MaterialTheme.typography.h6,
-        color = Color.Gray,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = MaterialTheme.spacing.biggerSmall)
-    )
-
-
 }
 
 @Composable
-private fun PriceRow(
-    title: String,
-    price: String,
-    discount: Int = 0,
-) {
+internal fun commerceQuantity(count: Int): String =
+    pluralStringResource(R.plurals.basket_item_count, count, commerceNumber(count.toLong()))
 
-    var color = MaterialTheme.colors.darkText
-    var ourPrice = price
-    if (discount > 0) {
-        color = MaterialTheme.colors.DigikalaLightRed
-        ourPrice = "(${digitByLocateAndSeparator(discount.toString())}%) $price"
-    }
+@Composable
+internal fun commerceAmount(toman: Long): String =
+    stringResource(R.string.ds_price_with_unit, commerceNumber(toman), stringResource(R.string.ds_toman))
 
+@Composable
+internal fun CommerceDetailRow(label: String, value: String) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 5.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+        Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ShopSpace.sm),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-
-        Text(
-            text = title,
-            style = MaterialTheme.typography.h6,
-            color = Color.Gray,
-            fontWeight = FontWeight.Medium,
-            textAlign = TextAlign.Start,
-        )
-
-        Row {
-            Text(
-                text = ourPrice,
-                style = MaterialTheme.typography.h5,
-                fontWeight = FontWeight.SemiBold,
-                color = color,
-            )
-
-            Icon(
-                painter = painterResource(id = R.drawable.toman),
-                contentDescription = "",
-                tint = color,
-                modifier = Modifier
-                    .size(24.dp)
-                    .padding(MaterialTheme.spacing.extraSmall)
-            )
-        }
-
+        Text(label, Modifier.weight(1f), color = LocalShopColors.current.muted, style = MaterialTheme.typography.bodyMedium)
+        Text(value, Modifier.weight(1f), textAlign = TextAlign.End, style = MaterialTheme.typography.titleSmall)
     }
 }

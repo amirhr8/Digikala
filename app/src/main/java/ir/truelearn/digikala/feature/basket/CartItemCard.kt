@@ -1,460 +1,99 @@
 package ir.truelearn.digikala.feature.basket
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.filled.MoreVert
-import ir.truelearn.digikala.util.Money
-import ir.truelearn.digikala.R
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.res.colorResource
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.NavController
-import ir.truelearn.digikala.ui.components.productImagePainter
+import ir.truelearn.digikala.R
+import ir.truelearn.digikala.core.designsystem.component.*
+import ir.truelearn.digikala.core.designsystem.theme.LocalShopColors
+import ir.truelearn.digikala.core.designsystem.theme.ShopSpace
 import ir.truelearn.digikala.data.model.basket.CartItem
 import ir.truelearn.digikala.data.model.basket.CartStatus
-import ir.truelearn.digikala.navigation.Screen
-import ir.truelearn.digikala.ui.theme.*
-import ir.truelearn.digikala.util.DigitHelper.digitByLocateAndSeparator
-import ir.truelearn.digikala.util.DigitHelper.digitBySeparator
-import ir.truelearn.digikala.feature.basket.BasketViewModel
+import ir.truelearn.digikala.util.Money
 
 @Composable
-fun CartItemCard(
+internal fun CartItemCard(
     item: CartItem,
     mode: CartStatus,
-    navController: NavController,
-    viewModel: BasketViewModel = hiltViewModel()
+    onOpen: () -> Unit,
+    onQuantity: (Int) -> Unit,
+    onRemove: () -> Unit,
+    onMove: () -> Unit,
 ) {
-
-    val count = remember {
-        mutableStateOf(item.count)
-    }
-
-
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = MaterialTheme.spacing.extraSmall)
-            .clickable {
-                navController.navigate(Screen.ProductDetail.withArgs(item.itemId))
-            }
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(MaterialTheme.spacing.medium)
+    val colors = LocalShopColors.current
+    val current = mode == CartStatus.CURRENT_CART
+    val discount = Money.discountAmount(item.price, item.discountPercent)
+    CommercePanel {
+        Row(
+            Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(vertical = ShopSpace.xs),
+            horizontalArrangement = Arrangement.spacedBy(ShopSpace.sm),
         ) {
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-
-
-                Column {
-                    Text(
-                        text = stringResource(R.string.your_shopping_list),
-                        style = MaterialTheme.typography.h4,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colors.darkText
-                    )
-                    Text(
-                        text = "${digitByLocateAndSeparator(count.value.toString())} ${
-                            stringResource(
-                                R.string.goods
-                            )
-                        }",
-                        style = MaterialTheme.typography.h6,
-                        color = Color.Gray
-                    )
-
+            ShopProductImage(item.image, Modifier.size(72.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ShopSpace.xs)) {
+                Text(item.name, style = MaterialTheme.typography.titleMedium)
+                if (item.seller.isNotBlank()) {
+                    Text(item.seller, color = colors.muted, style = MaterialTheme.typography.bodyMedium)
                 }
-
-                Icon(
-                    imageVector = Icons.Filled.MoreVert,
-                    contentDescription = "More Options",
-                    tint = MaterialTheme.colors.darkText
+                if (!current) Text(
+                    commerceQuantity(item.count),
+                    style = MaterialTheme.typography.bodySmall, color = colors.muted,
                 )
             }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Image(
-                    painter = productImagePainter(item.image),
-                    contentDescription = "cart item Photo",
-                    modifier = Modifier
-                        .width(130.dp)
-                        .height(90.dp)
-                        .weight(.3f),
-                )
-
-                Column(
-                    modifier = Modifier
-                        .weight(.7f)
-                ) {
-                    Text(
-                        text = item.name,
-                        style = MaterialTheme.typography.h6,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colors.darkText,
-                        maxLines = 2,
-                        modifier = Modifier
-                            .padding(vertical = MaterialTheme.spacing.extraSmall)
-                    )
-
-
-                    DetailRow(
-                        painterResource(id = R.drawable.warranty),
-                        stringResource(id = R.string.warranty),
-                        color = MaterialTheme.colors.darkText,
-                        fontStyle = MaterialTheme.typography.extraSmall
-                    )
-
-                    DetailRow(
-                        painterResource(id = R.drawable.store),
-                        stringResource(id = R.string.digikala),
-                        color = MaterialTheme.colors.darkText,
-                        fontStyle = MaterialTheme.typography.extraSmall
-                    )
-
-
-
-                    Row {
-                        Column(
-                            modifier = Modifier
-                                .width(16.dp)
-                                .fillMaxHeight()
-                                .padding(
-                                    vertical = MaterialTheme.spacing.extraSmall,
-                                ),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.in_stock),
-                                contentDescription = "",
-                                modifier = Modifier
-                                    .size(16.dp),
-                                tint = MaterialTheme.colors.DarkCyan
-                            )
-
-                            Divider(
-                                Modifier
-                                    .width(2.dp)
-                                    .height(16.dp)
-                                    .alpha(0.6f),
-                                color = Color.LightGray
-                            )
-
-                            Icon(
-                                painter = painterResource(id = R.drawable.circle),
-                                contentDescription = "",
-                                modifier = Modifier
-                                    .size(10.dp)
-                                    .padding(1.dp),
-                                tint = MaterialTheme.colors.DarkCyan,
-                            )
-
-                            Divider(
-                                Modifier
-                                    .width(2.dp)
-                                    .height(16.dp)
-                                    .alpha(0.6f),
-                                color = Color.LightGray
-                            )
-
-                            Icon(
-                                painter = painterResource(id = R.drawable.circle),
-                                contentDescription = "",
-                                modifier = Modifier
-                                    .size(10.dp)
-                                    .padding(1.dp),
-                                tint = MaterialTheme.colors.DarkCyan,
-                            )
-
-
-                        }
-
-                        Column(Modifier.padding(horizontal = 8.dp)) {
-
-                            Text(
-                                text = item.seller,
-                                style = MaterialTheme.typography.extraSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colors.semiDarkText,
-                                modifier = Modifier
-                                    .padding(vertical = MaterialTheme.spacing.extraSmall),
-                            )
-
-                            DetailRow(
-                                painterResource(id = R.drawable.k1),
-                                stringResource(id = R.string.digikala_send),
-                                color = MaterialTheme.colors.DigikalaLightRed,
-                                fontStyle = MaterialTheme.typography.veryExtraSmall
-                            )
-
-                            DetailRow(
-                                painterResource(id = R.drawable.k2),
-                                stringResource(id = R.string.fast_send),
-                                color = MaterialTheme.colors.DigikalaLightGreen,
-                                fontStyle = MaterialTheme.typography.veryExtraSmall
-                            )
-
-                        }
-                    }
-
-
-                }
-            }
-
-            Spacer(modifier = Modifier.height(MaterialTheme.spacing.semiLarge))
-
-            Row(
-                modifier = Modifier
-                    .align(Alignment.Start),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-
-                Surface(
-                    modifier = Modifier
-                        .clip(MaterialTheme.roundedShape.semiSmall)
-                        .border(
-                            1.dp,
-                            Color.LightGray.copy(0.6f),
-                            MaterialTheme.roundedShape.semiSmall
-                        )
-
-                ) {
-
-                    if (mode == CartStatus.CURRENT_CART) {
-                        Row(
-                            modifier = Modifier
-                                .padding(
-                                    horizontal = MaterialTheme.spacing.small,
-                                    vertical = MaterialTheme.spacing.extraSmall
-                                ),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-
-                            Icon(
-                                painterResource(id = R.drawable.ic_increase_24),
-                                contentDescription = "increase icon",
-                                tint = MaterialTheme.colors.digikalaRed,
-                                modifier = Modifier.clickable {
-                                    count.value++
-                                    viewModel.changeCartItemCount(item.itemId, count.value)
-                                }
-                            )
-
-                            Text(
-                                text = digitByLocateAndSeparator(count.value.toString()),
-                                style = MaterialTheme.typography.body2,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colors.digikalaRed,
-                                modifier = Modifier
-                                    .padding(horizontal = MaterialTheme.spacing.medium)
-                            )
-
-
-                            if (count.value == 1) {
-                                Icon(
-                                    painterResource(id = R.drawable.digi_trash),
-                                    contentDescription = "increase icon",
-                                    tint = MaterialTheme.colors.digikalaRed,
-                                    modifier = Modifier.clickable {
-                                        viewModel.removeCartItem(item)
-                                    }
-                                )
-                            } else {
-                                Icon(
-                                    painterResource(id = R.drawable.ic_decrease_24),
-                                    contentDescription = "increase icon",
-                                    tint = MaterialTheme.colors.digikalaRed,
-                                    modifier = Modifier.clickable {
-                                        count.value--
-                                        viewModel.changeCartItemCount(item.itemId, count.value)
-                                    }
-                                )
-                            }
-
-
-                        }
-                    } else {
-                        Row(
-                            modifier = Modifier
-                                .padding(
-                                    horizontal = 48.dp,
-                                    vertical = MaterialTheme.spacing.small
-                                ),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                painterResource(id = R.drawable.ic_baseline_shopping_cart_checkout),
-                                contentDescription = "increase icon",
-                                tint = MaterialTheme.colors.digikalaRed,
-                                modifier = Modifier
-                                    .size(28.dp)
-                                    .clickable {
-                                        viewModel.changeCartItemStatus(
-                                            item.itemId, CartStatus.CURRENT_CART
-
-                                        )
-
-                                    }
-                            )
-                        }
-
-                    }
-
-
-                }
-
-
-                Spacer(
-                    modifier = Modifier
-                        .padding(MaterialTheme.spacing.semiMedium)
-                )
-
-                val discountAmount = Money.discountAmount(item.price, item.discountPercent)
-
-                Column {
-                    Text(
-                        text = "${digitByLocateAndSeparator(discountAmount.toString())} ${stringResource(id = R.string.discount)}",
-                        style = MaterialTheme.typography.extraSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colors.DigikalaLightRed,
-                    )
-                    Row {
-                        Text(
-                            text = digitByLocateAndSeparator(item.price.toString()),
-                            style = MaterialTheme.typography.h3,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colors.darkText,
-                        )
-
-                        Icon(
-                            painter = painterResource(id = R.drawable.toman),
-                            contentDescription = "",
-                            modifier = Modifier
-                                .size(24.dp)
-                                .padding(MaterialTheme.spacing.extraSmall)
-                        )
-                    }
-                }
-
-            }
-
-            Spacer(modifier = Modifier.height(MaterialTheme.spacing.semiLarge))
-
-
-            if (mode == CartStatus.CURRENT_CART) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable {
-                            viewModel.changeCartItemStatus(item.itemId, CartStatus.NEXT_CART)
-                        },
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    Text(
-                        text = stringResource(R.string.save_to_next_list),
-                        fontWeight = FontWeight.Light,
-                        style = MaterialTheme.typography.h6,
-                        color = MaterialTheme.colors.DarkCyan
-                    )
-
-                    Icon(
-                        imageVector = Icons.Filled.KeyboardArrowLeft,
-                        contentDescription = "",
-                        tint = MaterialTheme.colors.DarkCyan
-                    )
-                }
-            } else {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable {
-                            viewModel.removeCartItem(item)
-                        },
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    Text(
-                        text = stringResource(R.string.delete_from_list),
-                        fontWeight = FontWeight.Light,
-                        style = MaterialTheme.typography.h6,
-                        color = MaterialTheme.colors.DigikalaLightRed
-                    )
-
-                    Icon(
-                        imageVector = Icons.Filled.KeyboardArrowLeft,
-                        contentDescription = "",
-                        tint = MaterialTheme.colors.DigikalaLightRed
-                    )
-                }
-            }
-
-
         }
-    }
-}
 
-
-@Composable
-fun DetailRow(
-    icon: Painter,
-    text: String,
-    color: Color,
-    fontStyle: TextStyle
-) {
-    Row(
-        modifier = Modifier
-            .padding(vertical = MaterialTheme.spacing.extraSmall),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-
-        Icon(
-            painter = icon,
-            contentDescription = "",
-            modifier = Modifier
-                .size(16.dp),
-            tint = color,
-        )
-
-        Spacer(modifier = Modifier.width(MaterialTheme.spacing.small))
-
-        Text(
-            text = text,
-            style = fontStyle,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colors.semiDarkText,
-
+        FlowRow(
+            Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ShopSpace.md),
+            verticalArrangement = Arrangement.spacedBy(ShopSpace.xs),
+        ) {
+            if (current) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    ShopIconButton(
+                        if (item.count <= 1) Icons.Default.DeleteOutline else Icons.Default.Remove,
+                        stringResource(if (item.count <= 1) R.string.basket_remove_item else R.string.ds_decrease),
+                        { if (item.count <= 1) onRemove() else onQuantity(item.count - 1) },
+                    )
+                    Text(commerceNumber(item.count.toLong()), style = MaterialTheme.typography.titleSmall)
+                    ShopIconButton(
+                        Icons.Default.Add, stringResource(R.string.ds_increase),
+                        { onQuantity(item.count + 1) }, enabled = item.count < Int.MAX_VALUE,
+                    )
+                }
+            }
+            Column(Modifier.align(Alignment.CenterVertically)) {
+                if (discount == null) {
+                    Text(stringResource(R.string.amount_unavailable), color = colors.error)
+                } else {
+                    if (discount > 0) Text(
+                        stringResource(R.string.basket_item_savings, commerceAmount(discount)),
+                        color = colors.action, style = MaterialTheme.typography.bodySmall,
+                    )
+                    if (item.count > 1) Text(
+                        stringResource(R.string.basket_unit_price),
+                        color = colors.muted, style = MaterialTheme.typography.labelSmall,
+                    )
+                    ShopPrice(
+                        commerceNumber(item.price - discount),
+                        original = if (discount > 0) commerceAmount(item.price) else null,
+                    )
+                }
+            }
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(ShopSpace.xs)) {
+            ShopButton(
+                stringResource(if (current) R.string.save_to_next_list else R.string.basket_return_to_cart),
+                onMove, kind = if (current) ShopButtonKind.Text else ShopButtonKind.Outlined,
             )
-
+            if (!current) ShopButton(stringResource(R.string.delete_from_list), onRemove, kind = ShopButtonKind.Text)
+        }
     }
 }

@@ -284,4 +284,24 @@
     <string name="pd_history_count">%1$s قیمت ثبت‌شده</string>
     <string name="pd_history_chart">بازهٔ قیمت ثبت‌شده · %1$s تا %2$s تومان</string>
     <string name="pd_reviews">دیدگاه کاربران</string>
+    <string name="basket_read_error">خواندن لیست خرید بعدی ممکن نشد.</string>
+    <string name="basket_suggestions_error">پیشنهادها در دسترس نیستند.</string>
+    <string name="basket_retry">تلاش دوباره</string>
+    <string name="basket_tab_count">%1$s (%2$s)</string>
+    <string name="basket_discount_detail">(%1$s٪) %2$s</string>
+    <string name="basket_score_value">%1$s امتیاز</string>
+    <plurals name="basket_item_count">
+        <item quantity="one">%1$s کالا</item>
+        <item quantity="other">%1$s کالا</item>
+    </plurals>
+    <string name="basket_unit_price">قیمت هر واحد</string>
+    <string name="checkout_title">تسویه‌حساب</string>
+    <string name="basket_item_savings">%1$s تخفیف</string>
+    <string name="basket_remove_item">حذف کالا از سبد</string>
+    <string name="basket_return_to_cart">انتقال به سبد خرید</string>
+    <string name="checkout_pay">ادامه به پرداخت</string>
+    <string name="checkout_delivery_details">جزئیات ارسال</string>
+    <string name="checkout_delivery_done">متوجه شدم</string>
+    <string name="checkout_verifying">در حال بررسی پرداخت</string>
+    <string name="checkout_payment_status">وضعیت پرداخت</string>
 </resources>

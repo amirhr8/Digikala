@@ -1,173 +1,55 @@
 package ir.truelearn.digikala.feature.checkout
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.Card
-import androidx.compose.material.Icon
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import ir.truelearn.digikala.R
+import ir.truelearn.digikala.core.designsystem.component.ShopButton
+import ir.truelearn.digikala.core.designsystem.component.ShopButtonKind
+import ir.truelearn.digikala.core.designsystem.component.ShopProductImage
+import ir.truelearn.digikala.core.designsystem.theme.LocalShopColors
+import ir.truelearn.digikala.core.designsystem.theme.ShopSpace
 import ir.truelearn.digikala.data.model.basket.CartDetails
 import ir.truelearn.digikala.data.model.basket.CartItem
-import ir.truelearn.digikala.ui.theme.*
-import ir.truelearn.digikala.util.DigitHelper.digitByLocate
+import ir.truelearn.digikala.feature.basket.CommercePanel
+import ir.truelearn.digikala.feature.basket.commerceQuantity
+import ir.truelearn.digikala.util.DigitHelper
 
 @Composable
-fun CartItemReviewSection(
-    cartDetail: CartDetails,
-    currentCartItems: List<CartItem>,
-    onDeliveryTimeClick: () -> Unit
-) {
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-    ) {
+internal fun CartItemReviewSection(totals: CartDetails, items: List<CartItem>, onDelivery: () -> Unit) {
+    CommercePanel {
+        Text(stringResource(R.string.deliveryAndTimeMethod), style = MaterialTheme.typography.titleMedium)
         Text(
-            modifier = Modifier
-                .padding(
-                    MaterialTheme.spacing.medium,
-                )
-                .align(Alignment.Start),
-            text = stringResource(id = R.string.deliveryAndTimeMethod),
-            textAlign = TextAlign.Start,
-            style = MaterialTheme.typography.h5,
-            fontWeight = FontWeight.Bold
+            commerceQuantity(totals.totalCount),
+            style = MaterialTheme.typography.bodyMedium, color = LocalShopColors.current.muted,
         )
-
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    horizontal = MaterialTheme.spacing.small,
-                ),
-            shape = MaterialTheme.roundedShape.small,
-            elevation = 2.dp,
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(
-                        horizontal = MaterialTheme.spacing.semiMedium
-                    )
-            ){
-
-
-                Text(
-                    text = digitByLocate(stringResource(id = R.string.delivery_1)),
-                    textAlign = TextAlign.Start,
-                    style = MaterialTheme.typography.h5,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier
-                        .padding(top = MaterialTheme.spacing.medium)
-                )
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ){
-                    Icon(
-                        modifier = Modifier
-                            .size(16.dp),
-                        tint = MaterialTheme.colors.DigikalaLightRedText,
-                        painter = painterResource(id = R.drawable.k1),
-                        contentDescription = ""
-                    )
-
-                    Spacer(modifier = Modifier.width(MaterialTheme.spacing.small))
-
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(ShopSpace.sm)) {
+            items(items, key = { it.itemId }) { item ->
+                Column(Modifier.width(96.dp), verticalArrangement = Arrangement.spacedBy(ShopSpace.xs)) {
+                    ShopProductImage(item.image, Modifier.fillMaxWidth().height(72.dp), description = item.name)
                     Text(
-                        text = stringResource(id = R.string.fast_send),
-                        textAlign = TextAlign.Start,
-                        style = MaterialTheme.typography.extraSmall,
-                        color = MaterialTheme.colors.DigikalaLightRedText,
-                    )
-
-                    Spacer(modifier = Modifier.width(MaterialTheme.spacing.medium))
-
-                    Text(
-                        text = digitByLocate("${cartDetail.totalCount} ${stringResource(id = R.string.goods)} "),
-                        Modifier.padding(MaterialTheme.spacing.small),
-                        style = MaterialTheme.typography.extraSmall,
-                        color = Color.Gray,
-                    )
-
-                }
-
-
-                LazyRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Start,
-                    verticalAlignment = Alignment.CenterVertically
-                ){
-                    items(currentCartItems, key = { it.itemId }) { item ->
-                        CheckoutProductCard(item)
-                    }
-                }
-
-                Row() {
-                    Text(
-                        text = stringResource(id = R.string.ready_to_send),
-                        style = MaterialTheme.typography.extraSmall,
-                        color = Color.Gray,
-                        modifier = Modifier
-                            .padding(vertical = MaterialTheme.spacing.medium),
-                    )
-
-                    Text(
-                        text = " : ${stringResource(id = R.string.pishtaz_post)} (${stringResource(id = R.string.delivery_delay)})",
-                        style = MaterialTheme.typography.extraSmall,
-                        color = Color.Gray,
-                        modifier = Modifier
-                            .padding(vertical = MaterialTheme.spacing.medium),
+                        commerceQuantity(item.count),
+                        style = MaterialTheme.typography.bodySmall,
                     )
                 }
-
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = MaterialTheme.spacing.medium)
-                        .clickable {
-                            onDeliveryTimeClick()
-                        },
-                    horizontalArrangement = Arrangement.Start,
-                    verticalAlignment = Alignment.CenterVertically
-                ){
-                    Text(
-                        text = stringResource(id = R.string.choose_time),
-                        style = MaterialTheme.typography.h5,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colors.DarkCyan,
-                    )
-                    Icon(
-                        painter = painterResource(id = R.drawable.arrow_back),
-                        contentDescription = "",
-                        tint = MaterialTheme.colors.DarkCyan,
-                        modifier = Modifier
-                            .padding(horizontal = MaterialTheme.spacing.small)
-                            .size(12.dp)
-                            .align(Alignment.CenterVertically)
-                            .clickable {
-
-                            }
-                    )
-                }
-
             }
         }
+        Text(stringResource(R.string.pishtaz_post), style = MaterialTheme.typography.bodyLarge)
+        Text(deliveryEstimate(), style = MaterialTheme.typography.bodySmall, color = LocalShopColors.current.muted)
+        ShopButton(stringResource(R.string.checkout_delivery_details), onDelivery, kind = ShopButtonKind.Outlined)
     }
+}
 
+@Composable
+internal fun deliveryEstimate(): String {
+    val estimate = stringResource(R.string.delivery_delay)
+    return if (LocalLayoutDirection.current == LayoutDirection.Rtl) DigitHelper.digitByLocate(estimate) else estimate
 }

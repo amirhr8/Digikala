@@ -1,64 +1,40 @@
 package ir.truelearn.digikala.feature.checkout
 
-import android.widget.RadioButton
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.RadioButton
-import androidx.compose.material.Text
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.Role.Companion.Image
-import androidx.compose.ui.unit.dp
-import ir.truelearn.digikala.R
-import ir.truelearn.digikala.ui.theme.Oranges
-import ir.truelearn.digikala.ui.theme.spacing
-import ir.truelearn.digikala.util.DigitHelper.digitByLocate
+import ir.truelearn.digikala.core.designsystem.component.ShopButton
+import ir.truelearn.digikala.core.designsystem.theme.LocalShopColors
+import ir.truelearn.digikala.core.designsystem.theme.ShopSpace
+import ir.truelearn.digikala.feature.basket.CommercePanel
 
 @Composable
-fun DeliveryTimeBottomSheet() {
+internal fun DeliveryTimeBottomSheet(title: String, method: String, estimate: String, done: String, onDone: () -> Unit) {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(120.dp)
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(ShopSpace.md),
+        verticalArrangement = Arrangement.spacedBy(ShopSpace.md),
     ) {
-        Row(
-            modifier = Modifier.fillMaxSize(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
+        Text(title, style = MaterialTheme.typography.titleLarge)
+        CommercePanel {
             Row(
+                horizontalArrangement = Arrangement.spacedBy(ShopSpace.sm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                RadioButton(
-                    selected = true,
-                    onClick = {}
-                )
-                Text(
-                    text = stringResource(id = R.string.pishtaz_post),
-                    style = MaterialTheme.typography.h6
-                )
-            }
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Image(
-                    painter = painterResource(id = R.drawable.digi_plus_icon),
-                    contentDescription = "",
-                    modifier = Modifier.size(18.dp)
-                )
-                Text(
-                    text = digitByLocate(stringResource(id = R.string.delivery_delay)),
-                    color = MaterialTheme.colors.Oranges,
-                    style = MaterialTheme.typography.h6,
-                    modifier = Modifier.padding(horizontal = MaterialTheme.spacing.medium),
-                )
+                Icon(Icons.Default.CheckCircle, null, tint = LocalShopColors.current.success)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ShopSpace.xs)) {
+                    Text(method, style = MaterialTheme.typography.titleMedium)
+                    Text(estimate, style = MaterialTheme.typography.bodyMedium)
+                }
             }
         }
+        ShopButton(done, onDone, Modifier.fillMaxWidth())
     }
 }

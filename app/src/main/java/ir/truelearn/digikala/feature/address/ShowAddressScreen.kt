@@ -31,6 +31,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -48,7 +50,9 @@ import ir.truelearn.digikala.data.model.address.UserAddress
 import ir.truelearn.digikala.data.remote.NetworkResult
 import ir.truelearn.digikala.navigation.Screen
 import ir.truelearn.digikala.ui.components.OurLoading
-import ir.truelearn.digikala.feature.basket.DetailRow
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.text.TextStyle
+import ir.truelearn.digikala.ui.theme.semiDarkText
 import ir.truelearn.digikala.ui.theme.darkText
 import ir.truelearn.digikala.ui.theme.digikalaRed
 import ir.truelearn.digikala.ui.theme.grayAlpha
@@ -245,6 +249,40 @@ private fun ShowAddressHeader(navController: NavController) {
                 .background(MaterialTheme.colors.searchBarBg)
                 .fillMaxWidth()
         )
+
+    }
+}
+
+@Composable
+private fun DetailRow(
+    icon: Painter,
+    text: String,
+    color: Color,
+    fontStyle: TextStyle
+) {
+    Row(
+        modifier = Modifier
+            .padding(vertical = MaterialTheme.spacing.extraSmall),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+
+        Icon(
+            painter = icon,
+            contentDescription = "",
+            modifier = Modifier
+                .size(16.dp),
+            tint = color,
+        )
+
+        Spacer(modifier = Modifier.width(MaterialTheme.spacing.small))
+
+        Text(
+            text = text,
+            style = fontStyle,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colors.semiDarkText,
+
+            )
 
     }
 }
