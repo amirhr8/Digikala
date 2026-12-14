@@ -4,7 +4,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SecondaryTabRow
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -12,6 +15,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -86,14 +90,7 @@ internal fun BasketContent(
     Surface(Modifier.fillMaxSize(), color = LocalShopColors.current.background) {
         Box(contentAlignment = Alignment.TopCenter) {
             Column(Modifier.widthIn(max = 720.dp).fillMaxSize()) {
-                ShopTabs(
-                    labels = listOf(
-                        basketTabLabel(R.string.cart, currentCount),
-                        basketTabLabel(R.string.next_cart_list, savedCount),
-                    ),
-                    selected = selected,
-                    onSelect = { selected = it },
-                )
+                BasketTabs(selected, currentCount, savedCount) { selected = it }
                 LazyColumn(
                     modifier = Modifier.fillMaxWidth().weight(1f),
                     state = if (isCurrent) currentList else savedList,
@@ -153,6 +150,31 @@ internal fun BasketContent(
                 }
                 if (isCurrent && !products.isNullOrEmpty() && totals != null) {
                     BuyProcessContinue(totals.payablePrice, onClick = onContinue)
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun BasketTabs(selected: Int, currentCount: Int, savedCount: Int, onSelect: (Int) -> Unit) {
+    val colors = LocalShopColors.current
+    val labels = listOf(
+        basketTabLabel(R.string.cart, currentCount),
+        basketTabLabel(R.string.next_cart_list, savedCount),
+    )
+    SecondaryTabRow(selectedTabIndex = selected, containerColor = colors.surface) {
+        labels.forEachIndexed { index, label ->
+            Tab(
+                selected = selected == index, onClick = { onSelect(index) },
+                selectedContentColor = colors.action, unselectedContentColor = colors.muted,
+            ) {
+                Box(
+                    Modifier.fillMaxWidth().heightIn(min = ShopDimensions.touch).padding(ShopSpace.xs),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(label, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
                 }
             }
         }
