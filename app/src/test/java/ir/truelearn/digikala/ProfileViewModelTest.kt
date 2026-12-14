@@ -101,4 +101,34 @@ class ProfileViewModelTest {
         assertFalse(viewModel.signIn.value.submitting)
         assertTrue(viewModel.signIn.value.result is NetworkResult.Loading)
     }
+
+    @Test
+    fun editingIdentifierCancelsTheSinglePendingRequestAndDiscardsPassword() = runTest {
+        val repository = mock(ProfileRepository::class.java)
+        val store = SessionStore(SessionRegressionTest.MemoryPreferences())
+        val request = LoginRequest("sample@example.invalid", " example-only ")
+        val accepted = NetworkResult.Success("fixture", LoginResponse(request.phone, "u1", "Fixture", "buyer", "session-fixture"))
+        val response = CompletableDeferred<NetworkResult<LoginResponse>>()
+        var calls = 0
+        `when`(repository.login(request)).doSuspendableAnswer {
+            calls++
+            response.await()
+        }
+        val model = ProfileViewModel(repository, store)
+        model.onPhoneChange(request.phone)
+        model.showPasswordForm()
+        model.onPasswordChange(request.password)
+        model.login()
+        model.login()
+        runCurrent()
+        assertEquals(1, calls)
+        model.editSignInIdentifier()
+        response.complete(accepted)
+        runCurrent()
+        assertEquals(request.phone, model.signIn.value.phone)
+        assertEquals("", model.signIn.value.password)
+        assertFalse(model.signIn.value.showPassword)
+        assertFalse(model.signIn.value.submitting)
+        assertFalse(store.state.value.signedIn)
+    }
 }

@@ -20,5 +20,10 @@
             android:name="ir.truelearn.digikala.debug.CommercePreviewActivity"
             android:exported="true"
             android:label="Basket and Checkout · Debug" />
+        <activity
+            android:name="ir.truelearn.digikala.debug.AuthenticationPreviewActivity"
+            android:exported="true"
+            android:label="Authentication · Debug"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 </manifest>
