@@ -1,12 +1,15 @@
 package ir.truelearn.digikala.core.designsystem.component
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -18,7 +21,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
@@ -129,7 +134,7 @@ fun ShopSelection(label: String, selected: Boolean, onChange: (Boolean) -> Unit,
     }
 }
 
-enum class ShopFieldKind { Text, Password, Phone, Address }
+enum class ShopFieldKind { Text, Password, Phone, Address, Identifier }
 
 @Composable
 fun ShopField(
@@ -140,20 +145,43 @@ fun ShopField(
     kind: ShopFieldKind = ShopFieldKind.Text,
     enabled: Boolean = true,
     error: String? = null,
+    readOnly: Boolean = false,
+    imeAction: ImeAction = ImeAction.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    passwordVisible: Boolean = false,
+    onPasswordVisibilityChange: (() -> Unit)? = null,
 ) {
     val keyboard = when (kind) {
         ShopFieldKind.Password -> KeyboardType.Password
         ShopFieldKind.Phone -> KeyboardType.Phone
+        ShopFieldKind.Identifier -> KeyboardType.Email
         else -> KeyboardType.Text
     }
+    val password = kind == ShopFieldKind.Password
+    val credential = password || kind == ShopFieldKind.Identifier
     OutlinedTextField(
         value = value, onValueChange = onValueChange, modifier = modifier,
-        enabled = enabled, label = { Text(label) }, singleLine = kind != ShopFieldKind.Address,
+        enabled = enabled, readOnly = readOnly, label = { Text(label) }, singleLine = kind != ShopFieldKind.Address,
         minLines = if (kind == ShopFieldKind.Address) 2 else 1,
-        keyboardOptions = KeyboardOptions(keyboardType = keyboard),
-        visualTransformation = if (kind == ShopFieldKind.Password) PasswordVisualTransformation() else VisualTransformation.None,
+        textStyle = LocalTextStyle.current.let { if (credential) it.copy(textDirection = TextDirection.Ltr) else it },
+        keyboardOptions = KeyboardOptions(
+            keyboardType = keyboard, imeAction = imeAction, autoCorrectEnabled = if (credential) false else null,
+        ),
+        keyboardActions = keyboardActions,
+        visualTransformation = if (password && !passwordVisible) PasswordVisualTransformation() else VisualTransformation.None,
+        trailingIcon = if (password && onPasswordVisibilityChange != null) {
+            {
+                ShopIconButton(
+                    if (passwordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                    stringResource(if (passwordVisible) R.string.auth_hide_password else R.string.auth_show_password),
+                    onPasswordVisibilityChange, enabled = enabled,
+                )
+            }
+        } else null,
         isError = error != null,
-        supportingText = error?.let { message -> { Text(message) } },
+        supportingText = error?.let { message ->
+            { Text(message, Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
+        },
         shape = MaterialTheme.shapes.small,
     )
 }

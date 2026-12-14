@@ -304,4 +304,20 @@
     <string name="checkout_delivery_done">متوجه شدم</string>
     <string name="checkout_verifying">در حال بررسی پرداخت</string>
     <string name="checkout_payment_status">وضعیت پرداخت</string>
+    <string name="auth_continue">ادامه</string>
+    <string name="auth_identifier_intro">شماره موبایل یا نشانی ایمیل حساب خود را وارد کنید.</string>
+    <string name="auth_identifier_required">شماره موبایل یا ایمیل را وارد کنید.</string>
+    <string name="auth_password_title">ورود با رمز عبور</string>
+    <string name="auth_password_intro">رمز عبور خود را وارد کنید.</string>
+    <string name="auth_edit_identifier">ویرایش شماره یا ایمیل</string>
+    <string name="auth_password_label">رمز عبور</string>
+    <string name="auth_password_required">رمز عبور را وارد کنید.</string>
+    <string name="auth_password_length">رمز عبور باید حداقل ۶ نویسه باشد.</string>
+    <string name="auth_show_password">نمایش رمز عبور</string>
+    <string name="auth_hide_password">پنهان کردن رمز عبور</string>
+    <string name="auth_submit">ورود</string>
+    <string name="auth_rejected">ورود انجام نشد. شماره، ایمیل یا رمز عبور را بررسی کنید.</string>
+    <string name="auth_unavailable">ورود در حال حاضر ممکن نیست. دوباره تلاش کنید.</string>
+    <string name="auth_network_error">ارتباط برقرار نشد. اینترنت را بررسی کنید و دوباره تلاش کنید.</string>
+    <string name="auth_title">ورود یا ثبت‌نام</string>
 </resources>

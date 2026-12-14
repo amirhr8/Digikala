@@ -44,16 +44,33 @@ class ProfileViewModel @Inject constructor(
     private val _orderItems = MutableStateFlow<NetworkResult<List<OrderFullDetail>>>(NetworkResult.Loading())
     val orderItems = _orderItems.asStateFlow()
     private var loginJob: Job? = null
+    private var loginAttempt = 0
     private var ordersJob: Job? = null
     private var nameJob: Job? = null
 
     fun onPhoneChange(value: String) = _signIn.update { it.copy(phone = value) }
-    fun onPasswordChange(value: String) = _signIn.update { it.copy(password = value) }
+    fun onPasswordChange(value: String) = _signIn.update {
+        if (it.submitting || it.password == value) it else it.copy(password = value, result = NetworkResult.Loading())
+    }
+
+    fun editSignInIdentifier() {
+        val identifier = _signIn.value.phone
+        dismissSignIn()
+        _signIn.value = SignInUiState(phone = identifier)
+    }
+
+    fun dismissSignIn() {
+        loginAttempt++
+        loginJob?.cancel()
+        loginJob = null
+        _signIn.value = SignInUiState()
+    }
     fun showPasswordForm() = _signIn.update { it.copy(showPassword = true) }
 
     fun login() {
         if (loginJob?.isActive == true) return
         val credentials = LoginRequest(_signIn.value.phone, _signIn.value.password)
+        val attempt = ++loginAttempt
         loginJob = viewModelScope.launch {
             _signIn.update { it.copy(submitting = true, result = NetworkResult.Loading()) }
             try {
@@ -74,13 +91,13 @@ class ProfileViewModel @Inject constructor(
             } catch (_: Exception) {
                 _signIn.update { it.copy(result = NetworkResult.Error("Session unavailable", kind = FailureKind.Storage)) }
             } finally {
-                _signIn.update { it.copy(submitting = false) }
+                if (attempt == loginAttempt) _signIn.update { it.copy(submitting = false) }
             }
         }
     }
 
     fun logout(onComplete: () -> Unit) {
-        loginJob?.cancel()
+        dismissSignIn()
         ordersJob?.cancel()
         nameJob?.cancel()
         viewModelScope.launch {

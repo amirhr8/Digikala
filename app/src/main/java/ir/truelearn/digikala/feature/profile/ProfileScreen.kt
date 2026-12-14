@@ -1,7 +1,7 @@
 package ir.truelearn.digikala.feature.profile
 
 import ir.truelearn.digikala.feature.authentication.LoginScreen
-import ir.truelearn.digikala.feature.authentication.RegisterScreen
+import androidx.compose.runtime.DisposableEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.app.Activity
 import androidx.compose.foundation.BorderStroke
@@ -68,8 +68,16 @@ fun ProfileScreen(
 
     when {
         session.signedIn -> Profile(navController, orders.data.orEmpty())
-        signIn.showPassword -> RegisterScreen(signIn, profileViewModel::onPasswordChange, profileViewModel::login)
-        else -> LoginScreen(signIn.phone, profileViewModel::onPhoneChange, profileViewModel::showPasswordForm)
+        else -> {
+            DisposableEffect(profileViewModel) {
+                onDispose { profileViewModel.dismissSignIn() }
+            }
+            LoginScreen(
+                signIn, onIdentifier = profileViewModel::onPhoneChange,
+                onPassword = profileViewModel::onPasswordChange, onContinue = profileViewModel::showPasswordForm,
+                onSubmit = profileViewModel::login, onEditIdentifier = profileViewModel::editSignInIdentifier,
+            )
+        }
     }
 }
 
