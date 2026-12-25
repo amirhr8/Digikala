@@ -1,89 +1,68 @@
 # Digikala Clone
 
-An Android e-commerce application inspired by [Digikala](https://www.digikala.com/), one of Iran's leading online shopping platforms.
+An independent Android shopping app inspired by Digikala. The app uses Kotlin and Jetpack Compose and connects to an existing storefront backend. The modernization keeps the backend contract intact while improving the UI and client architecture.
 
-This project is built with **Kotlin** and **Jetpack Compose**, with a focus on modern Android development practices, UI implementation, and maintainable application architecture.
+## Features
 
-## Overview
+- Home feed, category browsing and paginated product listings
+- Product details, image gallery, comments, favorites and color selection
+- Shopping basket, saved-for-later items, checkout and payment status handling
+- Two-step sign-in, profile, addresses and order history
+- Persian (RTL) and English (LTR) layouts, light and dark themes
+- Debug-only preview screens with sample data, independent of the live backend
 
-The goal of this project is to explore the development of a modern Android shopping application inspired by Digikala. It serves as a practical project for learning, experimenting with Android technologies, and improving software development skills.
+## Architecture and stack
 
-## Tech Stack
+The project uses a single application module organized by feature. ViewModels expose observable screen state; repositories handle network and local data access.
 
-- **Language:** Kotlin
-- **UI Toolkit:** Jetpack Compose
-- **Platform:** Android
-- **Build System:** Gradle
+| Area | Technology |
+| --- | --- |
+| UI | Kotlin, Jetpack Compose, Material 3, Navigation Compose |
+| Async and state | Coroutines, Flow, AndroidX Lifecycle |
+| Dependency injection | Hilt, KSP |
+| Network | Retrofit, OkHttp, Gson |
+| Local storage | Room, Preferences DataStore |
+| Catalog and images | Paging 3, Coil |
+| Testing | JUnit, Mockito, Compose UI tests |
 
-## Getting Started
+See [architecture](docs/ARCHITECTURE.md) for the package layout and data flow.
 
-### Prerequisites
+## Getting started
 
-- Android Studio
-- Android SDK Platform 35 and Build Tools 34.0.0
-- JDK 17 for the Gradle wrapper
+Requirements: JDK 17, Android Studio, Android SDK Platform 35 and Build Tools 34.0.0. The Gradle wrapper is included.
 
-### Installation
+```bash
+git clone https://github.com/amirhr8/Digikala.git
+cd Digikala
+./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
+```
 
-1. Clone the repository:
+On Windows, use `gradlew.bat` instead of `./gradlew`. Open the project in Android Studio and run on an emulator or device with API 21 or newer.
 
-   ```bash
-   git clone https://github.com/amirhr8/Digikala.git
-   ```
+To connect the app to the storefront, copy `key.properties.example` to the ignored `key.properties` file and supply authorized client configuration. No live credentials are required to compile or run the unit tests. Do not commit credentials or signing keys. For setup details, see [build baseline](docs/BUILD_BASELINE.md).
 
-2. Open the project in Android Studio.
+### Preview without a backend
 
-3. Copy `key.properties.example` to `key.properties` in the project root. Supply the existing authorized client configuration privately. See [local setup](AGENTS.md#local-setup-and-verification) for environment variables and release signing.
+Install the debug APK on an emulator, then open the sample product showcase:
 
-4. Sync Gradle, then run the application on an Android emulator or a connected device.
+```bash
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb shell am start -n ir.truelearn.digikala/.debug.DesignShowcaseActivity --es locale fa --ei page 1
+```
 
-See the [build baseline](docs/BUILD_BASELINE.md) for Windows commands, Google Maven recovery and verification results. The [project audit](docs/PROJECT_AUDIT.md), [backend contract](docs/BACKEND_CONTRACT.md) and [refactoring roadmap](docs/REFACTORING_ROADMAP.md) document modernization scope.
+The preview uses synthetic data and does not place orders or send authentication requests. See [visual verification](docs/VISUAL_VERIFICATION.md) for the other preview settings.
 
-The [testing strategy](docs/TESTING_STRATEGY.md) explains how to run the credential-free JVM and Android regression suites. See the [test matrix](docs/REGRESSION_TEST_MATRIX.md) for protected behavior and open coverage.
+## Testing and limitations
 
-The [dependency compatibility matrix](docs/DEPENDENCY_COMPATIBILITY_MATRIX.md) tracks the toolchain decisions. The [known issues](docs/KNOWN_ISSUES.md) record the checkout, basket and pricing defects for separate remediation.
+The regression suite covers API serialization, navigation, catalog state, monetary calculations, session behavior and checkout callbacks. With an emulator running, execute `./gradlew :app:connectedDebugAndroidTest` for instrumentation tests.
 
-## Project Goals
+Live sign-in and payment require an authorized backend environment. Server-side payment guarantees and credential migration are not established by the client tests. See [known issues](docs/KNOWN_ISSUES.md), [security notes](docs/SECURITY_REMEDIATION.md) and [authentication redesign](docs/AUTHENTICATION_REDESIGN.md) for remaining work.
 
-- Practice modern Android application development.
-- Explore declarative UI development with Jetpack Compose.
-- Improve code organization and maintainability.
-- Build a practical e-commerce application for portfolio development.
+## Documentation
 
-## Acknowledgements
+- [Backend contract](docs/BACKEND_CONTRACT.md)
+- [Design system](docs/DESIGN_SYSTEM.md)
+- [Testing strategy](docs/TESTING_STRATEGY.md)
+- [Home](docs/HOME_REDESIGN.md), [catalog](docs/CATEGORY_LISTING_REDESIGN.md), [product](docs/PRODUCT_DETAILS_REDESIGN.md), and [checkout](docs/BASKET_CHECKOUT_REDESIGN.md)
 
-This project is inspired by [Digikala](https://www.digikala.com/). It is an independent educational project and is not affiliated with or endorsed by Digikala.
-
-## Author
-
-**Amir**
-
-- GitHub: [@amirhr8](https://github.com/amirhr8)
-
-
-
-*Built with Kotlin and Jetpack Compose.*
-
-See the [Phase 2D security remediation](docs/SECURITY_REMEDIATION.md) for the verified constraints on payment, session storage and WebView navigation.
-
-See the [Android architecture](docs/ARCHITECTURE.md) and [Phase 3 migration](docs/ARCHITECTURE_MIGRATION.md) for feature ownership, state, navigation and verification.
-
-## Storefront design system
-
-The incremental Material 3 design system uses licensed Vazirmatn typography, Persian RTL and English LTR. See the [design system](docs/DESIGN_SYSTEM.md), [component catalog](docs/COMPONENT_CATALOG.md), [emulator verification](docs/VISUAL_VERIFICATION.md) and [screen redesign roadmap](docs/UI_REDESIGN_ROADMAP.md).
-
-## Home and main navigation
-
-See [Home redesign](docs/HOME_REDESIGN.md) for the Persian-first feed, navigation, backend section mapping and device captures.
-
-## Category and product listings
-
-See [category and listing redesign](docs/CATEGORY_LISTING_REDESIGN.md) for the catalog layout, backend capabilities and emulator verification.
-
-## Product Details
-
-See [Product Details redesign](docs/PRODUCT_DETAILS_REDESIGN.md) for product capabilities, gallery, purchase interactions and emulator verification.
-
-## Basket and checkout
-
-See [Basket and checkout redesign](docs/BASKET_CHECKOUT_REDESIGN.md) for the Material 3 flow, payment state boundaries, emulator preview and regression results.
+This is a portfolio and learning project, not an official Digikala application.
